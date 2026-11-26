@@ -1,0 +1,22 @@
+{
+  "name": "sabit-contracts",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "test": "hardhat test",
+    "deploy:fuji": "hardhat run scripts/deploy.ts --network fuji"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox-mocha-ethers": "4.0.0",
+    "@types/chai": "5.2.3",
+    "@types/mocha": "10.0.10",
+    "@types/node": "22.20.7",
+    "chai": "6.3.0",
+    "hardhat": "3.23.0",
+    "solc": "0.8.24",
+    "typescript": "5.9.3"
+  }
+}
