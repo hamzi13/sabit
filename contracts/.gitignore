@@ -1,5 +1,6 @@
 /artifacts/
 /cache/
 /types/
+/deployments/localhost.json
 /.env
 !/.env.example

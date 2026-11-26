@@ -3,21 +3,24 @@ export const DAY_MS = 24 * HOUR_MS
 export const REVEAL_WINDOW_HOURS = 24
 
 const PKT_OFFSET_MS = 5 * HOUR_MS
-const marketFormatter = new Intl.DateTimeFormat('en-GB', {
+const marketDateOptions: Intl.DateTimeFormatOptions = {
   day: 'numeric',
   month: 'short',
   year: 'numeric',
   hour: '2-digit',
   minute: '2-digit',
   timeZone: 'Asia/Karachi',
-})
+}
+const marketFormatter = new Intl.DateTimeFormat('en-GB', marketDateOptions)
+const preciseMarketFormatter = new Intl.DateTimeFormat('en-GB', { ...marketDateOptions, second: '2-digit' })
 
-export function formatMarketDate(iso: string) {
-  return `${marketFormatter.format(new Date(iso))} PKT`
+export function formatMarketDate(iso: string, withSeconds = false) {
+  const formatter = withSeconds ? preciseMarketFormatter : marketFormatter
+  return `${formatter.format(new Date(iso))} PKT`
 }
 
-export function toMarketInput(iso: string) {
-  return new Date(Date.parse(iso) + PKT_OFFSET_MS).toISOString().slice(0, 16)
+export function toMarketInput(iso: string, withSeconds = false) {
+  return new Date(Date.parse(iso) + PKT_OFFSET_MS).toISOString().slice(0, withSeconds ? 19 : 16)
 }
 
 export function fromMarketInput(input: string) {

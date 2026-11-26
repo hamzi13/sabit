@@ -7,6 +7,7 @@ export interface Tipster {
   losses: number
   accuracy: number
   streak: number
+  chainStats?: { revealed: number; expired: number }
 }
 
 export interface Call {
@@ -16,7 +17,7 @@ export interface Call {
   direction: 'UP' | 'DOWN'
   targetPct: number
   deadline: string
-  status: 'SEALED' | 'CORRECT' | 'WRONG' | 'EXPIRED'
+  status: 'SEALED' | 'CORRECT' | 'WRONG' | 'EXPIRED' | 'REVEALED_PENDING_SCORE'
   commitHash: string
   txHash: string
   createdAt: string
@@ -29,18 +30,33 @@ export type SealInput = Prediction & Pick<Call, 'tipsterAddress' | 'originalText
 export type SealReceipt = Pick<Call, 'commitHash' | 'txHash' | 'deadline'> & {
   secret: string
   revealBy: string
+  backup?: CallBackup
+  savedOnDevice?: boolean
+}
+
+export interface CallBackup {
+  version: 1
+  chainId: number
+  contractAddress: string
+  tipsterAddress: string
+  callId: string
+  stock: string
+  direction: Prediction['direction']
+  targetBps: number
+  salt: `0x${string}`
 }
 
 type Commit = Pick<Call, 'id' | 'tipsterAddress' | 'deadline' | 'commitHash' | 'createdAt'>
 
 export type PublicCall = Commit & (
-  | { status: 'SEALED' }
-  | { status: 'EXPIRED' }
-  | (Pick<Call, 'stock' | 'direction' | 'targetPct' | 'txHash'> & { status: 'CORRECT' | 'WRONG' })
+  | { status: 'SEALED'; stock: string }
+  | { status: 'EXPIRED'; stock?: string }
+  | (Pick<Call, 'stock' | 'direction' | 'targetPct'> & { status: 'CORRECT' | 'WRONG' | 'REVEALED_PENDING_SCORE'; txHash?: string })
 )
 
 export interface WalletCall {
   call: PublicCall
   revealBy: string
   requiresSecret: boolean
+  hasSavedSecret?: boolean
 }

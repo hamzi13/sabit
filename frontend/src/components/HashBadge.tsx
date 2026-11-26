@@ -1,5 +1,6 @@
 import { ExternalLink } from 'lucide-react'
 import { EXPLORER_TX_URL } from '../config'
+import { isChainMode, isLocalChain } from '../lib/chain'
 import { shortHash } from '../lib/format'
 import { CopyButton } from './CopyButton'
 
@@ -14,7 +15,7 @@ export function HashBadge({ hash, txHash, label = 'Commit hash' }: HashBadgeProp
     <span className="hash-badge">
       <code title={hash} aria-label={`${label} ${hash}`}>{shortHash(hash)}</code>
       <CopyButton value={hash} label={`Copy ${label.toLowerCase()}`} />
-      {txHash && (
+      {txHash && (!isChainMode || !isLocalChain) && (
         <a
           className="icon-button"
           href={`${EXPLORER_TX_URL}/tx/${encodeURIComponent(txHash)}`}

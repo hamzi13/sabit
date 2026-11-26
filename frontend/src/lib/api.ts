@@ -1,9 +1,12 @@
 import { DEMO_WALLET, makeMockCalls, mockTipsters, PSX_TICKERS, type StoredCall } from '../data/mock'
 import type { Call, Prediction, PublicCall, SealInput, SealReceipt, Tipster, TipsterFilter, WalletCall } from '../types'
+import { isChainMode } from './chain'
+import * as chain from './chainApi'
 import { simulateMarket, type SimulationRun, type SimulationSettings } from './simulate'
 import { fromMarketInput, mockMarketDeadline, revealDeadline } from './time'
 
 const STORAGE_KEY = 'sabit:demo-calls:v1'
+export const { getRegistration, registerTipster, importBackup } = chain
 const wait = (ms = 180) => new Promise<void>((resolve) => setTimeout(resolve, ms))
 let sessionCalls: StoredCall[] | undefined
 let canPersist = typeof window !== 'undefined'
@@ -49,7 +52,8 @@ function toPublicCall(call: Call, now: number): PublicCall {
   const { id, tipsterAddress, deadline, commitHash, createdAt } = call
   const commit = { id, tipsterAddress, deadline, commitHash, createdAt }
   const status = getStatus(call, now)
-  if (status === 'SEALED' || status === 'EXPIRED') return { ...commit, status }
+  if (status === 'SEALED') return { ...commit, status, stock: call.stock }
+  if (status === 'EXPIRED') return { ...commit, status }
   const { stock, direction, targetPct, txHash } = call
   return { ...commit, status, stock, direction, targetPct, txHash }
 }
@@ -88,6 +92,7 @@ function randomHex(length: number) {
 }
 
 export async function getLeaderboard(filter: TipsterFilter = 'all'): Promise<Tipster[]> {
+  if (isChainMode) return chain.getLeaderboard(filter)
   await wait()
   const calls = readCalls()
   const now = Date.now()
@@ -98,12 +103,14 @@ export async function getLeaderboard(filter: TipsterFilter = 'all'): Promise<Tip
 }
 
 export async function getTipster(address: string): Promise<Tipster | null> {
+  if (isChainMode) return chain.getTipster(address)
   await wait()
   const profile = mockTipsters.find((tipster) => tipster.address.toLowerCase() === address.toLowerCase())
   return profile ? withStats(profile, readCalls(), Date.now()) : null
 }
 
 export async function getCallsByTipster(address: string): Promise<PublicCall[]> {
+  if (isChainMode) return chain.getCallsByTipster(address)
   await wait()
   const now = Date.now()
   return forTipster(readCalls(), address).map(({ call }) => toPublicCall(call, now))
@@ -148,6 +155,7 @@ export async function parseTip(text: string): Promise<Prediction> {
 }
 
 export async function sealCall(input: SealInput): Promise<SealReceipt> {
+  if (isChainMode) return chain.sealCall(input)
   await wait(520)
   const now = Date.now()
   if (input.tipsterAddress.toLowerCase() !== DEMO_WALLET) throw new Error('Connect the demo wallet to seal a call.')
@@ -177,7 +185,8 @@ export async function sealCall(input: SealInput): Promise<SealReceipt> {
   return { commitHash, txHash, secret, deadline, revealBy: revealDeadline(deadline) }
 }
 
-export async function revealCall(id: string, secret?: string): Promise<PublicCall> {
+export async function revealCall(id: string, address: string, secret?: string): Promise<PublicCall> {
+  if (isChainMode) return chain.revealCall(id, address)
   await wait(460)
   const calls = readCalls()
   const record = calls.find(({ call }) => call.id === id && call.tipsterAddress === DEMO_WALLET)
@@ -198,6 +207,7 @@ export async function revealCall(id: string, secret?: string): Promise<PublicCal
 }
 
 export async function getMyCalls(address: string): Promise<WalletCall[]> {
+  if (isChainMode) return chain.getMyCalls(address)
   await wait()
   const now = Date.now()
   return forTipster(readCalls(), address).map(({ call, revealSecret }) => ({

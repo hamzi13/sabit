@@ -8,6 +8,7 @@ export function TipsterRow({ tipster, rank }: { tipster: Tipster; rank: number }
   const navigate = useNavigate()
   const profile = `/tipster/${tipster.address}`
   const streak = Math.abs(tipster.streak)
+  const stats = tipster.chainStats
 
   return (
     <tr className="tipster-row" onClick={(event) => {
@@ -25,16 +26,16 @@ export function TipsterRow({ tipster, rank }: { tipster: Tipster; rank: number }
         </Link>
       </td>
       <td className="table-calls"><span className="mobile-table-label">Calls</span>{tipster.totalCalls}</td>
-      <td className="table-wins"><span className="mobile-table-label">Wins</span><span className="text-success">{tipster.wins}</span></td>
-      <td className="table-losses"><span className="mobile-table-label">Losses</span><span className="text-danger">{tipster.losses}</span></td>
+      <td className="table-wins"><span className="mobile-table-label">{stats ? 'Revealed' : 'Wins'}</span><span className={stats ? undefined : 'text-success'}>{stats?.revealed ?? tipster.wins}</span></td>
+      <td className="table-losses"><span className="mobile-table-label">{stats ? 'Expired' : 'Losses'}</span><span className="text-danger">{stats?.expired ?? tipster.losses}</span></td>
       <td className="table-accuracy">
         <span className="mobile-table-label">Accuracy</span>
-        <span className="accuracy-cell">
+        {stats ? <span className="text-muted">—</span> : <span className="accuracy-cell">
           <span className="accuracy-track" aria-hidden="true"><span style={{ width: `${tipster.accuracy}%` }} /></span>
           <span>{formatAccuracy(tipster.accuracy)}</span>
-        </span>
+        </span>}
       </td>
-      <td className="table-streak">
+      {!stats && <td className="table-streak">
         <span className="mobile-table-label">Streak</span>
         {streak > 0 ? (
           <span className={`streak ${tipster.streak > 0 ? 'text-amber' : 'text-muted'}`} aria-label={`${streak} ${tipster.streak > 0 ? 'wins' : 'losses'} in a row`}>
@@ -42,7 +43,7 @@ export function TipsterRow({ tipster, rank }: { tipster: Tipster; rank: number }
             {streak}{tipster.streak > 0 ? 'W' : 'L'}
           </span>
         ) : <span className="text-muted">–</span>}
-      </td>
+      </td>}
       <td className="table-arrow" aria-hidden="true"><ChevronRight size={17} /></td>
     </tr>
   )

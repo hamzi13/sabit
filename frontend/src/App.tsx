@@ -1,6 +1,8 @@
 import { useEffect } from 'react'
 import { Link, Route, Routes, useLocation } from 'react-router-dom'
 import { Navbar } from './components/Navbar'
+import { NetworkBanner } from './components/NetworkBanner'
+import { isChainMode, isLocalChain } from './lib/chain'
 import { Leaderboard } from './pages/Leaderboard'
 import { MyCalls } from './pages/MyCalls'
 import { NewCall } from './pages/NewCall'
@@ -18,6 +20,7 @@ export function App() {
     <div className="app-shell">
       <a href="#main" className="skip-link">Skip to content</a>
       <Navbar />
+      <NetworkBanner />
       <Routes>
         <Route path="/" element={<Leaderboard />} />
         <Route path="/tipster/:address" element={<TipsterProfile />} />
@@ -30,7 +33,7 @@ export function App() {
           </main>
         } />
       </Routes>
-      <footer className="site-footer"><div className="container-wide footer-content"><span><strong>Sabit</strong> · BASECAMP 2026</span><span>Mock data</span></div></footer>
+      <footer className="site-footer"><div className="container-wide footer-content"><span><strong>Sabit</strong> · BASECAMP 2026</span><span>{!isChainMode ? 'Mock data' : isLocalChain ? 'Hardhat Local' : 'Avalanche Fuji'}</span></div></footer>
     </div>
   )
 }

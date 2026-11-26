@@ -33,9 +33,9 @@ export function TipsterProfile() {
               </div>
             </div>
             <dl className="profile-stats">
-              <div><dt>Accuracy</dt><dd>{formatAccuracy(tipster.accuracy)}</dd></div>
-              <div><dt>Wins</dt><dd className="text-success">{tipster.wins}</dd></div>
-              <div><dt>Losses</dt><dd className="text-danger">{tipster.losses}</dd></div>
+              <div><dt>Accuracy</dt><dd>{tipster.chainStats ? '—' : formatAccuracy(tipster.accuracy)}</dd></div>
+              <div><dt>{tipster.chainStats ? 'Revealed' : 'Wins'}</dt><dd className={tipster.chainStats ? undefined : 'text-success'}>{tipster.chainStats?.revealed ?? tipster.wins}</dd></div>
+              <div><dt>{tipster.chainStats ? 'Expired' : 'Losses'}</dt><dd className="text-danger">{tipster.losses}</dd></div>
             </dl>
           </section>
           <section className="history-section" aria-labelledby="history-title">

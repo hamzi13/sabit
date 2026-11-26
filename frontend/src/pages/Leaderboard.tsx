@@ -6,6 +6,7 @@ import { MarketIllustration } from '../components/MarketIllustration'
 import { StatCard } from '../components/StatCard'
 import { TipsterRow } from '../components/TipsterRow'
 import { getLeaderboard } from '../lib/api'
+import { isChainMode } from '../lib/chain'
 import { formatAccuracy } from '../lib/format'
 import { useRequest } from '../lib/useRequest'
 import type { TipsterFilter } from '../types'
@@ -48,14 +49,14 @@ export function Leaderboard() {
       <section className="stat-grid" aria-label="Leaderboard totals">
         <StatCard label="Calls sealed" value={totals?.reduce((sum, row) => sum + row.totalCalls, 0) ?? '–'} icon={LockKeyhole} />
         <StatCard label="Tipsters" value={totals?.length ?? '–'} icon={Users} tone="blue" />
-        <StatCard label="Average accuracy" value={totals ? formatAccuracy(accuracy) : '–'} icon={Target} tone="green" />
+        <StatCard label="Average accuracy" value={isChainMode ? '—' : totals ? formatAccuracy(accuracy) : '–'} icon={Target} tone="green" />
       </section>
 
       <section className="leaderboard-section" aria-labelledby="board-title">
         <div className="section-heading board-heading">
           <div>
             <h2 id="board-title">Leaderboard</h2>
-            <p>Ranked by accuracy on scored calls.</p>
+            <p>{isChainMode ? 'Ranked by total calls. Accuracy will appear after scoring.' : 'Ranked by accuracy on scored calls.'}</p>
           </div>
           <div className="segmented" role="group" aria-label="Filter tipsters">
             {filters.map(({ id, label }) => (
@@ -68,12 +69,13 @@ export function Leaderboard() {
           {error && <p className="panel-message text-danger" role="alert">{error}</p>}
           {rows?.length === 0 && <p className="panel-message">No tipsters in this group yet.</p>}
           {rows && rows.length > 0 && (
-            <table className="leaderboard-table">
+            <table className={`leaderboard-table${isChainMode ? ' chain-leaderboard' : ''}`}>
               <caption className="sr-only">Tipster rankings</caption>
               <thead>
                 <tr>
-                  <th scope="col">Rank</th><th scope="col">Tipster</th><th scope="col">Calls</th><th scope="col">Wins</th>
-                  <th scope="col">Losses</th><th scope="col">Accuracy</th><th scope="col">Streak</th><th scope="col" aria-hidden="true" />
+                  <th scope="col">Rank</th><th scope="col">Tipster</th><th scope="col">Calls</th><th scope="col">{isChainMode ? 'Revealed' : 'Wins'}</th>
+                  <th scope="col">{isChainMode ? 'Expired' : 'Losses'}</th><th scope="col">Accuracy</th>
+                  {!isChainMode && <th scope="col">Streak</th>}<th scope="col" aria-hidden="true" />
                 </tr>
               </thead>
               <tbody>{rows.map((tipster, index) => <TipsterRow key={tipster.address} tipster={tipster} rank={index + 1} />)}</tbody>

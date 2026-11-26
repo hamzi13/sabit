@@ -1,4 +1,4 @@
-import { Check, LockKeyhole, TimerOff, X } from 'lucide-react'
+import { Check, LockKeyhole, TimerOff, UnlockKeyhole, X } from 'lucide-react'
 import type { Call } from '../types'
 
 const names = {
@@ -6,6 +6,7 @@ const names = {
   CORRECT: { label: 'Correct', icon: Check },
   WRONG: { label: 'Wrong', icon: X },
   EXPIRED: { label: 'Expired', icon: TimerOff },
+  REVEALED_PENDING_SCORE: { label: 'Revealed — scoring soon', icon: UnlockKeyhole },
 }
 
 export function StatusChip({ status }: { status: Call['status'] }) {

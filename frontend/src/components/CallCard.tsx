@@ -1,5 +1,6 @@
 import { ArrowDownRight, ArrowUpRight, LockKeyhole, TimerOff } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { isChainMode } from '../lib/chain'
 import { formatMarketDate } from '../lib/time'
 import type { PublicCall } from '../types'
 import { HashBadge } from './HashBadge'
@@ -11,8 +12,9 @@ export function CallCard({ call, actions, justRevealed = false }: { call: Public
       <article className="surface call-card">
         <span className="call-icon tone-amber"><LockKeyhole size={21} aria-label="Sealed call" /></span>
         <div className="call-details">
+          <p className="font-bold">{call.stock}</p>
           <HashBadge hash={call.commitHash} />
-          <p className="call-date">Reveals after <time dateTime={call.deadline}>{formatMarketDate(call.deadline)}</time></p>
+          <p className="call-date">Reveals after <time dateTime={call.deadline}>{formatMarketDate(call.deadline, isChainMode)}</time></p>
         </div>
         {actions && <div className="call-actions">{actions}</div>}
       </article>
@@ -24,10 +26,11 @@ export function CallCard({ call, actions, justRevealed = false }: { call: Public
       <article className="surface call-card">
         <span className="call-icon tone-red"><TimerOff size={21} aria-hidden="true" /></span>
         <div className="call-details">
+          {call.stock && <p className="font-bold">{call.stock}</p>}
           <p className="font-semibold">Not revealed — counted as loss</p>
-          <p className="call-date">{formatMarketDate(call.deadline)}</p>
+          <p className="call-date">{formatMarketDate(call.deadline, isChainMode)}</p>
         </div>
-        <div className="call-actions"><StatusChip status={call.status} /></div>
+        <div className="call-actions call-result"><StatusChip status={call.status} />{actions}</div>
       </article>
     )
   }
@@ -44,11 +47,12 @@ export function CallCard({ call, actions, justRevealed = false }: { call: Public
           <span className="font-bold">{call.stock}</span>
           <span className={up ? 'text-success' : 'text-danger'}>{up ? '+' : '−'}{call.targetPct}%</span>
         </div>
-        <p className="call-date">{formatMarketDate(call.deadline)}</p>
+        <p className="call-date">{formatMarketDate(call.deadline, isChainMode)}</p>
       </div>
       <div className="call-actions call-result">
         <StatusChip status={call.status} />
-        <HashBadge hash={call.txHash} txHash={call.txHash} label="Transaction hash" />
+        {call.txHash && <HashBadge hash={call.txHash} txHash={call.txHash} label="Transaction hash" />}
+        {!call.txHash && isChainMode && <HashBadge hash={call.commitHash} />}
       </div>
     </article>
   )
