@@ -8,10 +8,15 @@
     "build": "tsc",
     "dev": "tsx src/server/devServer.ts",
     "sim": "tsx src/server/simCli.ts",
+    "fetch:psx": "tsx scripts/fetchPsx.ts",
+    "ai:plan": "tsx scripts/aiLive.ts plan",
+    "ai:seal": "tsx scripts/aiLive.ts seal",
+    "ai:reveal": "tsx scripts/aiLive.ts reveal",
     "test": "tsx --test test/*.test.ts"
   },
   "dependencies": {
-    "@google/genai": "^1.0.0"
+    "@google/genai": "^1.0.0",
+    "viem": "^2.58.8"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

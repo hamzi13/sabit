@@ -72,6 +72,17 @@ export const PSX_TICKERS: readonly TickerInfo[] = [
     ],
   },
   {
+    ticker: 'ENGROH',
+    name: 'Engro Holdings Limited',
+    sector: 'Conglomerate',
+    aliases: [
+      'engroh',
+      'engro holdings',
+      'engro holding',
+      'اینگرو ہولڈنگز',
+    ],
+  },
+  {
     ticker: 'HBL',
     name: 'Habib Bank Limited',
     sector: 'Commercial Banks',

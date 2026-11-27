@@ -83,9 +83,47 @@ curl -X POST http://localhost:8787/api/parse \
 
 ```sh
 cd ai
-npm run sim -- data/sample_synthetic.csv
+npm run sim -- data/psx.csv
 # Optional flags: --days 30 --start 2026-07-29 --seed 42
 ```
+
+### Fetching real PSX data
+
+```sh
+cd ai
+npm run fetch:psx
+```
+
+Fetches ~120 trading days of daily OHLCV from the official PSX Data Portal (`https://dps.psx.com.pk/historical`) with ≥1s spacing between requests, runs strict sanity checks, writes `data/psx.csv` and `data/SOURCE.md`, and prints 3 random closes for human cross-checking.
+
+## AI live calls (event day)
+
+The official **Sabit AI** wallet seals real predictions for the next PSX trading day on-chain (e.g. Saturday → Monday `15:30 PKT`), keeping them sealed during the demo and revealing them after market close.
+
+### Commands
+
+```sh
+cd ai
+npm run ai:plan    # Offline: runs Sabit AI on data/psx.csv, prints planned calls (weak signals skipped)
+npm run ai:seal    # Registers "Sabit AI" (isAI=true) if needed, simulates & seals each call, saves secrets
+npm run ai:reveal  # Reads saved secrets in ai/secrets/ and reveals every call whose window is open
+```
+
+For local testing only, `ai:plan` and `ai:seal` accept `--deadline-minutes N` to override the deadline to `N` minutes ahead.
+
+### Required environment variables (process env only — never in `.env` files)
+
+- `SABIT_RPC_URL` — RPC endpoint URL (e.g. Avalanche Fuji RPC or local Hardhat).
+- `SABIT_ADDRESS` — Deployed `Sabit` contract address.
+- `SABIT_CHAIN_ID` — Numeric chain ID (`43113` for Fuji, `31337` for local Hardhat).
+- `AI_PRIVATE_KEY` — Private key of the dedicated Sabit AI wallet (never printed, never committed).
+
+### Event-day checklist
+
+- **Fund the AI wallet** with Fuji test AVAX so it can pay gas for `register`, `sealCall`, and `revealCall`.
+- **Add the AI wallet address** (printed by `ai:seal`) to the frontend's `VITE_OFFICIAL_AI_ADDRESSES` so its calls show the official AI badge.
+- **Secrets backup**: `ai:seal` saves salts and call metadata to `ai/secrets/ai-calls-<date>.json` (gitignored via `ai/.gitignore`). Keep this file safe until reveal.
+- **Reveal window (demo deploy = 1 hour)**: on the 1-hour demo deploy, `npm run ai:reveal` **must run within 1 hour after Monday 15:30 PKT** (i.e. between `15:30` and `16:30 PKT`), otherwise unrevealed calls expire and count as losses.
 
 ## Environment variables
 
