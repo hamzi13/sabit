@@ -3,7 +3,13 @@ export interface TickerInfo {
   name: string;
   sector: string;
   aliases: readonly string[];
+  delisted?: boolean;
+  replacedBy?: string;
+  delistedNote?: string;
 }
+
+export const ENGRO_DELISTED_NOTE =
+  'ENGRO was delisted in Jan 2025; using ENGROH (Engro Holdings)';
 
 export const PSX_TICKERS: readonly TickerInfo[] = [
   {
@@ -63,6 +69,9 @@ export const PSX_TICKERS: readonly TickerInfo[] = [
     ticker: 'ENGRO',
     name: 'Engro Corporation Limited',
     sector: 'Conglomerate',
+    delisted: true,
+    replacedBy: 'ENGROH',
+    delistedNote: ENGRO_DELISTED_NOTE,
     aliases: [
       'engro',
       'engro corp',
@@ -474,6 +483,10 @@ export const TICKER_MAP: ReadonlyMap<string, TickerInfo> = new Map(
 
 export const VALID_TICKERS: readonly string[] = PSX_TICKERS.map((entry) => entry.ticker);
 
+export const ACTIVE_TICKERS: readonly string[] = PSX_TICKERS.filter((entry) => !entry.delisted).map(
+  (entry) => entry.ticker,
+);
+
 interface AliasEntry {
   alias: string;
   ticker: string;
@@ -502,24 +515,65 @@ export function isKnownTicker(symbol: string): boolean {
   return TICKER_MAP.has(symbol.trim().toUpperCase());
 }
 
-export function resolveStockName(input: string): string | null {
+export function isActiveTicker(symbol: string): boolean {
+  const info = TICKER_MAP.get(symbol.trim().toUpperCase());
+  return Boolean(info && !info.delisted);
+}
+
+export interface ResolvedTicker {
+  ticker: string;
+  replacedFrom?: string;
+  note?: string;
+}
+
+function resolveCanonicalInfo(rawTicker: string): ResolvedTicker | null {
+  const info = TICKER_MAP.get(rawTicker);
+  if (!info) return null;
+  if (!info.delisted) {
+    return { ticker: info.ticker };
+  }
+  if (!info.replacedBy) {
+    return null;
+  }
+  const replacement = TICKER_MAP.get(info.replacedBy);
+  if (!replacement || replacement.delisted) {
+    return null;
+  }
+  return {
+    ticker: replacement.ticker,
+    replacedFrom: info.ticker,
+    note: info.delistedNote,
+  };
+}
+
+export function resolveActiveTicker(input: string): ResolvedTicker | null {
   const cleaned = input.trim().replace(/^\$/, '').replace(/\s+/g, ' ');
   if (!cleaned) return null;
 
   const upper = cleaned.toUpperCase();
   if (TICKER_MAP.has(upper)) {
-    return upper;
+    return resolveCanonicalInfo(upper);
   }
 
   const lower = cleaned.toLowerCase();
   const direct = DIRECT_ALIAS_MAP.get(lower);
   if (direct) {
-    return direct;
+    return resolveCanonicalInfo(direct);
   }
 
   // Try matching within a longer company name string (e.g., "Lucky Cement Ltd.")
   const matches = findTickersInText(cleaned);
-  return matches.length > 0 ? matches[0]!.ticker : null;
+  if (matches.length === 0) return null;
+  const first = matches[0]!;
+  return {
+    ticker: first.ticker,
+    replacedFrom: first.replacedFrom,
+    note: first.note,
+  };
+}
+
+export function resolveStockName(input: string): string | null {
+  return resolveActiveTicker(input)?.ticker ?? null;
 }
 
 export interface TickerMatch {
@@ -528,6 +582,8 @@ export interface TickerMatch {
   endIndex: number;
   matched: string;
   isExactTicker: boolean;
+  replacedFrom?: string;
+  note?: string;
 }
 
 function hasValidBoundary(text: string, start: number, end: number, isUrdu: boolean): boolean {
@@ -571,22 +627,27 @@ export function findTickersInText(text: string): TickerMatch[] {
       }
       if (overlaps) continue;
 
+      const resolved = resolveCanonicalInfo(entry.ticker);
+      if (!resolved) continue;
+
       for (let i = idx; i < end; i++) {
         occupied[i] = true;
       }
       rawMatches.push({
-        ticker: entry.ticker,
+        ticker: resolved.ticker,
         index: idx,
         endIndex: end,
         matched: text.slice(idx, end),
         isExactTicker: entry.isExactTicker,
+        ...(resolved.replacedFrom ? { replacedFrom: resolved.replacedFrom } : {}),
+        ...(resolved.note ? { note: resolved.note } : {}),
       });
     }
   }
 
   rawMatches.sort((a, b) => a.index - b.index);
 
-  // Deduplicate by ticker, keeping first occurrence in text order
+  // Deduplicate by resolved ticker, keeping first occurrence in text order
   const seen = new Set<string>();
   const unique: TickerMatch[] = [];
   for (const match of rawMatches) {

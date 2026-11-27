@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { parsePriceCsv } from '../src/core/csv.js';
-import { runSimulation } from '../src/core/simulate.js';
+import { DEFAULT_SIM_TICKERS, runSimulation } from '../src/core/simulate.js';
 
 const syntheticPath = resolve(process.cwd(), 'data/sample_synthetic.csv');
 const syntheticCsv = readFileSync(syntheticPath, 'utf8');
@@ -74,5 +74,20 @@ describe('Simulation engine (simulate.ts)', () => {
     assert.ok(aiEntry.calls > 0 && aiEntry.calls < alwaysUpEntry.calls);
     assert.equal(alwaysUpEntry.calls, 300);
     assert.equal(aiEntry.correct + aiEntry.wrong + aiEntry.pending, aiEntry.calls);
+  });
+
+  it('exports DEFAULT_SIM_TICKERS with the original 10 blue-chip PSX tickers', () => {
+    assert.deepEqual(DEFAULT_SIM_TICKERS, [
+      'ENGROH',
+      'FFC',
+      'HBL',
+      'HUBC',
+      'LUCK',
+      'MARI',
+      'MCB',
+      'OGDC',
+      'PPL',
+      'UBL',
+    ]);
   });
 });

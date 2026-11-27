@@ -10,7 +10,12 @@ import {
   sameOrNextTradingDay,
   toPktParts,
 } from './calendar.js';
-import { findTickersInText, isKnownTicker, resolveStockName } from './tickers.js';
+import {
+  findTickersInText,
+  isActiveTicker,
+  resolveActiveTicker,
+  resolveStockName,
+} from './tickers.js';
 
 export type Direction = 'UP' | 'DOWN';
 export type MissingField = 'stock' | 'direction' | 'targetPct' | 'deadline';
@@ -261,6 +266,10 @@ export function parseTipRules(
   const { deadlineIso, explicit: explicitDate } = extractDeadline(normalized, now, holidays);
   const notes: string[] = [];
 
+  if (primary.note) {
+    notes.push(primary.note);
+  }
+
   if (target.value === null) {
     notes.push('no target given');
   }
@@ -314,8 +323,9 @@ export function validateCandidateTip(
   holidays: ReadonlySet<string> = PSX_HOLIDAYS,
 ): ParsedTip | null {
   if (typeof candidate.stock !== 'string') return null;
-  const stock = resolveStockName(candidate.stock);
-  if (!stock || !isKnownTicker(stock)) return null;
+  const resolvedStock = resolveActiveTicker(candidate.stock);
+  if (!resolvedStock || !isActiveTicker(resolvedStock.ticker)) return null;
+  const stock = resolvedStock.ticker;
 
   if (candidate.direction !== 'UP' && candidate.direction !== 'DOWN') return null;
   const direction: Direction = candidate.direction;
@@ -351,6 +361,10 @@ export function validateCandidateTip(
   const notes: string[] = Array.isArray(candidate.notes)
     ? candidate.notes.filter((n): n is string => typeof n === 'string' && n.trim().length > 0)
     : [];
+
+  if (resolvedStock.note && !notes.includes(resolvedStock.note)) {
+    notes.unshift(resolvedStock.note);
+  }
 
   if (targetPct === null && !notes.some((n) => n.toLowerCase().includes('no target'))) {
     notes.push('no target given');

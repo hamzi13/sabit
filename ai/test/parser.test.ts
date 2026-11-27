@@ -1,6 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { isParseTipError, parseTipRules } from '../src/core/parseRules.js';
+import { ENGRO_DELISTED_NOTE, TICKER_MAP } from '../src/core/tickers.js';
 import { parseTip, type GeminiClientLike } from '../src/server/gemini.js';
 
 // Tuesday, 2026-11-24 11:00 PKT (normal mid-week trading morning)
@@ -35,15 +36,19 @@ describe('Tip parser — rules path (no API key)', () => {
     assert.equal(res.source, 'rules');
   });
 
-  it('3. parses "Buy ENGRO target 8% tomorrow"', () => {
+  it('3. parses "Buy ENGRO target 8% tomorrow" -> ENGROH with delisted note', () => {
     const res = parseTipRules('Buy ENGRO target 8% tomorrow', TUE_MORNING);
     assert.equal(isParseTipError(res), false);
     if (isParseTipError(res)) return;
-    assert.equal(res.stock, 'ENGRO');
+    assert.equal(res.stock, 'ENGROH');
     assert.equal(res.direction, 'UP');
     assert.equal(res.targetPct, 8);
     assert.equal(res.deadline, '2026-11-25T15:30:00+05:00');
     assert.equal(res.source, 'rules');
+    assert.ok(
+      res.notes.includes(ENGRO_DELISTED_NOTE),
+      `Expected ENGRO delisted note, got: ${JSON.stringify(res.notes)}`,
+    );
   });
 
   it('4. parses "HBL girega" with null targetPct and "no target given" note', () => {
@@ -137,6 +142,43 @@ describe('Tip parser — rules path (no API key)', () => {
     assert.equal(isParseTipError(res), true);
     if (!isParseTipError(res)) return;
     assert.ok(res.missing.includes('targetPct'));
+  });
+
+  it('marks ENGRO delisted in tickers.ts and maps Engro/Engro Corp/Urdu aliases to ENGROH with note', () => {
+    assert.equal(TICKER_MAP.get('ENGRO')?.delisted, true);
+    assert.equal(Boolean(TICKER_MAP.get('ENGROH')?.delisted), false);
+
+    const variants = [
+      'Engro kal 4% upar jayega',
+      'Engro Corp 3% neeche aayega',
+      'اینگرو کل 5% چڑھے گا',
+      'اینگرو کارپوریشن کل 4% اوپر جائے گا',
+    ];
+    for (const text of variants) {
+      const res = parseTipRules(text, TUE_MORNING);
+      assert.equal(isParseTipError(res), false, `Failed to parse: ${text}`);
+      if (isParseTipError(res)) continue;
+      assert.equal(res.stock, 'ENGROH', `Expected ENGROH for: ${text}`);
+      assert.ok(
+        res.notes.includes(ENGRO_DELISTED_NOTE),
+        `Expected delisted note for "${text}", got: ${JSON.stringify(res.notes)}`,
+      );
+    }
+
+    // Active ENGROH and EFERT should NOT receive the ENGRO delisted note
+    const directEngroh = parseTipRules('ENGROH kal 3% upar', TUE_MORNING);
+    assert.equal(isParseTipError(directEngroh), false);
+    if (!isParseTipError(directEngroh)) {
+      assert.equal(directEngroh.stock, 'ENGROH');
+      assert.equal(directEngroh.notes.includes(ENGRO_DELISTED_NOTE), false);
+    }
+
+    const efert = parseTipRules('Engro Fertilizers kal 3% upar', TUE_MORNING);
+    assert.equal(isParseTipError(efert), false);
+    if (!isParseTipError(efert)) {
+      assert.equal(efert.stock, 'EFERT');
+      assert.equal(efert.notes.includes(ENGRO_DELISTED_NOTE), false);
+    }
   });
 });
 
@@ -251,9 +293,41 @@ describe('Tip parser — Gemini path (mocked SDK)', () => {
     assert.equal(isParseTipError(res), false);
     if (isParseTipError(res)) return;
     assert.equal(res.source, 'rules');
-    assert.equal(res.stock, 'ENGRO');
+    assert.equal(res.stock, 'ENGROH');
     assert.equal(res.direction, 'UP');
     assert.equal(res.targetPct, 8);
+    assert.ok(res.notes.includes(ENGRO_DELISTED_NOTE));
+  });
+
+  it('never returns delisted ENGRO even if Gemini outputs stock="ENGRO"', async () => {
+    const mockClient: GeminiClientLike = {
+      models: {
+        async generateContent() {
+          return {
+            text: JSON.stringify({
+              unparseable: false,
+              stock: 'ENGRO',
+              otherStocks: [],
+              direction: 'UP',
+              targetPct: 5,
+              deadlineDate: '2026-11-25',
+              confidence: 0.91,
+              notes: [],
+            }),
+          };
+        },
+      },
+    };
+
+    const res = await parseTip('Engro kal 5% upar', TUE_MORNING, {
+      client: mockClient,
+    });
+
+    assert.equal(isParseTipError(res), false);
+    if (isParseTipError(res)) return;
+    assert.equal(res.source, 'gemini');
+    assert.equal(res.stock, 'ENGROH');
+    assert.ok(res.notes.includes(ENGRO_DELISTED_NOTE));
   });
 
   it('uses rules automatically when no GEMINI_API_KEY is set', async () => {

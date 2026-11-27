@@ -6,6 +6,20 @@ import { buildPriceIndex, scoreCall, type ScoreStatus } from './scoring.js';
 
 export type SimulationEventType = 'SEALED' | 'REVEALED' | 'SCORED';
 
+/** Original 10 blue-chip PSX tickers used as the default simulation basket. */
+export const DEFAULT_SIM_TICKERS: readonly string[] = [
+  'ENGROH',
+  'FFC',
+  'HBL',
+  'HUBC',
+  'LUCK',
+  'MARI',
+  'MCB',
+  'OGDC',
+  'PPL',
+  'UBL',
+] as const;
+
 export interface SimulationEvent {
   id: string;
   dayIndex: number;

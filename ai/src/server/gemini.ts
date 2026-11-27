@@ -47,7 +47,7 @@ const RESPONSE_SCHEMA: Schema = {
     stock: {
       type: Type.STRING,
       nullable: true,
-      description: 'Primary PSX ticker symbol in uppercase (e.g. OGDC, LUCK, ENGRO). Null if none found.',
+      description: 'Primary PSX ticker symbol in uppercase (e.g. OGDC, LUCK, ENGROH). Never return delisted tickers (map ENGRO/Engro Corp to ENGROH). Null if none found.',
     },
     otherStocks: {
       type: Type.ARRAY,
@@ -83,9 +83,9 @@ const RESPONSE_SCHEMA: Schema = {
   required: ['unparseable', 'confidence', 'notes'],
 };
 
-const TICKER_GUIDE = PSX_TICKERS.map(
-  (t) => `${t.ticker}: ${t.name} (${t.aliases.slice(0, 4).join(', ')})`,
-).join('\n');
+const TICKER_GUIDE = PSX_TICKERS.filter((t) => !t.delisted)
+  .map((t) => `${t.ticker}: ${t.name} (${t.aliases.slice(0, 4).join(', ')})`)
+  .join('\n');
 
 function buildSystemInstruction(now: Date, holidays: ReadonlySet<string>): string {
   const pkt = toPktParts(now);
@@ -194,8 +194,9 @@ export async function parseTip(
       return parseTipRules(text, now, holidays);
     }
 
-    // Cross-check other tickers mentioned in the text so multi-stock notes are preserved
-    const detectedInText = findTickersInText(text).map((m) => m.ticker);
+    // Cross-check other tickers mentioned in the text so multi-stock notes and delisted redirects are preserved
+    const textMatches = findTickersInText(text);
+    const detectedInText = textMatches.map((m) => m.ticker);
     const enrichedCandidate: RawCandidateTip = {
       ...candidate,
       otherStocks: Array.isArray(candidate.otherStocks)
@@ -206,6 +207,11 @@ export async function parseTip(
     const validated = validateCandidateTip(enrichedCandidate, 'gemini', now, holidays);
     if (!validated) {
       return parseTipRules(text, now, holidays);
+    }
+
+    const matchedPrimary = textMatches.find((m) => m.ticker === validated.stock && m.note);
+    if (matchedPrimary?.note && !validated.notes.includes(matchedPrimary.note)) {
+      validated.notes.unshift(matchedPrimary.note);
     }
 
     return validated;

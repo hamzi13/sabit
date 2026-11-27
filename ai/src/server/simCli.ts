@@ -1,18 +1,22 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { parsePriceCsv } from '../core/csv.js';
-import { runSimulation } from '../core/simulate.js';
+import { DEFAULT_SIM_TICKERS, runSimulation } from '../core/simulate.js';
 
 function parseCliArgs(argv: string[]): {
   csvPath: string;
   days: number;
   startDate?: string;
   seed: number;
+  all: boolean;
+  symbols?: string[];
 } {
   let csvPath = 'data/sample_synthetic.csv';
   let days = 30;
   let startDate: string | undefined;
   let seed = 42;
+  let all = false;
+  let symbols: string[] | undefined;
 
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i]!;
@@ -22,16 +26,30 @@ function parseCliArgs(argv: string[]): {
       startDate = argv[++i]!;
     } else if (arg === '--seed' && argv[i + 1]) {
       seed = Number.parseInt(argv[++i]!, 10);
+    } else if (arg === '--all') {
+      all = true;
+    } else if (arg === '--symbols' && argv[i + 1]) {
+      symbols = argv[++i]!
+        .split(',')
+        .map((s) => s.trim().toUpperCase())
+        .filter(Boolean);
     } else if (!arg.startsWith('-')) {
       csvPath = arg;
     }
   }
 
-  return { csvPath, days, startDate, seed };
+  return { csvPath, days, startDate, seed, all, symbols };
 }
 
 function main(): void {
-  const { csvPath, days, startDate, seed } = parseCliArgs(process.argv.slice(2));
+  const {
+    csvPath,
+    days,
+    startDate,
+    seed,
+    all,
+    symbols: explicitSymbols,
+  } = parseCliArgs(process.argv.slice(2));
   const fullPath = resolve(process.cwd(), csvPath);
   const content = readFileSync(fullPath, 'utf8');
   const rows = parsePriceCsv(content);
@@ -41,8 +59,22 @@ function main(): void {
     process.exit(1);
   }
 
-  const symbols = Array.from(new Set(rows.map((r) => r.symbol))).sort();
-  const dates = Array.from(new Set(rows.map((r) => r.date))).sort();
+  const allSymbolsInCsv = Array.from(new Set(rows.map((r) => r.symbol))).sort();
+  const availableSet = new Set(allSymbolsInCsv);
+  const hasAllDefaults = DEFAULT_SIM_TICKERS.every((t) => availableSet.has(t));
+
+  const symbols = explicitSymbols
+    ? explicitSymbols
+    : all
+      ? allSymbolsInCsv
+      : hasAllDefaults
+        ? [...DEFAULT_SIM_TICKERS]
+        : allSymbolsInCsv;
+
+  const selectedSet = new Set(symbols);
+  const dates = Array.from(
+    new Set(rows.filter((r) => selectedSet.has(r.symbol)).map((r) => r.date)),
+  ).sort();
 
   // Default start date leaves a 20-day warm-up window for moving averages when available
   const defaultStartIdx = dates.length > 20 ? 20 : 0;

@@ -1,43 +1,50 @@
-import { writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { toPktParts } from '../src/core/calendar.js';
-import { formatPriceCsv, type PriceRow } from '../src/core/csv.js';
-import { isKnownTicker } from '../src/core/tickers.js';
+import { lastClosedTradingDayBefore, toPktParts } from '../src/core/calendar.js';
+import { formatPriceCsv, parsePriceCsv, type PriceRow } from '../src/core/csv.js';
+import { DEFAULT_SIM_TICKERS } from '../src/core/simulate.js';
+import { PSX_TICKERS, isKnownTicker } from '../src/core/tickers.js';
+import {
+  runIncrementalPsxFetch,
+  type DroppedTicker,
+} from '../src/server/psxFetch.js';
 import {
   parsePsxHistoricalHtml,
-  validatePsxRows,
+  type ValidationSummary,
 } from '../src/server/psxValidate.js';
 
-// Requested blue-chip PSX basket (10 tickers).
-// Note: ENGRO (Engro Corporation Limited) ceased trading on PSX after 2025-01-03
-// following its corporate restructuring/merger into Engro Holdings Limited (ENGROH).
-// We fetch ENGROH (its live PSX successor) and document the substitution in data/SOURCE.md.
-const TARGET_TICKERS = [
-  'OGDC',
-  'PPL',
-  'MARI',
-  'LUCK',
-  'ENGROH',
-  'FFC',
-  'HUBC',
-  'HBL',
-  'MCB',
-  'UBL',
-] as const;
-
 const TARGET_TRADING_DAYS = 120;
-const MONTHS_TO_QUERY = 7; // 7 calendar months reliably yields ~140 trading days before trimming to 120
+const MONTHS_TO_QUERY = 7;
 const REQUEST_DELAY_MS = 1050; // Polite >= 1s spacing between requests to dps.psx.com.pk
 const PSX_HISTORICAL_URL = 'https://dps.psx.com.pk/historical';
 const USER_AGENT =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 
 // Explicitly documented >10% close-to-close moves if verified against PSX corporate actions.
-// Leave empty initially so any >10% move fails loudly until inspected and documented.
+// Leave empty so any >10% move fails sanity checks and drops the ticker until verified.
 const NOTED_LARGE_MOVES: ReadonlyMap<string, string> = new Map();
 
-function sleep(ms: number): Promise<void> {
-  return new Promise((res) => setTimeout(res, ms));
+type FetchMode = 'default' | 'all' | 'update';
+
+function parseCliArgs(argv: string[]): { mode: FetchMode } {
+  let all = false;
+  let update = false;
+
+  for (const arg of argv) {
+    if (arg === '--all') {
+      all = true;
+    } else if (arg === '--update') {
+      update = true;
+    } else {
+      throw new Error(`Unknown CLI flag "${arg}". Supported flags: --all, --update`);
+    }
+  }
+
+  if (all && update) {
+    throw new Error('Cannot combine --all and --update. Use --all to fetch all tickers, or --update to refresh existing ones.');
+  }
+
+  return { mode: all ? 'all' : update ? 'update' : 'default' };
 }
 
 function formatPktTimestamp(date: Date): string {
@@ -46,23 +53,7 @@ function formatPktTimestamp(date: Date): string {
   return `${p.dateStr} ${pad(p.hour)}:${pad(p.minute)}:${pad(p.second)} PKT (UTC+05:00)`;
 }
 
-function buildMonthList(latestDate: Date, count: number): Array<{ year: number; month: number }> {
-  const pkt = toPktParts(latestDate);
-  const months: Array<{ year: number; month: number }> = [];
-  let year = pkt.year;
-  let month = pkt.month;
-  for (let i = 0; i < count; i++) {
-    months.push({ year, month });
-    month -= 1;
-    if (month === 0) {
-      month = 12;
-      year -= 1;
-    }
-  }
-  return months;
-}
-
-async function initPsxSession(): Promise<{ reqToken: string; latestDate: Date }> {
+async function initPsxSession(): Promise<{ reqToken: string; latestDateStr: string }> {
   const res = await fetch(PSX_HISTORICAL_URL, {
     headers: { 'User-Agent': USER_AGENT },
   });
@@ -81,7 +72,7 @@ async function initPsxSession(): Promise<{ reqToken: string; latestDate: Date }>
 
   const latestMatch = html.match(/data-latest=["'](\d+)["']/);
   const latestDate = latestMatch ? new Date(Number(latestMatch[1])) : new Date();
-  return { reqToken: psConfig._k, latestDate };
+  return { reqToken: psConfig._k, latestDateStr: toPktParts(latestDate).dateStr };
 }
 
 async function fetchSymbolMonth(
@@ -136,63 +127,49 @@ function pickRandomRows(rows: readonly PriceRow[], count: number): PriceRow[] {
   return picked.sort((a, b) => a.date.localeCompare(b.date) || a.symbol.localeCompare(b.symbol));
 }
 
-async function main(): Promise<void> {
-  // 1. Verify every target ticker exists in tickers.ts
-  for (const ticker of TARGET_TICKERS) {
-    if (!isKnownTicker(ticker)) {
-      throw new Error(`Target ticker "${ticker}" is not registered in src/core/tickers.ts.`);
+function allTargetsAlreadyUpToDate(
+  targetTickers: readonly string[],
+  existingRows: readonly PriceRow[],
+  expectedLatestDate: string,
+): boolean {
+  if (existingRows.length === 0) return false;
+  const lastBySymbol = new Map<string, string>();
+  for (const row of existingRows) {
+    const sym = row.symbol.trim().toUpperCase();
+    const prev = lastBySymbol.get(sym);
+    if (!prev || row.date > prev) {
+      lastBySymbol.set(sym, row.date);
     }
   }
 
-  const fetchedAt = new Date();
-  console.log(`Initializing PSX Data Portal session (${PSX_HISTORICAL_URL})...`);
-  const { reqToken, latestDate } = await initPsxSession();
-  const months = buildMonthList(latestDate, MONTHS_TO_QUERY);
-  console.log(
-    `Portal latest trading date: ${toPktParts(latestDate).dateStr}. Querying ${months.length} months for ${TARGET_TICKERS.length} tickers (>=${REQUEST_DELAY_MS}ms spacing)...`,
-  );
-
-  const collected = new Map<string, PriceRow>();
-
-  for (const ticker of TARGET_TICKERS) {
-    let tickerRows = 0;
-    for (const { year, month } of months) {
-      await sleep(REQUEST_DELAY_MS);
-      const monthRows = await fetchSymbolMonth(ticker, year, month, reqToken);
-      for (const row of monthRows) {
-        collected.set(`${row.date}|${row.symbol}`, row);
-      }
-      tickerRows += monthRows.length;
+  for (const rawSym of targetTickers) {
+    const sym = rawSym.trim().toUpperCase();
+    const info = PSX_TICKERS.find((t) => t.ticker === sym);
+    if (info?.delisted) continue;
+    const last = lastBySymbol.get(sym);
+    if (!last || last < expectedLatestDate) {
+      return false;
     }
-    console.log(`  ${ticker.padEnd(7)} -> fetched ${tickerRows} raw monthly rows`);
   }
+  return true;
+}
 
-  // Keep only the latest TARGET_TRADING_DAYS distinct trading dates across the dataset
-  const allRows = Array.from(collected.values());
-  const distinctDates = Array.from(new Set(allRows.map((r) => r.date))).sort((a, b) =>
-    a.localeCompare(b),
-  );
-  const keepDates = new Set(distinctDates.slice(-TARGET_TRADING_DAYS));
-  const trimmedRows = allRows
-    .filter((r) => keepDates.has(r.date))
-    .sort((a, b) => a.date.localeCompare(b.date) || a.symbol.localeCompare(b.symbol));
+function buildSourceMarkdown(params: {
+  fetchedAt: Date;
+  mode: FetchMode;
+  summary: ValidationSummary;
+  distinctDayCount: number;
+  dropped: readonly DroppedTicker[];
+  crossChecks: readonly PriceRow[];
+}): string {
+  const { fetchedAt, mode, summary, distinctDayCount, dropped, crossChecks } = params;
+  const commandLabel =
+    mode === 'all'
+      ? 'npm run fetch:psx -- --all'
+      : mode === 'update'
+        ? 'npm run fetch:psx -- --update'
+        : 'npm run fetch:psx';
 
-  // 2. Run strict sanity checks (fails loudly on any anomaly)
-  const summary = validatePsxRows(trimmedRows, {
-    minDaysPerTicker: 60,
-    maxDailyMovePct: 10,
-    notedLargeMoves: NOTED_LARGE_MOVES,
-    requireKnownTicker: true,
-  });
-
-  // 3. Write ai/data/psx.csv
-  const csvPath = resolve(process.cwd(), 'data/psx.csv');
-  writeFileSync(csvPath, formatPriceCsv(trimmedRows), 'utf8');
-
-  // 4. Pick 3 random closes for human verification against dps.psx.com.pk
-  const crossChecks = pickRandomRows(trimmedRows, 3);
-
-  // 5. Write ai/data/SOURCE.md
   const sourceLines: string[] = [
     '# PSX Historical Data Source (`psx.csv`)',
     '',
@@ -206,21 +183,37 @@ async function main(): Promise<void> {
     '## Fetch Metadata',
     '',
     `- **Fetched at:** ${formatPktTimestamp(fetchedAt)}`,
-    `- **Script:** \`ai/scripts/fetchPsx.ts\` (\`npm run fetch:psx\`)`,
-    `- **Date range:** \`${summary.dateRange.first}\` to \`${summary.dateRange.last}\` (${keepDates.size} PSX trading days)`,
+    `- **Script:** \`ai/scripts/fetchPsx.ts\` (\`${commandLabel}\`)`,
+    `- **Date range:** \`${summary.dateRange.first}\` to \`${summary.dateRange.last}\` (${distinctDayCount} PSX trading days)`,
     `- **Total rows:** ${summary.totalRows}`,
     `- **Tickers (${summary.tickers.length}):** ${summary.tickers.join(', ')}`,
     '',
     '### Ticker Note (`ENGRO` → `ENGROH`)',
     '',
     '- `ENGRO` (Engro Corporation Limited) ceased trading on PSX after `2025-01-03` following its scheme of arrangement / corporate restructuring into **Engro Holdings Limited** (`ENGROH`).',
-    '- Because `ENGRO` has zero trading days in the 2026 window, `psx.csv` includes its live PSX successor **`ENGROH`** instead (never invented or filled in).',
+    '- Because `ENGRO` is delisted, `psx.csv` includes its live PSX successor **`ENGROH`** instead (never invented or filled in), and the tip parser maps `ENGRO` / `Engro` / `Engro Corp` aliases to `ENGROH` with a note.',
     '',
-    '## Row Count & Gaps per Ticker',
-    '',
-    '| Ticker | Rows | First Date | Last Date | Missing Dates (vs union) |',
-    '|--------|-----:|------------|-----------|--------------------------|',
   ];
+
+  if (dropped.length > 0) {
+    sourceLines.push(`## Dropped Tickers (${dropped.length})`);
+    sourceLines.push('');
+    sourceLines.push(
+      'Tickers from `ai/src/core/tickers.ts` excluded from `psx.csv` because they are delisted, returned no data, or failed sanity checks:',
+    );
+    sourceLines.push('');
+    sourceLines.push('| Ticker | Reason |');
+    sourceLines.push('|--------|--------|');
+    for (const d of dropped) {
+      sourceLines.push(`| ${d.symbol} | ${d.reason.replace(/\|/g, '\\|')} |`);
+    }
+    sourceLines.push('');
+  }
+
+  sourceLines.push('## Row Count & Gaps per Ticker');
+  sourceLines.push('');
+  sourceLines.push('| Ticker | Rows | First Date | Last Date | Missing Dates (vs union) |');
+  sourceLines.push('|--------|-----:|------------|-----------|--------------------------|');
 
   for (const t of summary.perTicker) {
     const missing = t.missingCommonDates.length > 0 ? t.missingCommonDates.join(', ') : 'None';
@@ -233,7 +226,7 @@ async function main(): Promise<void> {
   sourceLines.push('## Daily Move Checks (±10% PSX Circuit Breaker)');
   sourceLines.push('');
   if (summary.largeMoves.length === 0) {
-    sourceLines.push('- All daily close-to-close moves across all tickers are within ±10%.');
+    sourceLines.push('- All daily close-to-close moves across all included tickers are within ±10%.');
   } else {
     for (const mv of summary.largeMoves) {
       const sign = mv.movePct >= 0 ? '+' : '';
@@ -257,18 +250,125 @@ async function main(): Promise<void> {
   }
   sourceLines.push('');
 
+  return sourceLines.join('\n');
+}
+
+async function main(): Promise<void> {
+  const { mode } = parseCliArgs(process.argv.slice(2));
+  const csvPath = resolve(process.cwd(), 'data/psx.csv');
   const sourcePath = resolve(process.cwd(), 'data/SOURCE.md');
-  writeFileSync(sourcePath, sourceLines.join('\n'), 'utf8');
+
+  const existingRows = existsSync(csvPath) ? parsePriceCsv(readFileSync(csvPath, 'utf8')) : [];
+  const existingTickers = Array.from(new Set(existingRows.map((r) => r.symbol))).sort();
+
+  let targetTickers: string[];
+  if (mode === 'all') {
+    targetTickers = PSX_TICKERS.map((t) => t.ticker);
+  } else if (mode === 'update') {
+    if (existingTickers.length === 0) {
+      throw new Error(
+        `Cannot run --update: ${csvPath} does not exist or has no rows. Run "npm run fetch:psx -- --all" first.`,
+      );
+    }
+    targetTickers = existingTickers;
+  } else {
+    targetTickers = Array.from(new Set([...existingTickers, ...DEFAULT_SIM_TICKERS]));
+  }
+
+  for (const ticker of targetTickers) {
+    if (!isKnownTicker(ticker)) {
+      throw new Error(`Target ticker "${ticker}" is not registered in src/core/tickers.ts.`);
+    }
+  }
+
+  const fetchedAt = new Date();
+  const expectedLatestDate = lastClosedTradingDayBefore(fetchedAt);
+
+  // Fast-path: if every target ticker is already cached through the latest closed PSX trading day,
+  // make ZERO network requests while still re-sorting and re-running sanity checks on the whole file.
+  let latestDateStr = expectedLatestDate;
+  let reqToken = '';
+
+  if (allTargetsAlreadyUpToDate(targetTickers, existingRows, expectedLatestDate)) {
+    console.log(
+      `All ${targetTickers.filter((t) => !PSX_TICKERS.find((x) => x.ticker === t)?.delisted).length} active target ticker(s) already cached through ${expectedLatestDate}. Making 0 network requests.`,
+    );
+  } else {
+    console.log(`Initializing PSX Data Portal session (${PSX_HISTORICAL_URL})...`);
+    const session = await initPsxSession();
+    reqToken = session.reqToken;
+    latestDateStr = session.latestDateStr;
+    console.log(
+      `Portal latest trading date: ${latestDateStr}. Running incremental fetch (${mode}) for ${targetTickers.length} ticker(s) (>=${REQUEST_DELAY_MS}ms spacing)...`,
+    );
+  }
+
+  const result = await runIncrementalPsxFetch({
+    targetTickers,
+    existingRows,
+    latestTradingDate: latestDateStr,
+    fetchMonth: (symbol, year, month) => fetchSymbolMonth(symbol, year, month, reqToken),
+    delayMs: REQUEST_DELAY_MS,
+    waitBeforeFirst: reqToken !== '',
+    targetTradingDays: TARGET_TRADING_DAYS,
+    coldStartMonths: MONTHS_TO_QUERY,
+    validation: {
+      minDaysPerTicker: 60,
+      maxDailyMovePct: 10,
+      notedLargeMoves: NOTED_LARGE_MOVES,
+      requireKnownTicker: true,
+    },
+    log: (msg) => console.log(msg),
+  });
+
+  // Always write sorted, validated psx.csv (byte-identical if nothing changed)
+  writeFileSync(csvPath, formatPriceCsv(result.rows), 'utf8');
+
+  const distinctDays = new Set(result.rows.map((r) => r.date)).size;
+  const didChange = result.updated.length > 0 || result.newlyFetched.length > 0 || !existsSync(sourcePath);
+
+  let crossChecks: PriceRow[] = [];
+  if (didChange || mode === 'all') {
+    crossChecks = pickRandomRows(result.rows, 3);
+    const md = buildSourceMarkdown({
+      fetchedAt,
+      mode,
+      summary: result.summary,
+      distinctDayCount: distinctDays,
+      dropped: result.dropped,
+      crossChecks,
+    });
+    writeFileSync(sourcePath, md, 'utf8');
+  }
 
   console.log('');
-  console.log(`Wrote ${summary.totalRows} rows to data/psx.csv (${summary.dateRange.first} .. ${summary.dateRange.last})`);
-  console.log('Wrote data/SOURCE.md');
-  console.log('');
-  console.log('3 random closes for human cross-check against https://dps.psx.com.pk/historical:');
-  for (const row of crossChecks) {
-    console.log(
-      `  ${row.date} | ${row.symbol.padEnd(6)} | close = PKR ${row.close.toFixed(2)} (O:${row.open.toFixed(2)} H:${row.high.toFixed(2)} L:${row.low.toFixed(2)} V:${Math.round(row.volume).toLocaleString('en-US')})`,
-    );
+  console.log('=== PSX Fetch Summary ===');
+  console.log(`Mode:          ${mode}`);
+  console.log(`Requests made: ${result.requestsMade}`);
+  console.log(
+    `Skipped (${result.skipped.length}):       ${result.skipped.length > 0 ? result.skipped.join(', ') : 'None'}`,
+  );
+  console.log(
+    `Updated (${result.updated.length}):       ${result.updated.length > 0 ? result.updated.join(', ') : 'None'}`,
+  );
+  console.log(
+    `Newly fetched (${result.newlyFetched.length}): ${result.newlyFetched.length > 0 ? result.newlyFetched.join(', ') : 'None'}`,
+  );
+  console.log(
+    `Dropped (${result.dropped.length}):       ${result.dropped.length > 0 ? result.dropped.map((d) => `${d.symbol} (${d.reason})`).join('; ') : 'None'}`,
+  );
+  console.log(
+    `Dataset:       ${result.summary.tickers.length} tickers, ${result.summary.totalRows} rows (${result.summary.dateRange.first} .. ${result.summary.dateRange.last})`,
+  );
+
+  if (crossChecks.length > 0) {
+    console.log('');
+    console.log('3 random closes for human cross-check against https://dps.psx.com.pk/historical:');
+    for (const row of crossChecks) {
+      console.log(
+        `  ${row.date} | ${row.symbol.padEnd(7)} | close = PKR ${row.close.toFixed(2)} (O:${row.open.toFixed(2)} H:${row.high.toFixed(2)} L:${row.low.toFixed(2)} V:${Math.round(row.volume).toLocaleString('en-US')})`,
+      );
+    }
   }
 }
 

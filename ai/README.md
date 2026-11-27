@@ -14,27 +14,34 @@ Pure TypeScript modules and a tiny serverless/local HTTP endpoint powering **Sab
   - `simulate.ts` — Deterministic day-by-day replay engine producing `SEALED` / `REVEALED` / `SCORED` events and a live leaderboard.
 - `src/server/` — Server-only code:
   - `gemini.ts` — Structured-output Gemini parser (`@google/genai`, `temperature: 0`, 8s timeout) with strict validation and automatic fallback to `parseRules.ts`. Treats tip text strictly as untrusted data.
+  - `psxFetch.ts` — Incremental PSX historical fetch orchestrator (cache reuse, per-ticker fault isolation, full-file validation).
+  - `psxValidate.ts` — PSX Data Portal HTML parser and strict OHLCV sanity checks.
   - `devServer.ts` — Local Node HTTP server exposing `POST http://localhost:8787/api/parse`.
-  - `simCli.ts` — CLI runner for replaying a CSV and printing the final leaderboard.
+  - `simCli.ts` — CLI runner for replaying a CSV and printing the final leaderboard (defaults to the original 10 blue-chip tickers, `DEFAULT_SIM_TICKERS`).
 - `api/parse.ts` — Vercel serverless function for `POST /api/parse` (max 500 chars input, CORS for `localhost`, Vercel previews, and `FRONTEND_ORIGIN`).
-- `data/` — CSV schema docs ([data/README.md](data/README.md)) and `sample_synthetic.csv` (**SYNTHETIC TEST DATA ONLY**, not real PSX prices; real data will be dropped in as `data/psx.csv`).
+- `data/` — CSV schema docs ([data/README.md](data/README.md)), real PSX dataset (`psx.csv` + [data/SOURCE.md](data/SOURCE.md), 38 tickers × 120 trading days), and `sample_synthetic.csv` (**SYNTHETIC TEST DATA ONLY**).
 - `test/` — `node:test` unit and integration tests (all pass with no API key set).
 
 ## Scoring rule (plain English)
 
 1. **Demo calls (`DEMO`)**: If a call's deadline is less than **10 minutes** after it was sealed (e.g. the "+2 min" hackathon demo preset), it is marked `DEMO` and not scored.
 2. **Start price**: The closing price of the **last PSX trading day that closed before the call was sealed** (`15:30 PKT`).
-3. **End price**: The closing price on the **deadline's PSX trading day**. If the deadline falls on a weekend or holiday, the next PSX trading day's close is used.
+3. **End price & edge cases**: The closing price on the **deadline's PSX trading day**, with explicit handling for missing quotes:
+   - **Weekend or listed PSX holiday deadline**: rolls forward to the **next trading day's close**.
+   - **Deadline day is later than the latest date in the price dataset**: marked **`PENDING`** (market close not in the dataset yet).
+   - **Other tickers have quotes on the deadline day, but this stock does not** (e.g. stock was suspended or had zero trades): marked **`NO_DATA`** — `scoreCall()` **never** substitutes a later day's close.
+   - **No ticker has a quote on the deadline day, and later dates exist in the dataset**: treated as an **unlisted market holiday** (e.g. lunar holidays like Eid/Ashura), so it rolls forward to the **next trading day's close**.
 4. **Verdict**:
    - **`CORRECT`** if the stock moved in the called direction (`UP` or `DOWN`) **and** the percentage move is at least the target (`|movePct| >= targetPct`).
    - **`WRONG`** otherwise.
-   - **`PENDING`** if the end day's close is not in the price dataset yet.
-   - **`NO_DATA`** if the stock or start price is missing from the dataset.
+   - **`PENDING`** if the deadline trading day is beyond the latest date in the dataset.
+   - **`NO_DATA`** if the stock, start price, or deadline-day quote (on a day the market traded) is missing.
 5. **Expired calls**: Calls that are never revealed before the on-chain reveal window closes are **EXPIRED** and counted as losses by the caller (enforced by the caller/leaderboard layer outside `scoreCall()`).
 
 ## Tip parser rules
 
 - Supports **English**, **Roman Urdu**, and **Urdu script** (`upar/barhega/چڑھے گا` = `UP`; `neeche/girega/گرے گا` = `DOWN`).
+- **Delisted tickers (`ENGRO` → `ENGROH`)**: `ENGRO` is marked `delisted: true` in `tickers.ts`. Any tip mentioning `"Engro"`, `"ENGRO"`, `"Engro Corp"`, or its Urdu/Roman Urdu aliases resolves to **`ENGROH`** with the note `"ENGRO was delisted in Jan 2025; using ENGROH (Engro Holdings)"`. Delisted tickers are never returned by either the rules or Gemini parser. `"Engro Fertilizers"` continues to resolve to `EFERT`.
 - Date phrases:
   - `"kal"` / `"tomorrow"` / `"کل"` → next PSX trading day (Friday `kal` → Monday).
   - `"aaj"` / `"today"` / `"آج"` → today if before `15:30 PKT`, otherwise the next trading day.
@@ -84,17 +91,25 @@ curl -X POST http://localhost:8787/api/parse \
 ```sh
 cd ai
 npm run sim -- data/psx.csv
-# Optional flags: --days 30 --start 2026-07-29 --seed 42
+# Defaults to the original 10 blue-chip tickers (DEFAULT_SIM_TICKERS).
+# Optional flags: --days 30 --start 2026-07-08 --seed 42 --all --symbols OGDC,HBL,SYS
 ```
 
-### Fetching real PSX data
+### Fetching real PSX data (incremental)
 
 ```sh
 cd ai
-npm run fetch:psx
+npm run fetch:psx -- --all     # Fetch/refresh every active ticker in src/core/tickers.ts
+npm run fetch:psx -- --update  # Refresh ONLY tickers already in data/psx.csv (no new tickers)
+npm run fetch:psx              # Default: original 10 blue-chip tickers + existing cache
 ```
 
-Fetches ~120 trading days of daily OHLCV from the official PSX Data Portal (`https://dps.psx.com.pk/historical`) with ≥1s spacing between requests, runs strict sanity checks, writes `data/psx.csv` and `data/SOURCE.md`, and prints 3 random closes for human cross-checking.
+- **How incremental caching works:** `data/psx.csv` is reused as a local cache. Complete tickers whose latest date is already the latest PSX trading day are **skipped** (zero network requests); partially cached tickers fetch **only their missing months** and append only newer rows; brand-new tickers fetch the full range matching the cache's start date. Every run re-sorts and runs full-file sanity checks.
+- **When to run `--all` vs `--update`:**
+  - Run **`--all`** when adding new tickers from `tickers.ts` or doing an initial full download across all PSX tickers (takes ~3 minutes with polite ≥1s spacing on a cold cache).
+  - Run **`--update`** after market close (e.g. **Monday after 15:30 PKT** before scoring live calls) to quickly append only the new trading day's close for the tickers already in `data/psx.csv` (1 request per ticker; 0 requests if already up to date).
+- **Current dataset (`data/psx.csv` + [data/SOURCE.md](data/SOURCE.md)):** **38 active tickers** × 120 trading days (`2026-06-08` to `2026-11-27`, 4,560 rows) fetched from `https://dps.psx.com.pk/historical`.
+- **Dropped tickers (3 of 41 in `tickers.ts`):** `ENGRO` (delisted Jan 2025 → use `ENGROH`), `POL` (`-11.94%` move on `2026-10-12`, exceeds ±10% sanity check), and `UNITY` (`+13.02%` move on `2026-10-13`, exceeds ±10% sanity check / sub-PKR-10 PKR 1.00 cap). Failing tickers are dropped individually with reasons logged in `data/SOURCE.md` rather than failing the whole run.
 
 ## AI live calls (event day)
 

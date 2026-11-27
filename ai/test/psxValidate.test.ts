@@ -94,6 +94,20 @@ describe('PSX CSV sanity checks (psxValidate.ts)', () => {
     assert.equal(summary.largeMoves[0]!.note, 'Verified corporate action adjustment');
   });
 
+  it('allows exact ±10% PSX circuit-breaker locks rounded to 0.01 PKR tick', () => {
+    const rows = makeValidRows('TRG', 65);
+    // Simulate 52.47 -> 57.72 (+10.0057% due to 0.01 PKR tick rounding on +10% upper cap)
+    for (let i = 0; i < 20; i++) {
+      rows[i] = { ...rows[i]!, open: 52.47, high: 52.47, low: 52.47, close: 52.47 };
+    }
+    for (let i = 20; i < rows.length; i++) {
+      rows[i] = { ...rows[i]!, open: 57.72, high: 57.72, low: 57.72, close: 57.72 };
+    }
+    const summary = validatePsxRows(rows);
+    assert.equal(summary.tickers.length, 1);
+    assert.equal(summary.largeMoves.length, 0);
+  });
+
   it('fails loudly when a ticker has fewer than 60 trading days', () => {
     const rows = makeValidRows('OGDC', 59);
     assert.throws(() => validatePsxRows(rows), /only 59 trading days/i);

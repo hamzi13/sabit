@@ -155,8 +155,11 @@ export function validatePsxRows(
     for (let i = 1; i < list.length; i++) {
       const prev = list[i - 1]!;
       const curr = list[i]!;
+      const absDiff = Math.abs(curr.close - prev.close);
       const movePct = ((curr.close - prev.close) / prev.close) * 100;
-      if (Math.abs(movePct) > maxDailyMovePct) {
+      // PSX circuit breaker is ±maxDailyMovePct (10%) rounded to the nearest 0.01 PKR tick
+      const maxAllowedDiff = prev.close * (maxDailyMovePct / 100) + 0.01 + 1e-9;
+      if (absDiff > maxAllowedDiff) {
         const moveKey = `${sym}:${curr.date}`;
         const note = notedLargeMoves.get(moveKey);
         if (!note) {
