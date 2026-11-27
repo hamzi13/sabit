@@ -22,7 +22,7 @@ export function ScoreVerdict({ result, stock }: { result: Score['result']; stock
   if (result === 'PENDING') return <span className="status-chip status-revealed_pending_score">Waiting for PSX close</span>
   if (result === 'NO_DATA') return (
     <span className="status-chip status-revealed_pending_score"
-      title={`The price history has no usable PSX close for ${stock} at the time this call was sealed.`}>
+      title={`The PSX price history for ${stock} is missing a close needed to score this call.`}>
       No PSX data for {stock}
     </span>
   )
