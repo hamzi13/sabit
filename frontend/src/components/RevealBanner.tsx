@@ -3,7 +3,7 @@ import { useCallback, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { useWallet } from '../context/WalletContext'
 import { getRevealStatus, subscribeToCallChanges } from '../lib/api'
-import { formatLocalDate } from '../lib/time'
+import { formatMarketDate } from '../lib/time'
 import { useRequest } from '../lib/useRequest'
 import { MissingRevealBackups, RevealAll, useRevealBatch } from './BatchReveal'
 
@@ -35,7 +35,7 @@ export function RevealBanner() {
         <Clock3 size={20} aria-hidden="true" />
         <div className="min-w-0 grow basis-36">
           {revealBy && <p role="status"><strong>{count} {count === 1 ? 'call' : 'calls'} ready to reveal.</strong> Reveal before{' '}
-            <time dateTime={revealBy}>{formatLocalDate(revealBy)}</time> {count === 1 ? 'or it counts as a loss.' : 'or they count as losses.'}
+            <time dateTime={revealBy}>{formatMarketDate(revealBy, true)}</time> {count === 1 ? 'or it counts as a loss.' : 'or they count as losses.'}
           </p>}
           <MissingRevealBackups address={address} calls={missing} />
         </div>

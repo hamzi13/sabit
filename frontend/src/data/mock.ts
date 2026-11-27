@@ -1,7 +1,6 @@
-import { DAY_MS, HOUR_MS } from '../lib/time'
+import { HOUR_MS } from '../lib/time'
 import type { Call, Tipster } from '../types'
 
-export const PSX_TICKERS = ['OGDC', 'HBL', 'LUCK', 'ENGRO', 'PSO', 'MCB', 'SYS', 'TRG', 'UBL', 'FFC']
 export const DEMO_WALLET = '0x12abe5882d26a0184794a3880f2450694c349f3c'
 
 type Profile = Pick<Tipster, 'address' | 'name' | 'isAI'>
@@ -21,14 +20,17 @@ export interface StoredCall {
   revealSecret?: string
 }
 
-// Newest first. The connected account has a call on either side of its cutoff.
-const statusHistory: Call['status'][][] = [
-  ['SEALED', 'CORRECT', 'CORRECT', 'CORRECT', 'WRONG', 'CORRECT', 'CORRECT', 'CORRECT'],
-  ['SEALED', 'SEALED', 'CORRECT', 'CORRECT', 'WRONG', 'CORRECT', 'EXPIRED', 'CORRECT'],
-  ['CORRECT', 'CORRECT', 'WRONG', 'CORRECT', 'WRONG', 'CORRECT'],
-  ['CORRECT', 'CORRECT', 'CORRECT', 'WRONG', 'CORRECT', 'CORRECT', 'EXPIRED'],
-  ['WRONG', 'CORRECT', 'EXPIRED', 'CORRECT', 'WRONG', 'EXPIRED'],
-  ['CORRECT', 'WRONG', 'CORRECT', 'EXPIRED', 'CORRECT'],
+type HistoricalCall = [stock: string, tradingDay: string, direction: Call['direction'], targetPct: number]
+
+// In mockTipsters order. The market adapter scores these against that day's
+// close and the previous session's close, which was available at the seal.
+const history: HistoricalCall[][] = [
+  [['LUCK', '2026-11-27', 'DOWN', 1], ['ENGROH', '2026-11-24', 'UP', 1], ['OGDC', '2026-11-23', 'UP', 0.5]],
+  [['LUCK', '2026-11-27', 'DOWN', 0.8], ['ENGROH', '2026-11-25', 'UP', 1], ['HUBC', '2026-11-23', 'UP', 1]],
+  [['MARI', '2026-11-27', 'DOWN', 0.5], ['HBL', '2026-11-25', 'UP', 0.5], ['PPL', '2026-11-24', 'UP', 1]],
+  [['UBL', '2026-11-26', 'DOWN', 0.3], ['MCB', '2026-11-25', 'UP', 0.5], ['FFC', '2026-11-24', 'UP', 0.5]],
+  [['ENGROH', '2026-11-26', 'UP', 0.8], ['HUBC', '2026-11-25', 'UP', 0.5], ['MARI', '2026-11-23', 'UP', 1]],
+  [['PPL', '2026-11-27', 'UP', 0.5], ['LUCK', '2026-11-25', 'DOWN', 0.5], ['OGDC', '2026-11-24', 'UP', 0.5]],
 ]
 
 function fixtureHash(index: number) {
@@ -40,32 +42,36 @@ function fixtureHash(index: number) {
   return `0x${bytes.join('')}`
 }
 
-export function makeMockCalls(now = Date.now(), historyAsOf = now): StoredCall[] {
-  return mockTipsters.flatMap((tipster, tipsterIndex) => (
-    statusHistory[tipsterIndex].map((status, index) => {
-      const serial = tipsterIndex * 10 + index + 1
-      const createdAt = (status === 'SEALED' ? now : historyAsOf) - index * 2 * DAY_MS - (tipsterIndex + 2) * HOUR_MS
-      let deadline = createdAt + DAY_MS
-      if (status === 'SEALED') {
-        deadline = index === 0 ? now + (3 + tipsterIndex) * HOUR_MS : now - HOUR_MS
-      } else if (index === 0) {
-        deadline = createdAt + HOUR_MS
-      }
+function fixture(serial: number, tipsterAddress: string, prediction: Pick<Call, 'stock' | 'direction' | 'targetPct'>,
+  status: Call['status'], createdAt: number, deadline: number): StoredCall {
+  const revealed = status === 'REVEALED_PENDING_SCORE'
+  return {
+    call: {
+      id: serial === 0 ? '0' : `fixture-${serial}`,
+      tipsterAddress,
+      ...prediction,
+      status,
+      createdAt: new Date(createdAt).toISOString(),
+      deadline: new Date(deadline).toISOString(),
+      commitHash: fixtureHash(serial + 100),
+      txHash: fixtureHash(serial + (revealed ? 300 : 200)),
+    },
+    sealTxHash: revealed ? fixtureHash(serial + 200) : undefined,
+  }
+}
 
-      return {
-        call: {
-          id: `fixture-${serial}`,
-          tipsterAddress: tipster.address,
-          stock: PSX_TICKERS[(tipsterIndex * 3 + index) % PSX_TICKERS.length],
-          direction: (tipsterIndex + index) % 3 === 0 ? 'DOWN' : 'UP',
-          targetPct: [2, 1.5, 3, 4, 2.5, 5, 1, 3.5][(index + tipsterIndex) % 8],
-          deadline: new Date(deadline).toISOString(),
-          status,
-          commitHash: fixtureHash(serial),
-          txHash: fixtureHash(serial + 200),
-          createdAt: new Date(createdAt).toISOString(),
-        },
-      }
-    })
-  ))
+export function makeMockCalls(now = Date.now()): StoredCall[] {
+  const revealed = history.flatMap((calls, tipsterIndex) => calls.map(([stock, tradingDay, direction, targetPct], index) =>
+    fixture(tipsterIndex === 1 && index === 0 ? 0 : tipsterIndex * 10 + index + 1,
+      mockTipsters[tipsterIndex].address, { stock, direction, targetPct }, 'REVEALED_PENDING_SCORE',
+      Date.parse(`${tradingDay}T09:30:00+05:00`), Date.parse(`${tradingDay}T15:30:00+05:00`))))
+
+  return [
+    ...revealed,
+    fixture(4, mockTipsters[0].address, { stock: 'OGDC', direction: 'DOWN', targetPct: 0.5 }, 'SEALED', now - HOUR_MS, now + 3 * HOUR_MS),
+    fixture(14, DEMO_WALLET, { stock: 'ENGROH', direction: 'UP', targetPct: 1 }, 'SEALED', now - HOUR_MS, now + 4 * HOUR_MS),
+    fixture(15, DEMO_WALLET, { stock: 'HUBC', direction: 'UP', targetPct: 0.5 }, 'SEALED', now - 2 * HOUR_MS, now - HOUR_MS),
+    fixture(16, DEMO_WALLET, { stock: 'PPL', direction: 'UP', targetPct: 1 }, 'EXPIRED',
+      Date.parse('2026-11-25T09:30:00+05:00'), Date.parse('2026-11-25T15:30:00+05:00')),
+  ]
 }

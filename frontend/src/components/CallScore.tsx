@@ -13,14 +13,19 @@ export function formatPriceDay(day: string) {
   return dayLabel.format(new Date(`${day}T00:00:00Z`))
 }
 
-export function ScoreVerdict({ result }: { result: Score['result'] }) {
+export function ScoreVerdict({ result, stock }: { result: Score['result']; stock: string }) {
   if (result === 'CORRECT' || result === 'WRONG') {
     const Icon = result === 'CORRECT' ? Check : X
     return <span className={`status-chip score-verdict status-${result.toLowerCase()}`}><Icon size={16} aria-hidden="true" />{result}</span>
   }
   if (result === 'DEMO') return <span className="status-chip status-revealed_pending_score">Demo: not scored</span>
   if (result === 'PENDING') return <span className="status-chip status-revealed_pending_score">Waiting for PSX close</span>
-  if (result === 'NO_DATA') return <span className="status-chip status-revealed_pending_score">No price data</span>
+  if (result === 'NO_DATA') return (
+    <span className="status-chip status-revealed_pending_score"
+      title={`The price history has no usable PSX close for ${stock} at the time this call was sealed.`}>
+      No PSX data for {stock}
+    </span>
+  )
   return null
 }
 

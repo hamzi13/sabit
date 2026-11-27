@@ -1,4 +1,5 @@
-import { DEMO_WALLET, PSX_TICKERS } from '../data/mock'
+import { isKnownTicker } from '@ai/tickers'
+import { DEMO_WALLET } from '../data/mock'
 import type { Call, MockCallBackup } from '../types'
 
 export function makeMockBackup(call: Call, secret: string): MockCallBackup {
@@ -20,7 +21,8 @@ export function parseMockBackup(text: string): MockCallBackup {
   const call = backup?.call
   const hash = /^0x[0-9a-f]{64}$/
   if (backup?.kind !== 'sabit-mock-backup' || backup.version !== 1 || !call ||
-    call.tipsterAddress !== DEMO_WALLET || !PSX_TICKERS.includes(call.stock) ||
+    call.tipsterAddress !== DEMO_WALLET || typeof call.stock !== 'string' ||
+    (call.stock !== 'ENGRO' && !isKnownTicker(call.stock)) ||
     (call.direction !== 'UP' && call.direction !== 'DOWN') || !Number.isFinite(call.targetPct) || call.targetPct <= 0 ||
     typeof call.commitHash !== 'string' || !hash.test(call.commitHash) || typeof call.txHash !== 'string' || !hash.test(call.txHash) ||
     typeof call.deadline !== 'string' || !Number.isFinite(Date.parse(call.deadline)) ||

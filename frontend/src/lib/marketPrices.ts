@@ -49,7 +49,9 @@ export function getCallScore(call: PublicCall): CallScore {
 
   const score = scoreCall({ ...call, sealedAt: call.createdAt }, priceIndex)
   const end = closeAtDeadline(call.stock, call.deadline)
-  if (score.endClose !== null && (!end || Date.now() < Date.parse(pktCloseIso(end.date)))) {
+  const settlementDay = end?.date ?? sameOrNextTradingDay(formatPktDate(new Date(call.deadline)))
+  const waitingForClose = Date.now() < Math.max(Date.parse(call.deadline), Date.parse(pktCloseIso(settlementDay)))
+  if (score.result !== 'DEMO' && (waitingForClose || (score.endClose !== null && !end))) {
     return { ...publicPrices, result: 'PENDING', targetPct: call.targetPct }
   }
   return {

@@ -98,7 +98,7 @@ export function CallCard({
         <CallPriceSummary score={score} />
       </div>
       <div className="call-actions call-result">
-        <ScoreVerdict result={score.result} />
+        <ScoreVerdict result={score.result} stock={call.stock} />
         <div className="call-proof-actions">
           <ProofDetails hash={call.commitHash} txHash={call.txHash} />
           <CallProofLink id={call.id} />

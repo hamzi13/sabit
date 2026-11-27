@@ -1,7 +1,7 @@
 import { LoaderCircle, LockKeyhole } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { isChainMode } from '../lib/chain'
-import { formatCountdown, formatLocalDate } from '../lib/time'
+import { formatCountdown, formatMarketDate } from '../lib/time'
 import type { SealInput } from '../types'
 import { Button } from './ui'
 
@@ -31,13 +31,13 @@ export function SealConfirmation({ input, revealBy, sealing, error, blockedReaso
         <div><dt className="field-label">Target</dt><dd>{input.targetPct}%</dd></div>
         <div>
           <dt className="field-label">Deadline</dt>
-          <dd><time dateTime={input.deadline}>{formatLocalDate(input.deadline)}</time>{' '}
+          <dd><time dateTime={input.deadline}>{formatMarketDate(input.deadline, true)}</time>{' '}
             (in {formatCountdown(Date.parse(input.deadline) - now)})
           </dd>
         </div>
       </dl>
-      <p>Reveal between <time dateTime={input.deadline}>{formatLocalDate(input.deadline)}</time> and{' '}
-        <time dateTime={revealBy}>{formatLocalDate(revealBy)}</time>
+      <p>Reveal between <time dateTime={input.deadline}>{formatMarketDate(input.deadline, true)}</time> and{' '}
+        <time dateTime={revealBy}>{formatMarketDate(revealBy, true)}</time>
       </p>
       <p>Public now: the stock and a hash. Hidden until you reveal: direction and target.</p>
       <p className="field-error">If you don't reveal in that window, this call counts as a LOSS. It can't be edited or deleted.</p>

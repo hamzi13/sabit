@@ -8,7 +8,8 @@
   "scripts": {
     "test": "hardhat test",
     "deploy:local": "hardhat run scripts/deploy-local.ts --network localhost",
-    "deploy:fuji": "hardhat run scripts/deploy.ts --network fuji"
+    "deploy:fuji": "hardhat run scripts/deploy.ts --network fuji",
+    "verify:fuji": "hardhat verify etherscan --network fuji --build-profile default"
   },
   "devDependencies": {
     "@nomicfoundation/hardhat-toolbox-mocha-ethers": "4.0.0",

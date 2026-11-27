@@ -8,6 +8,22 @@ export default defineConfig({
     version: "0.8.24",
     path: fileURLToPath(import.meta.resolve("solc/soljson.js")),
   },
+  chainDescriptors: {
+    43113: {
+      name: "Avalanche Fuji",
+      blockExplorers: {
+        etherscan: {
+          name: "Snowtrace (Routescan)",
+          url: "https://testnet.snowtrace.io",
+          apiUrl: "https://api.routescan.io/v2/network/testnet/evm/43113/etherscan/api",
+        },
+      },
+    },
+  },
+  verify: {
+    // Hardhat requires a nonempty token for its Etherscan-compatible provider.
+    etherscan: { apiKey: "verifyContract" },
+  },
   networks: {
     node: {
       type: "edr-simulated",

@@ -58,7 +58,7 @@ const quickDeadlines = [
     label: '+1 hour',
     choose: () => new Date(Date.now() + HOUR_MS).toISOString(),
   },
-  { label: 'Tomorrow 3:30 PM (PSX close)', choose: () => mockMarketDeadline() },
+  { label: 'Tomorrow 3:30 PM PKT', choose: () => mockMarketDeadline() },
 ]
 
 export function NewCall() {
@@ -102,7 +102,8 @@ export function NewCall() {
     ? callRuleMessages.BadName
     : nameTaken ? callRuleMessages.NameTaken : registrationError
   const stock = normalizeStock(draft?.stock ?? '')
-  const stockError = draft?.stock && !isValidStock(stock) ? callRuleMessages.BadStock : ''
+  const stockError = stock && !isValidStock(stock) ? callRuleMessages.BadStock
+    : stock && options && !options.tickers.includes(stock) ? 'Choose a listed PSX ticker.' : ''
   const missingTarget = appliedTip?.targetPct === null && !draft?.target
   const cutoff = fromMarketInput(draft?.cutoff ?? '')
   const deadlineError = cutoff - Date.now() > MAX_DEADLINE_AHEAD_MS ? callRuleMessages.BadDeadline : ''
@@ -146,12 +147,13 @@ export function NewCall() {
   }
 
   function applyTip(tip: AppliedTip, original: string) {
+    const stock = tip.stock === 'ENGRO' ? 'ENGROH' : tip.stock
     setDraft({
-      stock: tip.stock, direction: tip.direction,
+      stock, direction: tip.direction,
       target: tip.targetPct === null ? '' : String(tip.targetPct),
       cutoff: toMarketInput(tip.deadline),
     })
-    setAppliedTip(tip)
+    setAppliedTip({ ...tip, stock })
     setOriginalText(original)
     setSealError('')
   }
@@ -175,7 +177,7 @@ export function NewCall() {
   async function reviewSeal(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!address || !draft || previewing || parsing || blockedReason || (isChainMode && !registration.data && !justRegistered)) return
-    if (!isValidStock(stock) || deadlineError) return
+    if (!stock || stockError || deadlineError) return
     if (!Number.isFinite(cutoff) || cutoff <= Date.now()) {
       setSealError('Choose a future market cutoff in Pakistan Standard Time.')
       return

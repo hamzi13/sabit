@@ -37,4 +37,12 @@ In `.env`, add the private key of a DEV wallet funded with Fuji test AVAX only. 
 npm run deploy:fuji
 ```
 
-After Fuji confirms deployment, the script prints the address, writes the address and ABI to `deployments/fuji.json`, and writes the ABI to `../frontend/src/lib/abi/Sabit.json`.
+After Fuji confirms deployment, the script prints the address, deployment block, Snowtrace link, and frontend environment settings. It writes the address and ABI to `deployments/fuji.json` and the ABI to `../frontend/src/lib/abi/Sabit.json`.
+
+Verify the deployment on Snowtrace through Routescan. Pass the contract address and the reveal window in seconds that you used at deployment.
+
+```powershell
+npm run verify:fuji -- $sabitAddress 3600
+```
+
+See the [event deployment runbook](../DEPLOY.md) for the full Fuji procedure.

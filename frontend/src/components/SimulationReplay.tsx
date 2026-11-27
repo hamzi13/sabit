@@ -137,7 +137,7 @@ export function SimulationReplay() {
                     <span className="feed-event-details">
                       <strong>{event.stock}</strong>
                       {event.type !== 'SEALED' && <span>{event.direction === 'UP' ? '↑' : '↓'} {event.targetPct}%</span>}
-                      {event.type === 'SCORED' && <ScoreVerdict result={event.result ?? null} />}
+                      {event.type === 'SCORED' && <ScoreVerdict result={event.result ?? null} stock={event.stock} />}
                     </span>
                   </button>
                 </li>
@@ -170,8 +170,8 @@ export function SimulationReplay() {
         description={inspected?.type === 'SEALED'
           ? 'The prediction and its reason are revealed after the deadline.'
           : inspected?.reason ?? ''}>
-        {chart && <>
-          {inspected?.type === 'SEALED' ? <StatusChip status="SEALED" /> : <ScoreVerdict result={chart.score.result} />}
+        {inspected && chart && <>
+          {inspected.type === 'SEALED' ? <StatusChip status="SEALED" /> : <ScoreVerdict result={chart.score.result} stock={inspected.stock} />}
           <CallPriceSummary score={chart.score} />
           <PriceChart chart={chart} />
         </>}

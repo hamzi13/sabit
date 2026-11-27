@@ -6,7 +6,7 @@ import type { Call, CallProofDetails, CallTransactions, PublicCall, SealInput, S
 import { chainId, isChainMode } from './chain'
 import * as chain from './chainApi'
 import * as chainProof from './chainProof'
-import { callOutcome, getCallChart, getCallScore, priceIndex, prices } from './marketPrices'
+import { callOutcome, getCallChart, getCallScore } from './marketPrices'
 import { makeMockBackup, parseMockBackup } from './mockBackup'
 import { mockMarketDeadline, revealDeadline } from './time'
 import { computeTrust } from './trust'
@@ -16,9 +16,14 @@ export { getSimulationOptions, startSimulation, getSimulationCallChart, type Sim
 export { MAX_TIP_LENGTH, parseTip, type TipParseResponse } from './tipParser'
 export type { CallChart, CallScore } from './marketPrices'
 
-const callTickers = [...new Set([...PSX_TICKERS.map(({ ticker }) => ticker), ...priceIndex.bySymbol.keys()])].sort()
+// The current registry still lists ENGRO without a delisted flag.
+const callTickers = PSX_TICKERS
+  .filter((entry: typeof PSX_TICKERS[number] & { delisted?: boolean }) => entry.ticker !== 'ENGRO' && !entry.delisted)
+  .map(({ ticker }) => ticker)
+  .sort()
 
-const STORAGE_KEY = 'sabit:demo-calls:v1'
+const STORAGE_KEY = 'sabit:demo-calls:v2'
+const LEGACY_STORAGE_KEY = 'sabit:demo-calls:v1'
 export const { isNameAvailable, registerTipster } = chain
 export { getChainIssue, getContractIssue } from './chainSafety'
 const wait = (ms = 180) => new Promise<void>((resolve) => setTimeout(resolve, ms))
@@ -44,10 +49,10 @@ function saveCalls(calls: StoredCall[]) {
   return false
 }
 
-function readCalls() {
+function readStoredCalls(key: string): StoredCall[] | undefined {
   if (canPersist) {
     try {
-      const stored = window.localStorage.getItem(STORAGE_KEY)
+      const stored = window.localStorage.getItem(key)
       if (stored) {
         const records: StoredCall[] = JSON.parse(stored)
         if (Array.isArray(records) && records.length > 0 && records.every((record) => record?.call?.id)) {
@@ -58,12 +63,14 @@ function readCalls() {
       canPersist = false
     }
   }
+}
 
+function readCalls() {
+  const stored = readStoredCalls(STORAGE_KEY)
+  if (stored) return stored
   if (sessionCalls) return sessionCalls
-  const lastDay = prices.at(-1)?.date
-  const now = Date.now()
-  const historyAsOf = lastDay ? Math.min(now, Date.parse(`${lastDay}T00:00:00+05:00`)) : now
-  const seed = makeMockCalls(now, historyAsOf)
+  const legacy = readStoredCalls(LEGACY_STORAGE_KEY) ?? []
+  const seed = [...legacy.filter(({ call }) => !call.id.startsWith('fixture-')), ...makeMockCalls()]
   saveCalls(seed)
   return seed
 }

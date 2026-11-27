@@ -4,7 +4,7 @@ import { isValidTargetPct, parseTipRules, type ParseTipResult } from '@ai/parseR
 export const MAX_TIP_LENGTH = 500
 export type TipParseResponse = ParseTipResult & { offline: boolean }
 
-const baseUrl = (import.meta.env.VITE_PARSER_URL?.trim() || 'http://localhost:8787').replace(/\/+$/, '')
+const baseUrl = (import.meta.env.VITE_PARSER_URL?.trim() ?? (import.meta.env.PROD ? '' : 'http://localhost:8787')).replace(/\/+$/, '')
 
 function isParseResult(value: unknown): value is ParseTipResult {
   if (!value || typeof value !== 'object') return false

@@ -35,7 +35,13 @@ const { abi } = await artifacts.readArtifact("Sabit");
 const sabit = await ethers.deployContract("Sabit", [revealWindow], deployer);
 await sabit.waitForDeployment();
 const address = await sabit.getAddress();
+const receipt = await sabit.deploymentTransaction()?.wait();
+if (!receipt) throw new Error("Sabit deployment receipt is unavailable.");
+const block = receipt.blockNumber;
 console.log(`Sabit deployed to ${address}`);
+console.log(`Deploy block: ${block}`);
+console.log(`Explorer: https://testnet.snowtrace.io/address/${address}`);
+console.log(`\nVITE_CHAIN=fuji\nVITE_DATA_MODE=chain\nVITE_SABIT_ADDRESS=${address}\nVITE_DEPLOY_BLOCK=${block}\n`);
 
 const deploymentFile = new URL("../deployments/fuji.json", import.meta.url);
 await mkdir(new URL(".", deploymentFile), { recursive: true });

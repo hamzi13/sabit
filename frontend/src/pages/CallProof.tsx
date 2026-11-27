@@ -83,7 +83,7 @@ function ProofDetails({ proof }: { proof: CallProofDetails }) {
             <AIBadge address={call.tipsterAddress} isAI={proof.tipsterIsAI} />
           </div>
         </div>
-        {revealed ? <ScoreVerdict result={chart.score.result} /> : <StatusChip status={call.status} />}
+        {revealed ? <ScoreVerdict result={chart.score.result} stock={call.stock} /> : <StatusChip status={call.status} />}
       </header>
       <dl className="proof-meta">
         <div><dt className="field-label">Sealed at</dt><dd><time dateTime={call.createdAt}>{formatMarketDate(call.createdAt, isChainMode)}</time></dd></div>

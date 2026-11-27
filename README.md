@@ -31,9 +31,7 @@ Run `npm run build` in `sabit/frontend` to check TypeScript and build the fronte
 
 ## Switch to Fuji at the event
 
-1. In `sabit/contracts`, copy `.env.example` to `.env` and set `PRIVATE_KEY` for the dev wallet funded with Fuji test AVAX. Optionally set `REVEAL_WINDOW` in seconds.
-2. Run `npm run deploy:fuji` during the hackathon.
-3. In `sabit/frontend/.env.local`, set `VITE_CHAIN=fuji`, `VITE_DATA_MODE=chain`, and `VITE_SABIT_ADDRESS` to the deployed contract address printed by the script. Restart Vite, then connect with Core or MetaMask.
+Follow the [event deployment runbook](DEPLOY.md) to deploy and verify on Fuji, seed the demo calls, and host the frontend and parser on Vercel.
 
 ## Try the mock demo
 
