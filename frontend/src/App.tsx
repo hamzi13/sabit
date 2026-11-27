@@ -10,10 +10,13 @@ import { Simulation } from './pages/Simulation'
 import { TipsterProfile } from './pages/TipsterProfile'
 import { Appearance } from './components/Appearance'
 import { MotionConfig, motion } from 'framer-motion'
+import glassDisplacement from './assets/glass-displacement.svg'
 import { spring } from './components/ui'
+import { useGlassLight } from './lib/useGlassLight'
 
 export function App() {
   const { pathname } = useLocation()
+  useGlassLight()
 
   useEffect(() => {
     window.scrollTo(0, 0)
@@ -22,6 +25,30 @@ export function App() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="app-shell">
+        <svg className="glass-filter" aria-hidden="true" width="0" height="0">
+          <filter
+            id="glass-refraction"
+            primitiveUnits="objectBoundingBox"
+            colorInterpolationFilters="sRGB"
+          >
+            <feImage
+              href={glassDisplacement}
+              x="0"
+              y="0"
+              width="1"
+              height="1"
+              preserveAspectRatio="none"
+              result="glassEdges"
+            />
+            <feDisplacementMap
+              in="SourceGraphic"
+              in2="glassEdges"
+              scale="0.015"
+              xChannelSelector="R"
+              yChannelSelector="G"
+            />
+          </filter>
+        </svg>
         <a href="#main" className="skip-link">
           Skip to content
         </a>

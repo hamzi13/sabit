@@ -11,7 +11,7 @@ export function TipsterRow({ tipster, rank }: { tipster: Tipster; rank: number }
   const stats = tipster.chainStats
 
   return (
-    <tr className="tipster-row" onClick={(event) => {
+    <tr className="tipster-row" data-glass onClick={(event) => {
       if (event.defaultPrevented || (event.target instanceof Element && event.target.closest('a'))) return
       navigate(profile)
     }}>

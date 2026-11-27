@@ -3,13 +3,13 @@ import {
   ArrowDownRight,
   ArrowUpRight,
   ChartNoAxesColumnIncreasing,
-  ChevronDown,
   CircleCheck,
   LoaderCircle,
   Play,
   Trophy,
 } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
+import { GlassSelect } from '../components/GlassSelect'
 import { StatusChip } from '../components/StatusChip'
 import { TipsterAvatar } from '../components/TipsterAvatar'
 import { getSimulationTickers, startSimulation } from '../lib/api'
@@ -18,9 +18,9 @@ import type { SimulationRun } from '../lib/simulate'
 import { useRequest } from '../lib/useRequest'
 
 const speeds = [
-  { label: '1×', delay: 1800 },
-  { label: '2×', delay: 900 },
-  { label: '5×', delay: 360 },
+  { label: '1×', value: '1800' },
+  { label: '2×', value: '900' },
+  { label: '5×', value: '360' },
 ]
 
 export function Simulation() {
@@ -31,7 +31,7 @@ export function Simulation() {
   } = useRequest(getSimulationTickers)
   const [pickedTickers, setPickedTickers] = useState<string[] | null>(null)
   const [days, setDays] = useState('30')
-  const [speed, setSpeed] = useState(speeds[0].delay)
+  const [speed, setSpeed] = useState(speeds[0].value)
   const [run, setRun] = useState<SimulationRun | null>(null)
   const [day, setDay] = useState(0)
   const [starting, setStarting] = useState(false)
@@ -50,7 +50,7 @@ export function Simulation() {
 
   useEffect(() => {
     if (!running) return
-    const timer = window.setTimeout(() => setDay(day + 1), speed)
+    const timer = window.setTimeout(() => setDay(day + 1), Number(speed))
     return () => window.clearTimeout(timer)
   }, [day, running, speed])
 
@@ -91,7 +91,11 @@ export function Simulation() {
         </p>
       </header>
 
-      <form className="surface simulation-controls" onSubmit={handleRun}>
+      <form
+        className="surface simulation-controls liquid-glass glass-wash"
+        onSubmit={handleRun}
+        data-glass
+      >
         <fieldset disabled={running || starting}>
           <legend className="field-label">PSX tickers</legend>
           {loading && (
@@ -127,23 +131,17 @@ export function Simulation() {
               onChange={(event) => setDays(event.target.value)}
             />
           </label>
-          <label className="sim-setting">
-            <span className="field-label">Speed</span>
-            <span className="select-wrap">
-              <select
-                className="field"
-                value={speed}
-                onChange={(event) => setSpeed(Number(event.target.value))}
-              >
-                {speeds.map(({ label, delay }) => (
-                  <option value={delay} key={delay}>
-                    {label}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown size={16} aria-hidden="true" />
-            </span>
-          </label>
+          <div className="sim-setting">
+            <label className="field-label" htmlFor="simulation-speed">
+              Speed
+            </label>
+            <GlassSelect
+              id="simulation-speed"
+              value={speed}
+              options={speeds}
+              onValueChange={setSpeed}
+            />
+          </div>
           <button
             className="button button-primary"
             type="submit"
@@ -169,7 +167,8 @@ export function Simulation() {
       </form>
 
       <section
-        className="surface simulation-progress"
+        className="surface simulation-progress liquid-glass glass-wash"
+        data-glass
         aria-label="Replay progress"
       >
         <div className="simulation-progress-top">
@@ -197,7 +196,8 @@ export function Simulation() {
 
       <div className="simulation-panels">
         <section
-          className="surface simulation-panel"
+          className="surface simulation-panel liquid-glass glass-wash"
+          data-glass
           aria-labelledby="feed-title"
         >
           <div className="simulation-panel-head">
@@ -250,7 +250,8 @@ export function Simulation() {
         </section>
 
         <section
-          className="surface simulation-panel"
+          className="surface simulation-panel liquid-glass glass-wash"
+          data-glass
           aria-labelledby="live-board-title"
         >
           <div className="simulation-panel-head">

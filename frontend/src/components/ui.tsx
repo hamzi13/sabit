@@ -89,7 +89,8 @@ export function Sheet({
             </DialogPrimitive.Overlay>
             <DialogPrimitive.Content forceMount asChild>
               <motion.section
-                className={modal ? 'dialog-content' : 'sheet-content'}
+                className={`${modal ? 'dialog-content' : 'sheet-content'} liquid-glass glass-wash`}
+                data-glass
                 initial={{
                   opacity: 0,
                   x: reduce || modal ? 0 : 32,

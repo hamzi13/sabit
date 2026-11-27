@@ -160,7 +160,7 @@ export function MyCalls() {
           {importResult.message}
         </p>
       )}
-      <div className="notice notice-amber calls-notice">
+      <div className="notice notice-amber calls-notice liquid-glass glass-wash" data-glass>
         <Info size={20} aria-hidden="true" />
         <div>
           <p>Unrevealed calls count as losses.</p>
@@ -174,8 +174,9 @@ export function MyCalls() {
 
       {!address && (
         <section
-          className="surface empty-state"
+          className="surface empty-state liquid-glass glass-wash"
           aria-labelledby="connect-title"
+          data-glass
         >
           <span className="large-icon tone-red">
             <Wallet size={25} aria-hidden="true" />
@@ -190,17 +191,17 @@ export function MyCalls() {
         </section>
       )}
       {address && loading && (
-        <div className="surface">
+        <div className="surface liquid-glass glass-wash" data-glass>
           <LoadingState>Loading your calls…</LoadingState>
         </div>
       )}
       {address && error && (
-        <p className="surface panel-message text-danger" role="alert">
+        <p className="surface panel-message text-danger liquid-glass glass-wash" role="alert" data-glass>
           {error}
         </p>
       )}
       {address && calls?.length === 0 && (
-        <p className="surface panel-message">
+        <p className="surface panel-message liquid-glass glass-wash" data-glass>
           Your sealed calls will appear here.
         </p>
       )}

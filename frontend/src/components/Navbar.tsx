@@ -5,7 +5,6 @@ import { spring } from './ui'
 import { useWallet } from '../context/WalletContext'
 import { shortAddress } from '../lib/format'
 import { Brand } from './Brand'
-import { GlassReflection, useGlassLight } from './GlassReflection'
 import { WalletButton } from './WalletButton'
 
 const navItems = [
@@ -17,17 +16,11 @@ const navItems = [
 
 export function Navbar() {
   const reduce = useReducedMotion()
-  const toolbarLight = useGlassLight()
-  const selectionLight = useGlassLight()
   const { address, disconnect, networkName } = useWallet()
 
   return (
     <header className="site-header">
-      <div
-        className="container-wide nav-layout"
-        {...toolbarLight.pointerHandlers}
-      >
-        <GlassReflection light={toolbarLight} horizontal={96} vertical={8} />
+      <div className="container-wide nav-layout liquid-glass" data-glass>
         <Brand />
         <nav aria-label="Main navigation" className="main-nav">
           {navItems.map(({ to, label, icon: Icon }) => (
@@ -35,8 +28,8 @@ export function Navbar() {
               key={to}
               to={to}
               end={to === '/'}
-              className="nav-link"
-              {...selectionLight.pointerHandlers}
+              className="nav-link glass-rimmed"
+              data-glass
             >
               {({ isActive }) => (
                 <>
@@ -46,9 +39,7 @@ export function Navbar() {
                       layoutId={reduce ? undefined : 'navigation-selection'}
                       transition={spring}
                       aria-hidden="true"
-                    >
-                      <GlassReflection light={selectionLight} />
-                    </motion.span>
+                    />
                   )}
                   <Icon size={16} aria-hidden="true" />
                   {label}

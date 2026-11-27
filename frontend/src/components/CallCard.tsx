@@ -20,9 +20,10 @@ export function CallCard({
   actions?: ReactNode
   justRevealed?: boolean
 }) {
+  const surface = 'surface call-card liquid-glass glass-wash'
   if (call.status === 'SEALED') {
     return (
-      <article className="surface call-card">
+      <article className={surface} data-glass>
         <span className="call-icon tone-amber">
           <LockKeyhole size={21} aria-label="Sealed call" />
         </span>
@@ -43,7 +44,7 @@ export function CallCard({
 
   if (call.status === 'EXPIRED') {
     return (
-      <article className="surface call-card">
+      <article className={surface} data-glass>
         <span className="call-icon tone-red">
           <TimerOff size={21} aria-hidden="true" />
         </span>
@@ -67,7 +68,8 @@ export function CallCard({
   const Icon = up ? ArrowUpRight : ArrowDownRight
   return (
     <article
-      className={`surface call-card${justRevealed ? ' call-card-revealed' : ''}`}
+      className={`${surface}${justRevealed ? ' call-card-revealed' : ''}`}
+      data-glass
     >
       <span className="call-icon">
         <Icon size={22} aria-label={up ? 'Up' : 'Down'} />

@@ -1,7 +1,14 @@
 import { Monitor, Moon, Sun } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { GlassSelect } from './GlassSelect'
 
 type Theme = 'light' | 'dark' | 'system'
+const themes = [
+  { value: 'light', label: 'Light' },
+  { value: 'dark', label: 'Dark' },
+  { value: 'system', label: 'System' },
+] as const
+
 export function Appearance() {
   const [theme, setTheme] = useState<Theme>(() => {
     try {
@@ -14,8 +21,13 @@ export function Appearance() {
   useEffect(() => {
     const media = matchMedia('(prefers-color-scheme: dark)')
     const update = () => {
-      document.documentElement.dataset.theme =
+      const resolvedTheme =
         theme === 'system' ? (media.matches ? 'dark' : 'light') : theme
+      document.documentElement.dataset.theme = resolvedTheme
+      document.querySelector('meta[name="theme-color"]')?.setAttribute(
+        'content',
+        resolvedTheme === 'dark' ? '#101219' : '#e8ebf0',
+      )
     }
     update()
     try {
@@ -28,18 +40,13 @@ export function Appearance() {
   }, [theme])
   const Icon = theme === 'light' ? Sun : theme === 'dark' ? Moon : Monitor
   return (
-    <label className="appearance-control">
-      <Icon size={17} aria-hidden="true" />
-      <span className="sr-only">Appearance</span>
-      <select
-        value={theme}
-        onChange={(e) => setTheme(e.target.value as Theme)}
-        aria-label="Appearance"
-      >
-        <option value="light">Light</option>
-        <option value="dark">Dark</option>
-        <option value="system">System</option>
-      </select>
-    </label>
+    <GlassSelect
+      label="Appearance"
+      value={theme}
+      options={themes}
+      onValueChange={setTheme}
+      compact
+      icon={<Icon size={17} aria-hidden="true" />}
+    />
   )
 }
