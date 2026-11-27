@@ -1,3 +1,5 @@
+import type { Trust } from './lib/trust'
+
 export interface Tipster {
   address: string
   name: string
@@ -7,6 +9,7 @@ export interface Tipster {
   losses: number
   accuracy: number
   streak: number
+  trust: Trust
   chainStats?: { revealed: number; expired: number }
 }
 
@@ -28,6 +31,7 @@ export type TipsterFilter = 'all' | 'humans' | 'ai'
 export type Prediction = Pick<Call, 'stock' | 'direction' | 'targetPct' | 'deadline'>
 export type SealInput = Prediction & Pick<Call, 'tipsterAddress' | 'originalText'>
 export type SealReceipt = Pick<Call, 'commitHash' | 'txHash' | 'deadline'> & {
+  callId: string
   secret: string
   revealBy: string
   backup?: CallBackup
@@ -53,6 +57,17 @@ export type PublicCall = Commit & (
   | { status: 'EXPIRED'; stock?: string }
   | (Pick<Call, 'stock' | 'direction' | 'targetPct'> & { status: 'CORRECT' | 'WRONG' | 'REVEALED_PENDING_SCORE'; txHash?: string })
 )
+
+export interface CallProofDetails {
+  call: PublicCall
+  tipsterName?: string
+  revealBy: string
+}
+
+export interface CallTransactions {
+  seal?: string
+  reveal?: string
+}
 
 export interface WalletCall {
   call: PublicCall

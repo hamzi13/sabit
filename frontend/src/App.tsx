@@ -3,6 +3,7 @@ import { Link, Route, Routes, useLocation } from 'react-router-dom'
 import { Navbar } from './components/Navbar'
 import { NetworkBanner } from './components/NetworkBanner'
 import { isChainMode, isLocalChain } from './lib/chain'
+import { CallProof } from './pages/CallProof'
 import { Leaderboard } from './pages/Leaderboard'
 import { MyCalls } from './pages/MyCalls'
 import { NewCall } from './pages/NewCall'
@@ -24,6 +25,7 @@ export function App() {
       <Routes>
         <Route path="/" element={<Leaderboard />} />
         <Route path="/tipster/:address" element={<TipsterProfile />} />
+        <Route path="/call/:id" element={<CallProof />} />
         <Route path="/new" element={<NewCall />} />
         <Route path="/my-calls" element={<MyCalls />} />
         <Route path="/simulate" element={<Simulation />} />

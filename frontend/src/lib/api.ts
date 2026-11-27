@@ -1,12 +1,16 @@
+import { useBalance } from 'wagmi'
+import type { Address } from 'viem'
 import { DEMO_WALLET, makeMockCalls, mockTipsters, PSX_TICKERS, type StoredCall } from '../data/mock'
-import type { Call, Prediction, PublicCall, SealInput, SealReceipt, Tipster, TipsterFilter, WalletCall } from '../types'
-import { isChainMode } from './chain'
+import type { Call, CallProofDetails, CallTransactions, Prediction, PublicCall, SealInput, SealReceipt, Tipster, TipsterFilter, WalletCall } from '../types'
+import { chainId, isChainMode } from './chain'
 import * as chain from './chainApi'
+import * as chainProof from './chainProof'
 import { simulateMarket, type SimulationRun, type SimulationSettings } from './simulate'
 import { fromMarketInput, mockMarketDeadline, revealDeadline } from './time'
+import { computeTrust } from './trust'
 
 const STORAGE_KEY = 'sabit:demo-calls:v1'
-export const { getRegistration, isNameAvailable, registerTipster, importBackup } = chain
+export const { isNameAvailable, registerTipster, importBackup } = chain
 const wait = (ms = 180) => new Promise<void>((resolve) => setTimeout(resolve, ms))
 let sessionCalls: StoredCall[] | undefined
 let canPersist = typeof window !== 'undefined'
@@ -49,13 +53,12 @@ function getStatus(call: Call, now: number): Call['status'] {
 }
 
 function toPublicCall(call: Call, now: number): PublicCall {
-  const { id, tipsterAddress, deadline, commitHash, createdAt } = call
-  const commit = { id, tipsterAddress, deadline, commitHash, createdAt }
+  const { id, tipsterAddress, deadline, commitHash, createdAt, stock } = call
+  const commit = { id, tipsterAddress, deadline, commitHash, createdAt, stock }
   const status = getStatus(call, now)
-  if (status === 'SEALED') return { ...commit, status, stock: call.stock }
-  if (status === 'EXPIRED') return { ...commit, status }
-  const { stock, direction, targetPct, txHash } = call
-  return { ...commit, status, stock, direction, targetPct, txHash }
+  if (status === 'SEALED' || status === 'EXPIRED') return { ...commit, status }
+  const { direction, targetPct, txHash } = call
+  return { ...commit, status, direction, targetPct, txHash }
 }
 
 function forTipster(calls: StoredCall[], address: string) {
@@ -83,6 +86,7 @@ function withStats(profile: typeof mockTipsters[number], calls: StoredCall[], no
     losses,
     accuracy: results.length === 0 ? 0 : Math.round(1000 * wins / results.length) / 10,
     streak,
+    trust: computeTrust(history.map(({ call }) => toPublicCall(call, now)), now),
   }
 }
 
@@ -109,11 +113,43 @@ export async function getTipster(address: string): Promise<Tipster | null> {
   return profile ? withStats(profile, readCalls(), Date.now()) : null
 }
 
+export async function getRegistration(address: string) {
+  if (isChainMode) return chain.getRegistration(address)
+  return mockTipsters.find((tipster) => tipster.address.toLowerCase() === address.toLowerCase()) ?? null
+}
+
+export function useWalletBalance(address: Address) {
+  return useBalance({ address, chainId, query: { enabled: isChainMode } })
+}
+
 export async function getCallsByTipster(address: string): Promise<PublicCall[]> {
   if (isChainMode) return chain.getCallsByTipster(address)
   await wait()
   const now = Date.now()
   return forTipster(readCalls(), address).map(({ call }) => toPublicCall(call, now))
+}
+
+export async function getCall(id: string): Promise<CallProofDetails | null> {
+  if (isChainMode) return chain.getCall(id)
+  await wait()
+  const record = readCalls().find(({ call }) => call.id === id)
+  if (!record) return null
+  const call = toPublicCall(record.call, Date.now())
+  const profile = await getRegistration(call.tipsterAddress)
+  return { call, tipsterName: profile?.name, revealBy: revealDeadline(call.deadline) }
+}
+
+export async function getCallTransactions(proof: CallProofDetails): Promise<CallTransactions> {
+  if (isChainMode) return chainProof.getCallTransactions(proof)
+  const record = readCalls().find(({ call }) => call.id === proof.call.id)
+  if (!record) return {}
+  return record.call.status === 'SEALED' || record.call.status === 'EXPIRED'
+    ? { seal: record.call.txHash }
+    : { seal: record.sealTxHash, reveal: record.call.txHash }
+}
+
+export async function verifyCall(call: PublicCall, revealTx?: string) {
+  return isChainMode ? chainProof.verifyCall(call, revealTx) : 'demo'
 }
 
 export async function getCallFormOptions() {
@@ -182,7 +218,7 @@ export async function sealCall(input: SealInput): Promise<SealReceipt> {
   }
 
   saveCalls([{ call, revealSecret: secret }, ...readCalls()])
-  return { commitHash, txHash, secret, deadline, revealBy: revealDeadline(deadline) }
+  return { callId: call.id, commitHash, txHash, secret, deadline, revealBy: revealDeadline(deadline) }
 }
 
 export async function revealCall(id: string, address: string, secret?: string): Promise<PublicCall> {
@@ -202,7 +238,7 @@ export async function revealCall(id: string, address: string, secret?: string): 
 
   const outcome = demoResult ?? (Number.parseInt(call.commitHash.slice(-2), 16) % 2 === 0 ? 'CORRECT' : 'WRONG')
   const revealed = { ...call, status: outcome, txHash: randomHex(32) }
-  saveCalls(calls.map((entry) => entry === record ? { call: revealed } : entry))
+  saveCalls(calls.map((entry) => entry === record ? { call: revealed, sealTxHash: call.txHash } : entry))
   return toPublicCall(revealed, now)
 }
 

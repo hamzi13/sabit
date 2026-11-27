@@ -4,6 +4,7 @@ import { CallCard } from '../components/CallCard'
 import { CopyButton } from '../components/CopyButton'
 import { LoadingState } from '../components/LoadingState'
 import { TipsterAvatar } from '../components/TipsterAvatar'
+import { TrustSummary } from '../components/TrustScore'
 import { getCallsByTipster, getTipster } from '../lib/api'
 import { formatAccuracy } from '../lib/format'
 import { useRequest } from '../lib/useRequest'
@@ -19,7 +20,7 @@ export function TipsterProfile() {
       <Link to="/" className="back-link">Back to leaderboard</Link>
       {loading && <div className="surface"><LoadingState>Loading tipster…</LoadingState></div>}
       {error && <p className="surface panel-message text-danger" role="alert">{error}</p>}
-      {data && !tipster && <div className="surface panel-message"><h1 className="subheading">Tipster not found</h1></div>}
+      {data && !tipster && <div className="surface panel-message"><h1 className="subheading">Unregistered tipster</h1><code className="wrap-anywhere">{address}</code></div>}
       {tipster && calls && (
         <>
           <section className="surface profile-summary" aria-label="Tipster summary">
@@ -38,6 +39,7 @@ export function TipsterProfile() {
               <div><dt>{tipster.chainStats ? 'Expired' : 'Losses'}</dt><dd className="text-danger">{tipster.losses}</dd></div>
             </dl>
           </section>
+          <TrustSummary trust={tipster.trust} />
           <section className="history-section" aria-labelledby="history-title">
             <div className="section-heading"><h2 id="history-title">Call history</h2><span className="text-sm text-muted">Newest first</span></div>
             {calls.length ? (

@@ -1,10 +1,11 @@
-import { Activity, Check, ChevronRight, FlaskConical, LockKeyhole, Plus, Target, UnlockKeyhole, Users } from 'lucide-react'
-import { useCallback, useState } from 'react'
+import { Activity, Check, ChevronRight, FlaskConical, LockKeyhole, Plus, Search, Target, UnlockKeyhole, Users } from 'lucide-react'
+import { useCallback, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { LoadingState } from '../components/LoadingState'
 import { MarketIllustration } from '../components/MarketIllustration'
 import { StatCard } from '../components/StatCard'
 import { TipsterRow } from '../components/TipsterRow'
+import { matchesTipster, TipsterSearch } from '../components/TipsterSearch'
 import { getLeaderboard } from '../lib/api'
 import { isChainMode } from '../lib/chain'
 import { formatAccuracy } from '../lib/format'
@@ -24,12 +25,21 @@ const steps = [
 
 export function Leaderboard() {
   const [filter, setFilter] = useState<TipsterFilter>('all')
+  const [search, setSearch] = useState('')
+  const searchInput = useRef<HTMLInputElement>(null)
   const overview = useRequest(getLeaderboard)
   const loadFiltered = useCallback(() => getLeaderboard(filter), [filter])
   const filtered = useRequest(filter === 'all' ? null : loadFiltered)
   const { data: rows, error, loading } = filter === 'all' ? overview : filtered
   const totals = overview.data
   const accuracy = totals?.length ? totals.reduce((sum, row) => sum + row.accuracy, 0) / totals.length : 0
+  const query = search.trim().toLowerCase()
+  const matches = rows?.map((tipster, index) => ({ tipster, rank: index + 1 })).filter(({ tipster }) => matchesTipster(tipster, query))
+
+  function focusSearch() {
+    searchInput.current?.scrollIntoView({ block: 'center' })
+    searchInput.current?.focus({ preventScroll: true })
+  }
 
   return (
     <main id="main" className="container-wide home-main">
@@ -41,6 +51,7 @@ export function Leaderboard() {
           <div className="hero-actions">
             <Link to="/new" className="button button-primary"><Plus size={18} aria-hidden="true" /> Make a call</Link>
             <Link to="/simulate" className="button button-outline"><FlaskConical size={17} aria-hidden="true" /> Try simulation</Link>
+            <button type="button" className="button button-outline" onClick={focusSearch}><Search size={17} aria-hidden="true" /> Check a tipster</button>
           </div>
         </div>
         <MarketIllustration />
@@ -64,21 +75,22 @@ export function Leaderboard() {
             ))}
           </div>
         </div>
+        <TipsterSearch inputRef={searchInput} value={search} onChange={setSearch} showAddressLink={!loading && !matches?.length} />
         <div className="surface leaderboard-panel" aria-busy={loading}>
           {loading && <LoadingState>Loading leaderboard…</LoadingState>}
           {error && <p className="panel-message text-danger" role="alert">{error}</p>}
-          {rows?.length === 0 && <p className="panel-message">No tipsters in this group yet.</p>}
-          {rows && rows.length > 0 && (
+          {matches?.length === 0 && <p className="panel-message">{query ? 'No matching tipsters.' : 'No tipsters in this group yet.'}</p>}
+          {matches && matches.length > 0 && (
             <table className={`leaderboard-table${isChainMode ? ' chain-leaderboard' : ''}`}>
               <caption className="sr-only">Tipster rankings</caption>
               <thead>
                 <tr>
                   <th scope="col">Rank</th><th scope="col">Tipster</th><th scope="col">Calls</th><th scope="col">{isChainMode ? 'Revealed' : 'Wins'}</th>
                   <th scope="col">{isChainMode ? 'Expired' : 'Losses'}</th><th scope="col">Accuracy</th>
-                  {!isChainMode && <th scope="col">Streak</th>}<th scope="col" aria-hidden="true" />
+                  {!isChainMode && <th scope="col">Streak</th>}<th scope="col">Trust</th><th scope="col" aria-hidden="true" />
                 </tr>
               </thead>
-              <tbody>{rows.map((tipster, index) => <TipsterRow key={tipster.address} tipster={tipster} rank={index + 1} />)}</tbody>
+              <tbody>{matches.map(({ tipster, rank }) => <TipsterRow key={tipster.address} tipster={tipster} rank={rank} />)}</tbody>
             </table>
           )}
         </div>

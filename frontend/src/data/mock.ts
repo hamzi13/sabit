@@ -17,6 +17,7 @@ export const mockTipsters: Profile[] = [
 
 export interface StoredCall {
   call: Call
+  sealTxHash?: string
   revealSecret?: string
   demoResult?: 'CORRECT' | 'WRONG'
 }

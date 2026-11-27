@@ -1,15 +1,16 @@
 import {
-  BaseError, bytesToHex, ContractFunctionRevertedError, encodeAbiParameters, isAddress,
-  keccak256, parseEventLogs, UserRejectedRequestError, type Abi, type Address, type Hash,
+  BaseError, bytesToHex, ContractFunctionRevertedError, isAddress,
+  parseEventLogs, UserRejectedRequestError, type Abi, type Address, type Hash,
 } from 'viem'
 import { getAccount, getWalletClient } from 'wagmi/actions'
-import type { CallBackup, Prediction, PublicCall, SealInput, SealReceipt, Tipster, TipsterFilter, WalletCall } from '../types'
+import type { CallBackup, PublicCall, SealInput, SealReceipt, Tipster, TipsterFilter, WalletCall } from '../types'
 import sabitAbi from './abi/Sabit.json'
 import { callRuleMessages, isValidStock, isValidTipsterName, MAX_DEADLINE_AHEAD_MS, normalizeStock } from './callRules'
 import { chainClient, chainId, getSabitAddress, isLocalChain, wagmiConfig } from './chain'
+import { commitHash, directionId } from './commitment'
+import { computeTrust } from './trust'
 
 const abi: Abi = sabitAbi as Abi
-const commitParameters = [{ type: 'string' }, { type: 'uint8' }, { type: 'uint16' }, { type: 'bytes32' }, { type: 'address' }] as const
 const blockTag = isLocalChain ? 'pending' : 'latest'
 const errorMessages: Record<string, string> = {
   ...callRuleMessages,
@@ -107,6 +108,15 @@ async function loadCall(id: bigint) {
   return { raw, call: { ...call, status: expired ? 'EXPIRED' : 'SEALED' } satisfies PublicCall }
 }
 
+export async function getCall(id: string) {
+  if (!/^(0|[1-9]\d{0,77})$/.test(id)) return null
+  const callId = BigInt(id)
+  if (callId >= await read<bigint>('callCount')) return null
+  const { call, raw } = await loadCall(callId)
+  const profile = await getRegistration(call.tipsterAddress)
+  return { call, tipsterName: profile?.name, revealBy: iso(raw.revealDeadline) }
+}
+
 async function callsForTipster(address: string) {
   if (!isAddress(address)) return []
   const ids = await read<readonly bigint[]>('getCallsByTipster', [address])
@@ -119,12 +129,15 @@ export async function getRegistration(address: string) {
   return registered ? { address, name, isAI } : null
 }
 
-async function withStats(address: string, history: PublicCall[]): Promise<Tipster | null> {
+async function withStats(address: string, history: PublicCall[], now: number): Promise<Tipster | null> {
   const profile = await getRegistration(address)
   if (!profile) return null
   const revealed = history.filter((call) => call.status === 'REVEALED_PENDING_SCORE').length
   const expired = history.filter((call) => call.status === 'EXPIRED').length
-  return { ...profile, totalCalls: history.length, wins: 0, losses: expired, streak: 0, accuracy: 0, chainStats: { revealed, expired } }
+  return {
+    ...profile, totalCalls: history.length, wins: 0, losses: expired, streak: 0, accuracy: 0,
+    chainStats: { revealed, expired }, trust: computeTrust(history, now),
+  }
 }
 
 export async function getLeaderboard(filter: TipsterFilter) {
@@ -136,14 +149,15 @@ export async function getLeaderboard(filter: TipsterFilter) {
     if (history) history.push(call)
     else histories.set(call.tipsterAddress, [call])
   }
-  const tipsters = await Promise.all([...histories].map(([address, calls]) => withStats(address, calls)))
+  const now = Date.now()
+  const tipsters = await Promise.all([...histories].map(([address, calls]) => withStats(address, calls, now)))
   return tipsters
     .filter((tipster): tipster is Tipster => tipster !== null && (filter === 'all' || tipster.isAI === (filter === 'ai')))
     .sort((a, b) => b.totalCalls - a.totalCalls || (b.chainStats?.revealed ?? 0) - (a.chainStats?.revealed ?? 0))
 }
 
 export async function getTipster(address: string) {
-  return withStats(address, await getCallsByTipster(address))
+  return withStats(address, await getCallsByTipster(address), Date.now())
 }
 
 export async function getCallsByTipster(address: string) {
@@ -157,14 +171,6 @@ export function isNameAvailable(name: string) {
 export async function registerTipster(address: string, name: string, isAI: boolean) {
   if (!isValidTipsterName(name)) throw new Error(callRuleMessages.BadName)
   return (await write('register', [name, isAI], address)).transactionHash
-}
-
-function directionId(direction: Prediction['direction']) {
-  return direction === 'UP' ? 0 : 1
-}
-
-function commitHash(stock: string, direction: Prediction['direction'], targetBps: number, salt: Hash, account: Address) {
-  return keccak256(encodeAbiParameters(commitParameters, [stock, directionId(direction), targetBps, salt, account]))
 }
 
 function secretKey(address: string, hash: string) {
@@ -186,7 +192,7 @@ function saveBackup(backup: SavedSecret, hash: string) {
 
 function backupMatches(backup: CallBackup, callId: string, call: ChainCall) {
   return backup.callId === callId && backup.stock === call.stock &&
-    commitHash(backup.stock, backup.direction, backup.targetBps, backup.salt, call.tipster) === call.commitHash
+    commitHash(backup.stock, directionId(backup.direction), backup.targetBps, backup.salt, call.tipster) === call.commitHash
 }
 
 function parseBackup(text: string, pendingCallId?: string): CallBackup {
@@ -252,7 +258,7 @@ export async function sealCall(input: SealInput): Promise<SealReceipt> {
   }
   if (ahead > MAX_DEADLINE_AHEAD_MS) throw new Error(callRuleMessages.BadDeadline)
   const salt = bytesToHex(crypto.getRandomValues(new Uint8Array(32)))
-  const hash = commitHash(stock, input.direction, targetBps, salt, account)
+  const hash = commitHash(stock, directionId(input.direction), targetBps, salt, account)
   if (import.meta.env.DEV && isLocalChain) {
     // Before reveal, the preimage stays off public RPC endpoints.
     const expected = await read<Hash>('computeCommitHash', [stock, directionId(input.direction), targetBps, salt, account])
@@ -273,7 +279,7 @@ export async function sealCall(input: SealInput): Promise<SealReceipt> {
   const backup: CallBackup = { ...secret, callId: args.callId.toString() }
   const savedOnDevice = saveBackup(backup, hash)
   return {
-    commitHash: hash, txHash: receipt.transactionHash, secret: salt,
+    callId: backup.callId, commitHash: hash, txHash: receipt.transactionHash, secret: salt,
     deadline: iso(args.deadline), revealBy: iso(args.revealDeadline), backup, savedOnDevice,
   }
 }

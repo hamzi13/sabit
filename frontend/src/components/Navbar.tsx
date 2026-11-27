@@ -1,7 +1,7 @@
 import { FlaskConical, LayoutList, Plus, Wallet } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
 import { useWallet } from '../context/WalletContext'
-import { shortAddress } from '../lib/format'
+import { AccountMenu } from './AccountMenu'
 import { Brand } from './Brand'
 import { WalletButton } from './WalletButton'
 
@@ -13,7 +13,7 @@ const navItems = [
 ]
 
 export function Navbar() {
-  const { address, disconnect, networkName } = useWallet()
+  const { address } = useWallet()
 
   return (
     <header className="site-header">
@@ -28,21 +28,7 @@ export function Navbar() {
           ))}
         </nav>
         <div className="nav-wallet">
-          {address ? (
-            <>
-              <span className="network-badge"><span aria-hidden="true" />{networkName}</span>
-              <button
-                type="button"
-                className="button button-outline connected-wallet"
-                onClick={disconnect}
-                title="Disconnect wallet"
-                aria-label={`Disconnect wallet ${shortAddress(address)}`}
-              >
-                <Wallet size={16} aria-hidden="true" />
-                <code>{shortAddress(address)}</code>
-              </button>
-            </>
-          ) : <WalletButton />}
+          {address ? <AccountMenu key={address} address={address} /> : <WalletButton />}
         </div>
       </div>
     </header>

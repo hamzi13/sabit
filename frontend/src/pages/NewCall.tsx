@@ -1,6 +1,7 @@
 import { AlertTriangle, ArrowDownRight, ArrowUpRight, Check, ChevronDown, CircleCheck, Download, KeyRound, LoaderCircle, LockKeyhole, Sparkles } from 'lucide-react'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
+import { CallProofLink } from '../components/CallProofLink'
 import { CopyButton } from '../components/CopyButton'
 import { HashBadge } from '../components/HashBadge'
 import { WalletButton } from '../components/WalletButton'
@@ -217,6 +218,7 @@ export function NewCall() {
           )}
           <div className="form-actions">
             <Link to="/my-calls" className="button button-primary">View my calls</Link>
+            <CallProofLink id={receipt.callId} button />
             <button type="button" className="button button-outline" onClick={reset}>Make another call</button>
           </div>
         </section>

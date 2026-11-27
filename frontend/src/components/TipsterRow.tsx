@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { formatAccuracy, shortAddress } from '../lib/format'
 import type { Tipster } from '../types'
 import { TipsterAvatar } from './TipsterAvatar'
+import { TrustCell } from './TrustScore'
 
 export function TipsterRow({ tipster, rank }: { tipster: Tipster; rank: number }) {
   const navigate = useNavigate()
@@ -44,6 +45,7 @@ export function TipsterRow({ tipster, rank }: { tipster: Tipster; rank: number }
           </span>
         ) : <span className="text-muted">–</span>}
       </td>}
+      <TrustCell trust={tipster.trust} />
       <td className="table-arrow" aria-hidden="true"><ChevronRight size={17} /></td>
     </tr>
   )

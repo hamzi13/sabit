@@ -1,0 +1,119 @@
+import { ExternalLink } from 'lucide-react'
+import { useCallback, useEffect, useState } from 'react'
+import { Link, useParams } from 'react-router-dom'
+import { CopyButton } from '../components/CopyButton'
+import { HashBadge } from '../components/HashBadge'
+import { LoadingState } from '../components/LoadingState'
+import { StatusChip } from '../components/StatusChip'
+import { getCall, getCallTransactions, verifyCall } from '../lib/api'
+import { isChainMode } from '../lib/chain'
+import { shortAddress } from '../lib/format'
+import { callProofPath, callShareText } from '../lib/proof'
+import { formatCountdown, formatMarketDate } from '../lib/time'
+import { useRequest } from '../lib/useRequest'
+import type { CallProofDetails } from '../types'
+
+const verificationMessage = {
+  match: '✅ Matches the seal: this call was made before the deadline and never edited',
+  contract: 'Verified by the contract at reveal',
+  mismatch: 'The transaction data did not match the seal.',
+  demo: '✅ Matches the seal (mock verification)',
+}
+
+function ProofTransactions({ proof }: { proof: CallProofDetails }) {
+  const { call } = proof
+  const load = useCallback(() => getCallTransactions(proof), [proof])
+  const { data, loading } = useRequest(load)
+  const [result, setResult] = useState<keyof typeof verificationMessage | 'pending' | null>(null)
+  const revealed = call.status !== 'SEALED' && call.status !== 'EXPIRED'
+
+  async function verify() {
+    setResult('pending')
+    setResult(await verifyCall(call, data?.reveal))
+  }
+
+  return (
+    <div className="space-y-3">
+      <dl className="grid gap-3 sm:grid-cols-2">
+        <div>
+          <dt className="field-label">Seal transaction</dt>
+          <dd>{data?.seal ? <HashBadge hash={data.seal} txHash={isChainMode ? data.seal : undefined} label="Seal transaction hash" />
+            : <span className="text-sm text-muted">{loading ? 'Looking up transaction…' : 'Unavailable'}</span>}</dd>
+        </div>
+        {revealed && <div>
+          <dt className="field-label">Reveal transaction</dt>
+          <dd>{data?.reveal ? <HashBadge hash={data.reveal} txHash={isChainMode ? data.reveal : undefined} label="Reveal transaction hash" />
+            : <span className="text-sm text-muted">{loading ? 'Looking up transaction…' : 'Unavailable'}</span>}</dd>
+        </div>}
+      </dl>
+      {revealed && (
+        <>
+          <button className="button button-outline" type="button" onClick={() => void verify()} disabled={loading || result === 'pending'}>
+            {result === 'pending' ? 'Verifying…' : 'Verify it yourself'}
+          </button>
+          <p role="status" className={result === 'mismatch' ? 'text-danger' : 'text-success'}>
+            {result && result !== 'pending' && verificationMessage[result]}
+          </p>
+        </>
+      )}
+    </div>
+  )
+}
+
+function ProofDetails({ proof }: { proof: CallProofDetails }) {
+  const { call, tipsterName } = proof
+  const deadline = formatMarketDate(call.deadline, isChainMode)
+  const lead = Date.parse(call.deadline) - Date.parse(call.createdAt)
+  const url = new URL(callProofPath(call.id), window.location.origin).href
+  const whatsapp = `https://wa.me/?text=${encodeURIComponent(callShareText(call, deadline, url))}`
+  const revealed = call.status !== 'SEALED' && call.status !== 'EXPIRED'
+
+  return (
+    <article className="surface form-panel space-y-5">
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight">{call.stock} call proof</h1>
+          <Link to={`/tipster/${call.tipsterAddress}`} className="text-danger underline">{tipsterName ?? shortAddress(call.tipsterAddress)}</Link>
+        </div>
+        <StatusChip status={call.status} />
+      </header>
+      <dl className="grid gap-3 sm:grid-cols-2">
+        <div><dt className="field-label">Sealed at</dt><dd><time dateTime={call.createdAt}>{formatMarketDate(call.createdAt, isChainMode)}</time></dd></div>
+        <div><dt className="field-label">Deadline</dt><dd><time dateTime={call.deadline}>{deadline}</time></dd></div>
+        {revealed && <div><dt className="field-label">Prediction</dt><dd>{call.direction === 'UP' ? 'Up' : 'Down'} {call.targetPct}%</dd></div>}
+      </dl>
+      <p className="text-sm text-muted">Sealed {formatCountdown(lead)} before the deadline</p>
+      <div><span className="field-label">Commit hash</span><HashBadge hash={call.commitHash} /></div>
+      <ProofTransactions key={call.status} proof={proof} />
+      <div className="flex flex-wrap items-center gap-2 border-t border-line pt-4">
+        <CopyButton value={url} label="Copy link" withText />
+        <a className="button button-primary button-compact" href={whatsapp} target="_blank" rel="noopener noreferrer">
+          Share on WhatsApp <ExternalLink size={15} aria-hidden="true" />
+        </a>
+      </div>
+    </article>
+  )
+}
+
+export function CallProof() {
+  const { id = '' } = useParams()
+  const load = useCallback(() => getCall(id), [id])
+  const { data, error, loading, reload } = useRequest(load)
+  const status = data?.call.status
+
+  useEffect(() => {
+    if (status !== 'SEALED') return
+    window.addEventListener('focus', reload)
+    return () => window.removeEventListener('focus', reload)
+  }, [status, reload])
+
+  return (
+    <main id="main" className="container-narrow inner-main">
+      <Link to="/" className="back-link">Back to leaderboard</Link>
+      {loading && <div className="surface"><LoadingState>Loading call proof…</LoadingState></div>}
+      {error && <p className="surface panel-message text-danger" role="alert">{error}</p>}
+      {data === null && <div className="surface panel-message"><h1 className="subheading">Call not found</h1></div>}
+      {data && <ProofDetails key={id} proof={data} />}
+    </main>
+  )
+}
