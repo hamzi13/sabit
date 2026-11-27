@@ -1,11 +1,12 @@
 import { AlertTriangle, ArrowDownRight, ArrowUpRight, Check, ChevronDown, CircleCheck, Download, KeyRound, LoaderCircle, LockKeyhole, Sparkles } from 'lucide-react'
-import { useCallback, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { CopyButton } from '../components/CopyButton'
 import { HashBadge } from '../components/HashBadge'
 import { WalletButton } from '../components/WalletButton'
 import { useWallet } from '../context/WalletContext'
-import { getCallFormOptions, getRegistration, parseTip, registerTipster, sealCall } from '../lib/api'
+import { getCallFormOptions, getRegistration, isNameAvailable, parseTip, registerTipster, sealCall } from '../lib/api'
+import { callRuleMessages, isValidStock, isValidTipsterName, MAX_DEADLINE_AHEAD_MS, normalizeStock } from '../lib/callRules'
 import { isChainMode, isLocalChain } from '../lib/chain'
 import { errorMessage } from '../lib/format'
 import { formatMarketDate, fromMarketInput, HOUR_MS, mockMarketDeadline, toMarketInput } from '../lib/time'
@@ -49,6 +50,8 @@ export function NewCall() {
   const [sealing, setSealing] = useState(false)
   const [parseError, setParseError] = useState('')
   const [sealError, setSealError] = useState('')
+  const [name, setName] = useState('')
+  const [checkedName, setCheckedName] = useState<{ name: string; available: boolean } | null>(null)
   const [registering, setRegistering] = useState(false)
   const [registrationError, setRegistrationError] = useState('')
   const [registrationTx, setRegistrationTx] = useState<{ address: string; hash: string } | null>(null)
@@ -57,15 +60,43 @@ export function NewCall() {
   const showDraft = draft && (mode === 'manual' || originalText)
   const currentStep = receipt ? 2 : showDraft ? 1 : 0
   const backupText = receipt?.backup ? JSON.stringify(receipt.backup, null, 2) : ''
+  const validName = isValidTipsterName(name)
+  const nameTaken = checkedName?.name === name && !checkedName.available
+  const nameError = name && !validName ? callRuleMessages.BadName : nameTaken ? callRuleMessages.NameTaken : registrationError
+  const stock = normalizeStock(draft?.stock ?? '')
+  const stockError = draft?.stock && !isValidStock(stock) ? callRuleMessages.BadStock : ''
+  const cutoff = fromMarketInput(draft?.cutoff ?? '')
+  const deadlineError = cutoff - Date.now() > MAX_DEADLINE_AHEAD_MS ? callRuleMessages.BadDeadline : ''
+
+  useEffect(() => {
+    if (!needsRegistration || !validName || wrongNetwork) return
+    let active = true
+    const timer = window.setTimeout(() => {
+      isNameAvailable(name).then(
+        (available) => { if (active) setCheckedName({ name, available }) },
+        () => { if (active) setCheckedName(null) },
+      )
+    }, 300)
+    return () => {
+      active = false
+      window.clearTimeout(timer)
+    }
+  }, [name, needsRegistration, validName, wrongNetwork])
 
   async function handleRegister(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (!address || registering || wrongNetwork) return
+    if (!address || registering || wrongNetwork || !validName || nameTaken) return
     const form = new FormData(event.currentTarget)
     setRegistering(true)
     setRegistrationError('')
     try {
-      const hash = await registerTipster(address, String(form.get('name')), form.has('isAI'))
+      if (checkedName?.name !== name && !(await isNameAvailable(name))) {
+        setCheckedName({ name, available: false })
+        return
+      }
+      const hash = await registerTipster(address, name, form.has('isAI'))
+      setName('')
+      setCheckedName(null)
       setRegistrationTx({ address, hash })
       registration.reload()
     } catch (error) {
@@ -106,7 +137,7 @@ export function NewCall() {
   async function handleSeal(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!address || !draft || sealing || parsing || wrongNetwork || (isChainMode && !registration.data && !justRegistered)) return
-    const cutoff = fromMarketInput(draft.cutoff)
+    if (!isValidStock(stock) || deadlineError) return
     if (!Number.isFinite(cutoff) || cutoff <= Date.now()) {
       setSealError('Choose a future market cutoff in Pakistan Standard Time.')
       return
@@ -116,7 +147,7 @@ export function NewCall() {
     try {
       setReceipt(await sealCall({
         tipsterAddress: address,
-        stock: draft.stock,
+        stock,
         direction: draft.direction,
         targetPct: Number(draft.target),
         deadline: new Date(cutoff).toISOString(),
@@ -194,12 +225,18 @@ export function NewCall() {
           <h2 className="subheading">Pick your tipster name</h2>
           <label>
             <span className="field-label">Tipster name</span>
-            <input className="field" name="name" autoComplete="nickname" required disabled={registering} />
+            <input className="field" name="name" autoComplete="nickname" value={name} required disabled={registering}
+              aria-invalid={Boolean(nameError)} aria-describedby={nameError ? 'tipster-name-error' : undefined}
+              onChange={(event) => {
+                setName(event.target.value)
+                setCheckedName(null)
+                setRegistrationError('')
+              }} />
           </label>
+          {nameError && <p id="tipster-name-error" className="field-error" role="alert">{nameError}</p>}
           <label className="checkbox-label"><input type="checkbox" name="isAI" disabled={registering} /> I’m an AI tipster</label>
-          {registrationError && <p className="field-error" role="alert">{registrationError}</p>}
           <div className="form-actions">
-            <button type="submit" className="button button-primary" disabled={registering || wrongNetwork}>
+            <button type="submit" className="button button-primary" disabled={registering || wrongNetwork || !validName || nameTaken}>
               {registering ? 'Registering…' : 'Register'}
             </button>
             {registering && <span className="text-muted text-sm" role="status">Transaction pending</span>}
@@ -251,12 +288,14 @@ export function NewCall() {
                 <label>
                   <span className="field-label">PSX ticker</span>
                   <span className="select-wrap">
-                    <select className="field" value={draft.stock} onChange={(event) => setDraft({ ...draft, stock: event.target.value })} required>
+                    <select className="field" value={stock} onChange={(event) => setDraft({ ...draft, stock: event.target.value })} required
+                      aria-invalid={Boolean(stockError)} aria-describedby={stockError ? 'stock-error' : undefined}>
                       <option value="" disabled>Choose a ticker</option>
                       {options.tickers.map((ticker) => <option value={ticker} key={ticker}>{ticker}</option>)}
                     </select>
                     <ChevronDown size={16} aria-hidden="true" />
                   </span>
+                  {stockError && <span id="stock-error" className="field-error" role="alert">{stockError}</span>}
                 </label>
                 <div>
                   <p id="direction-label" className="field-label">Direction</p>
@@ -271,7 +310,9 @@ export function NewCall() {
                 </label>
                 <label>
                   <span className="field-label">Market cutoff <span>(PKT)</span></span>
-                  <input className="field date-field" type="datetime-local" step={isChainMode ? 1 : undefined} value={draft.cutoff} onChange={(event) => setDraft({ ...draft, cutoff: event.target.value })} required />
+                  <input className="field date-field" type="datetime-local" step={isChainMode ? 1 : undefined} value={draft.cutoff} onInput={(event) => setDraft({ ...draft, cutoff: event.currentTarget.value })} required
+                    aria-invalid={Boolean(deadlineError)} aria-describedby={deadlineError ? 'cutoff-error' : undefined} />
+                  {deadlineError && <span id="cutoff-error" className="field-error" role="alert">{deadlineError}</span>}
                 </label>
               </fieldset>
               {isChainMode && (
@@ -289,7 +330,7 @@ export function NewCall() {
                 <div className="connect-inline"><p>{isChainMode ? 'Connect your wallet to seal this call.' : 'Connect your demo wallet to seal this call.'}</p><WalletButton variant="outline" /></div>
               )}
               <div className="form-actions">
-                <button type="submit" className="button button-primary" disabled={!address || sealing || parsing || wrongNetwork || (isChainMode && !registration.data && !justRegistered)}>
+                <button type="submit" className="button button-primary" disabled={!address || sealing || parsing || wrongNetwork || Boolean(stockError || deadlineError) || (isChainMode && !registration.data && !justRegistered)}>
                   {sealing ? <LoaderCircle className="animate-spin" size={17} aria-hidden="true" /> : <LockKeyhole size={17} aria-hidden="true" />}
                   {sealing ? 'Sealing…' : isChainMode && isLocalChain ? 'Seal on Hardhat' : 'Seal on Avalanche'}
                 </button>

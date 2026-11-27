@@ -17,12 +17,32 @@
   },
   {
     "inputs": [],
+    "name": "BadDeadline",
+    "type": "error"
+  },
+  {
+    "inputs": [],
     "name": "BadInput",
     "type": "error"
   },
   {
     "inputs": [],
+    "name": "BadName",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "BadStock",
+    "type": "error"
+  },
+  {
+    "inputs": [],
     "name": "HashMismatch",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "NameTaken",
     "type": "error"
   },
   {
@@ -123,6 +143,44 @@
     ],
     "name": "CallSealed",
     "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": true,
+        "internalType": "address",
+        "name": "tipster",
+        "type": "address"
+      },
+      {
+        "indexed": false,
+        "internalType": "string",
+        "name": "name",
+        "type": "string"
+      },
+      {
+        "indexed": false,
+        "internalType": "bool",
+        "name": "isAI",
+        "type": "bool"
+      }
+    ],
+    "name": "TipsterRegistered",
+    "type": "event"
+  },
+  {
+    "inputs": [],
+    "name": "MAX_DEADLINE_AHEAD",
+    "outputs": [
+      {
+        "internalType": "uint64",
+        "name": "",
+        "type": "uint64"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
   },
   {
     "inputs": [],
@@ -275,6 +333,44 @@
         "internalType": "bool",
         "name": "expired",
         "type": "bool"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "string",
+        "name": "name",
+        "type": "string"
+      }
+    ],
+    "name": "isNameAvailable",
+    "outputs": [
+      {
+        "internalType": "bool",
+        "name": "available",
+        "type": "bool"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "string",
+        "name": "name",
+        "type": "string"
+      }
+    ],
+    "name": "ownerOfName",
+    "outputs": [
+      {
+        "internalType": "address",
+        "name": "owner",
+        "type": "address"
       }
     ],
     "stateMutability": "view",

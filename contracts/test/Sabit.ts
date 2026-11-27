@@ -133,26 +133,99 @@ describe("Sabit", function () {
 
   it("lets a tipster rename their profile within the character limit", async function () {
     const { sabit, tipster } = await networkHelpers.loadFixture(sealPrediction);
-    const name = "ث".repeat(32);
+    const name = "PSX Guru-_.123".padEnd(32, "x");
     await sabit.register(name, true);
     expect(await sabit.tipsters(tipster.address)).to.deep.equal([name, true, true]);
     expect(await sabit.getCallsByTipster(tipster.address)).to.deep.equal([0n]);
-    await expect(sabit.register("", false)).to.be.revertedWithCustomError(sabit, "BadInput");
-    await expect(sabit.register(`${name}ث`, false)).to.be.revertedWithCustomError(sabit, "BadInput");
+    await expect(sabit.register("", false)).to.be.revertedWithCustomError(sabit, "BadName");
+    await expect(sabit.register(`${name}x`, false)).to.be.revertedWithCustomError(sabit, "BadName");
   });
 
   it("requires a short ticker and a deadline at least 60 seconds away", async function () {
     const { sabit, deadline, commitHash } = await networkHelpers.loadFixture(deploySabit);
     await sabit.register("Ayesha", false);
-    await expect(sabit.sealCall("", commitHash, deadline)).to.be.revertedWithCustomError(sabit, "BadInput");
-    await expect(sabit.sealCall("X".repeat(11), commitHash, deadline)).to.be.revertedWithCustomError(sabit, "BadInput");
+    await expect(sabit.sealCall("", commitHash, deadline)).to.be.revertedWithCustomError(sabit, "BadStock");
+    await expect(sabit.sealCall("X".repeat(11), commitHash, deadline)).to.be.revertedWithCustomError(sabit, "BadStock");
     await expect(sabit.sealCall(STOCK, commitHash, 2n ** 64n - 1n))
-      .to.be.revertedWithCustomError(sabit, "BadInput");
+      .to.be.revertedWithCustomError(sabit, "BadDeadline");
 
     const nextBlock = (await time.latest()) + 1;
     await time.setNextBlockTimestamp(nextBlock);
     await expect(sabit.sealCall(STOCK, commitHash, nextBlock + 59)).to.be.revertedWithCustomError(sabit, "BadInput");
     await time.setNextBlockTimestamp(nextBlock + 1);
     await expect(sabit.sealCall(STOCK, commitHash, nextBlock + 61)).to.emit(sabit, "CallSealed");
+  });
+
+  it("rejects alternate forms of a ticker and accepts uppercase letters and digits", async function () {
+    const { sabit, deadline, commitHash } = await networkHelpers.loadFixture(deploySabit);
+    await sabit.register("Ayesha", false);
+    for (const stock of ["ogdc", "OGDC ", "ＯGDC", "OG-DC"]) {
+      await expect(sabit.sealCall(stock, commitHash, deadline)).to.be.revertedWithCustomError(sabit, "BadStock");
+    }
+    await expect(sabit.sealCall(STOCK, commitHash, deadline)).to.emit(sabit, "CallSealed");
+    await expect(sabit.sealCall("A123456789", commitHash, deadline)).to.emit(sabit, "CallSealed");
+  });
+
+  it("rejects names with disallowed characters or spaces at either end", async function () {
+    const { sabit } = await networkHelpers.loadFixture(deploySabit);
+    for (const name of ["PSX@Guru", " PSX Guru", "PSX Guru ", "Sabіt AI", "PSX\tGuru"]) {
+      await expect(sabit.register(name, false)).to.be.revertedWithCustomError(sabit, "BadName");
+    }
+  });
+
+  it("reserves a name across all letter cases and leaves an existing profile intact on conflict", async function () {
+    const { sabit, tipster, other } = await networkHelpers.loadFixture(deploySabit);
+    await expect(sabit.register("Sabit AI", true)).to.emit(sabit, "TipsterRegistered")
+      .withArgs(tipster.address, "Sabit AI", true);
+    await sabit.connect(other).register("Bilal", false);
+    await expect(sabit.connect(other).register("sabit ai", true)).to.be.revertedWithCustomError(sabit, "NameTaken");
+    expect(await sabit.ownerOfName("SABIT AI")).to.equal(tipster.address);
+    expect(await sabit.ownerOfName("Bilal")).to.equal(other.address);
+  });
+
+  it("releases the old name when its owner renames their profile", async function () {
+    const { sabit, tipster, other } = await networkHelpers.loadFixture(deploySabit);
+    await sabit.register("Sabit AI", true);
+    await expect(sabit.register("PSX Guru", true)).to.emit(sabit, "TipsterRegistered")
+      .withArgs(tipster.address, "PSX Guru", true);
+    expect(await sabit.isNameAvailable("sabit ai")).to.equal(true);
+    await sabit.connect(other).register("Sabit AI", false);
+    expect(await sabit.ownerOfName("sabit ai")).to.equal(other.address);
+    expect(await sabit.ownerOfName("psx guru")).to.equal(tipster.address);
+  });
+
+  it("allows the owner to re-register their name with different casing", async function () {
+    const { sabit, tipster, other } = await networkHelpers.loadFixture(deploySabit);
+    await sabit.register("Sabit AI", false);
+    await expect(sabit.register("sabit AI", true)).to.emit(sabit, "TipsterRegistered")
+      .withArgs(tipster.address, "sabit AI", true);
+    expect(await sabit.tipsters(tipster.address)).to.deep.equal(["sabit AI", true, true]);
+    expect(await sabit.ownerOfName("SABIT AI")).to.equal(tipster.address);
+    await expect(sabit.connect(other).register("Sabit AI", false)).to.be.revertedWithCustomError(sabit, "NameTaken");
+  });
+
+  it("accepts exactly seven days ahead and rejects one second more", async function () {
+    const { sabit, commitHash } = await networkHelpers.loadFixture(deploySabit);
+    await sabit.register("Ayesha", false);
+    const sevenDays = 7 * SECONDS_PER_DAY;
+    expect(await sabit.MAX_DEADLINE_AHEAD()).to.equal(BigInt(sevenDays));
+    const nextBlock = (await time.latest()) + 1;
+    await time.setNextBlockTimestamp(nextBlock);
+    await expect(sabit.sealCall(STOCK, commitHash, nextBlock + sevenDays + 1))
+      .to.be.revertedWithCustomError(sabit, "BadDeadline");
+    await time.setNextBlockTimestamp(nextBlock + 1);
+    await expect(sabit.sealCall(STOCK, commitHash, nextBlock + 1 + sevenDays)).to.emit(sabit, "CallSealed");
+  });
+
+  it("reports availability and owners for taken, invalid, and free names", async function () {
+    const { sabit, tipster } = await networkHelpers.loadFixture(deploySabit);
+    await sabit.register("Sabit AI", true);
+    for (const name of ["Sabit AI", "sABIT ai", "PSX@Guru", " Sabit AI", ""]) {
+      expect(await sabit.isNameAvailable(name)).to.equal(false);
+    }
+    expect(await sabit.isNameAvailable("PSX Guru-_.9")).to.equal(true);
+    expect(await sabit.ownerOfName("SaBiT aI")).to.equal(tipster.address);
+    expect(await sabit.ownerOfName("PSX@Guru")).to.equal(ethers.ZeroAddress);
+    expect(await sabit.ownerOfName("PSX Guru-_.9")).to.equal(ethers.ZeroAddress);
   });
 });

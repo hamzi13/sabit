@@ -5,12 +5,14 @@ import {
 import { getAccount, getWalletClient } from 'wagmi/actions'
 import type { CallBackup, Prediction, PublicCall, SealInput, SealReceipt, Tipster, TipsterFilter, WalletCall } from '../types'
 import sabitAbi from './abi/Sabit.json'
+import { callRuleMessages, isValidStock, isValidTipsterName, MAX_DEADLINE_AHEAD_MS, normalizeStock } from './callRules'
 import { chainClient, chainId, getSabitAddress, isLocalChain, wagmiConfig } from './chain'
 
 const abi: Abi = sabitAbi as Abi
 const commitParameters = [{ type: 'string' }, { type: 'uint8' }, { type: 'uint16' }, { type: 'bytes32' }, { type: 'address' }] as const
 const blockTag = isLocalChain ? 'pending' : 'latest'
 const errorMessages: Record<string, string> = {
+  ...callRuleMessages,
   SlotTaken: 'You already have a call on this stock for that day',
   TooEarly: 'Reveal opens after the deadline',
   WindowClosed: 'Reveal window closed — this call counts as a loss',
@@ -148,10 +150,13 @@ export async function getCallsByTipster(address: string) {
   return (await callsForTipster(address)).map(({ call }) => call)
 }
 
+export function isNameAvailable(name: string) {
+  return read<boolean>('isNameAvailable', [name])
+}
+
 export async function registerTipster(address: string, name: string, isAI: boolean) {
-  const trimmed = name.trim()
-  if (!trimmed || [...trimmed].length > 32) throw new Error('Enter a tipster name of 1 to 32 characters.')
-  return (await write('register', [trimmed, isAI], address)).transactionHash
+  if (!isValidTipsterName(name)) throw new Error(callRuleMessages.BadName)
+  return (await write('register', [name, isAI], address)).transactionHash
 }
 
 function directionId(direction: Prediction['direction']) {
@@ -233,26 +238,30 @@ export async function importBackup(address: string, text: string) {
 
 export async function sealCall(input: SealInput): Promise<SealReceipt> {
   const account = assertConnected(input.tipsterAddress)
+  const stock = normalizeStock(input.stock)
+  if (!isValidStock(stock)) throw new Error(callRuleMessages.BadStock)
   const bps = input.targetPct * 100
   const targetBps = Math.round(bps)
   if (!Number.isFinite(bps) || Math.abs(targetBps - bps) > 1e-8 || targetBps < 1 || targetBps > 65535) {
     throw new Error('Enter a target between 0.01% and 655.35% using at most two decimal places.')
   }
   const cutoff = Date.parse(input.deadline)
-  if (!Number.isFinite(cutoff) || cutoff - Date.now() < 60_000) {
+  const ahead = cutoff - Date.now()
+  if (!Number.isFinite(ahead) || ahead < 60_000) {
     throw new Error('Choose a deadline at least 60 seconds away.')
   }
+  if (ahead > MAX_DEADLINE_AHEAD_MS) throw new Error(callRuleMessages.BadDeadline)
   const salt = bytesToHex(crypto.getRandomValues(new Uint8Array(32)))
-  const hash = commitHash(input.stock, input.direction, targetBps, salt, account)
+  const hash = commitHash(stock, input.direction, targetBps, salt, account)
   if (import.meta.env.DEV && isLocalChain) {
     // Before reveal, the preimage stays off public RPC endpoints.
-    const expected = await read<Hash>('computeCommitHash', [input.stock, directionId(input.direction), targetBps, salt, account])
+    const expected = await read<Hash>('computeCommitHash', [stock, directionId(input.direction), targetBps, salt, account])
     if (expected !== hash) throw new Error('Commit hash differs from the Sabit contract. The call was not sealed.')
   }
 
   const contractAddress = getSabitAddress()
-  const secret = { version: 1, chainId, contractAddress, tipsterAddress: account, stock: input.stock, direction: input.direction, targetBps, salt } as const
-  const receipt = await write('sealCall', [input.stock, hash, BigInt(Math.floor(cutoff / 1000))], account, () => {
+  const secret = { version: 1, chainId, contractAddress, tipsterAddress: account, stock, direction: input.direction, targetBps, salt } as const
+  const receipt = await write('sealCall', [stock, hash, BigInt(Math.floor(cutoff / 1000))], account, () => {
     // The hash identifies the secret if the tab closes before the receipt assigns a call ID.
     saveBackup(secret, hash)
   })

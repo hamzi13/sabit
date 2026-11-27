@@ -1,10 +1,14 @@
 # Sabit contract
 
-Sabit gives PSX tipsters a permanent record of their stock calls. A tipster registers a display name and can update their profile later. When they seal a call, the stock ticker, commitment hash, and timestamps go on-chain. Each wallet can seal once per exact ticker and UTC day of the call's deadline. The deadline must be at least 60 seconds after the block that records the seal.
+Sabit gives PSX tipsters a permanent record of their stock calls. A wallet registers a display name before it can seal. Names must be 1 to 32 characters and can use English letters, digits, spaces, hyphens (`-`), underscores (`_`), and periods (`.`). Spaces are allowed inside the name. Names are unique regardless of capitalization, so `Sabit AI` and `sabit ai` belong to the same wallet. The owner can change the capitalization or pick a different name. A rename frees the old name for another wallet to claim.
+
+Use `isNameAvailable` to check if a valid name is free and `ownerOfName` to find the wallet using a name. Both checks ignore capitalization.
+
+When a tipster seals a call, the stock ticker, commitment hash, and timestamps go on-chain. Tickers must be 1 to 10 characters and contain only uppercase English letters and digits, such as `OGDC`. Each wallet can seal once per ticker and UTC day of the call's deadline. The deadline must be at least 60 seconds and at most seven days after the block that records the seal.
 
 To hide the prediction, compute the commitment with `computeCommitHash(stock, direction, targetBps, salt, tipster)`. Use a fresh, secret 32-byte random salt for each call. `UP` is `0`, `DOWN` is `1`, and a target of `500` basis points means 5%.
 
-The same wallet can reveal from the deadline through the end of the reveal window, including both endpoints. Sabit checks the prediction and salt against the original commitment before recording the reveal. An unrevealed call expires once its reveal deadline has passed and counts as a loss. Scoring against PSX prices happens off-chain. Names and tickers are measured in Unicode code points.
+The same wallet can reveal from the deadline through the end of the reveal window, including both endpoints. Sabit checks the prediction and salt against the original commitment before recording the reveal. An unrevealed call expires once its reveal deadline has passed and counts as a loss. Scoring against PSX prices happens off-chain.
 
 ## Compile and test locally
 
@@ -16,6 +20,8 @@ npm ci
 npx hardhat compile
 npx hardhat test
 ```
+
+For a local demo using shell variables, set `SABIT_NO_ENV_FILES=1` when running `npm run deploy:local`. Set `VITE_CHAIN=local`, `VITE_DATA_MODE=chain`, and `VITE_SABIT_ADDRESS` to the address printed by the local deploy script before starting the frontend with `npm run dev -- --mode shell`.
 
 ## Deploy to Avalanche Fuji during the hackathon
 

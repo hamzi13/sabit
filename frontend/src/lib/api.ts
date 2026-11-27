@@ -6,7 +6,7 @@ import { simulateMarket, type SimulationRun, type SimulationSettings } from './s
 import { fromMarketInput, mockMarketDeadline, revealDeadline } from './time'
 
 const STORAGE_KEY = 'sabit:demo-calls:v1'
-export const { getRegistration, registerTipster, importBackup } = chain
+export const { getRegistration, isNameAvailable, registerTipster, importBackup } = chain
 const wait = (ms = 180) => new Promise<void>((resolve) => setTimeout(resolve, ms))
 let sessionCalls: StoredCall[] | undefined
 let canPersist = typeof window !== 'undefined'

@@ -16,11 +16,13 @@ const { abi } = await artifacts.readArtifact("Sabit");
 
 const deploymentFile = new URL("../deployments/localhost.json", import.meta.url);
 const abiFile = new URL("../../frontend/src/lib/abi/Sabit.json", import.meta.url);
-const envFile = new URL("../../frontend/.env.local", import.meta.url);
 await mkdir(new URL(".", deploymentFile), { recursive: true });
 await mkdir(new URL(".", abiFile), { recursive: true });
 await writeFile(deploymentFile, `${JSON.stringify({ address, abi }, null, 2)}\n`);
 await writeFile(abiFile, `${JSON.stringify(abi, null, 2)}\n`);
-await writeFile(envFile, `VITE_CHAIN=local\nVITE_DATA_MODE=chain\nVITE_SABIT_ADDRESS=${address}\n`);
+if (process.env.SABIT_NO_ENV_FILES !== "1") {
+  const envFile = new URL("../../frontend/.env.local", import.meta.url);
+  await writeFile(envFile, `VITE_CHAIN=local\nVITE_DATA_MODE=chain\nVITE_SABIT_ADDRESS=${address}\n`);
+}
 
 console.log(`Sabit deployed locally to ${address} with a 5-minute reveal window.`);
