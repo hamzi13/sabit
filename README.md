@@ -42,3 +42,5 @@ Set `VITE_DATA_MODE=mock` in `frontend/.env.local` and restart Vite. A fresh fro
 Connect the demo wallet to reveal a ready-to-open call in **My Calls**. To create a call, paste `OGDC kal 5% upar jayega` into **New Call** and review the parsed fields before sealing it. A new call opens for reveal at its market cutoff, and the demo gives you 24 hours to reveal it with its secret. Missed reveals count as losses. Mock calls and the wallet connection are saved in this browser.
 
 **Simulation** runs a separate mock market replay. Frontend data comes through `frontend/src/lib/api.ts`, and the replay logic lives in `frontend/src/lib/simulate.ts`.
+
+For the AI tip parser, PSX scoring engine, AI tipster, and CSV simulation core, see [ai/README.md](ai/README.md).
