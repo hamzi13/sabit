@@ -2,6 +2,7 @@ import { useCallback } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { CallCard } from '../components/CallCard'
 import { CopyButton } from '../components/CopyButton'
+import { Button, Sheet } from '../components/ui'
 import { LoadingState } from '../components/LoadingState'
 import { TipsterAvatar } from '../components/TipsterAvatar'
 import { getCallsByTipster, getTipster } from '../lib/api'
@@ -10,39 +11,107 @@ import { useRequest } from '../lib/useRequest'
 
 export function TipsterProfile() {
   const { address = '' } = useParams()
-  const load = useCallback(() => Promise.all([getTipster(address), getCallsByTipster(address)]), [address])
+  const load = useCallback(
+    () => Promise.all([getTipster(address), getCallsByTipster(address)]),
+    [address],
+  )
   const { data, error, loading } = useRequest(load)
   const [tipster, calls] = data ?? []
 
   return (
     <main id="main" className="container-narrow inner-main">
-      <Link to="/" className="back-link">Back to leaderboard</Link>
-      {loading && <div className="surface"><LoadingState>Loading tipster…</LoadingState></div>}
-      {error && <p className="surface panel-message text-danger" role="alert">{error}</p>}
-      {data && !tipster && <div className="surface panel-message"><h1 className="subheading">Tipster not found</h1></div>}
+      <Link to="/" className="back-link">
+        Back to leaderboard
+      </Link>
+      {loading && (
+        <div className="surface">
+          <LoadingState>Loading tipster…</LoadingState>
+        </div>
+      )}
+      {error && (
+        <p className="surface panel-message text-danger" role="alert">
+          {error}
+        </p>
+      )}
+      {data && !tipster && (
+        <div className="surface panel-message">
+          <h1 className="subheading">Tipster not found</h1>
+        </div>
+      )}
       {tipster && calls && (
         <>
-          <section className="surface profile-summary" aria-label="Tipster summary">
+          <section
+            className="surface profile-summary"
+            aria-label="Tipster summary"
+          >
             <div className="profile-identity">
               <TipsterAvatar tipster={tipster} size="large" />
               <div className="min-w-0">
-                <h1 className="profile-name">{tipster.name}{tipster.isAI && <span className="ai-badge">AI</span>}</h1>
+                <h1 className="profile-name">
+                  {tipster.name}
+                  {tipster.isAI && <span className="ai-badge">AI</span>}
+                </h1>
                 <div className="profile-address">
-                  <code>{tipster.address}</code><CopyButton value={tipster.address} label="Copy wallet address" />
+                  <Sheet
+                    trigger={
+                      <Button variant="outline" className="button-compact">
+                        View account details
+                      </Button>
+                    }
+                    title="Account details"
+                    description="The wallet associated with this public prediction record."
+                  >
+                    <div className="secret-value">
+                      <code>{tipster.address}</code>
+                      <CopyButton
+                        value={tipster.address}
+                        label="Copy wallet address"
+                      />
+                    </div>
+                    <CopyButton
+                      value={window.location.href}
+                      label="Copy profile link"
+                      withText
+                    />
+                  </Sheet>
                 </div>
               </div>
             </div>
             <dl className="profile-stats">
-              <div><dt>Accuracy</dt><dd>{tipster.chainStats ? '—' : formatAccuracy(tipster.accuracy)}</dd></div>
-              <div><dt>{tipster.chainStats ? 'Revealed' : 'Wins'}</dt><dd className={tipster.chainStats ? undefined : 'text-success'}>{tipster.chainStats?.revealed ?? tipster.wins}</dd></div>
-              <div><dt>{tipster.chainStats ? 'Expired' : 'Losses'}</dt><dd className="text-danger">{tipster.losses}</dd></div>
+              <div>
+                <dt>Accuracy</dt>
+                <dd>
+                  {tipster.chainStats ? '—' : formatAccuracy(tipster.accuracy)}
+                </dd>
+              </div>
+              <div>
+                <dt>{tipster.chainStats ? 'Revealed' : 'Wins'}</dt>
+                <dd className={tipster.chainStats ? undefined : 'text-success'}>
+                  {tipster.chainStats?.revealed ?? tipster.wins}
+                </dd>
+              </div>
+              <div>
+                <dt>{tipster.chainStats ? 'Expired' : 'Losses'}</dt>
+                <dd className="text-danger">{tipster.losses}</dd>
+              </div>
             </dl>
           </section>
           <section className="history-section" aria-labelledby="history-title">
-            <div className="section-heading"><h2 id="history-title">Call history</h2><span className="text-sm text-muted">Newest first</span></div>
+            <div className="section-heading">
+              <h2 id="history-title">Call history</h2>
+              <span className="text-sm text-muted">Newest first</span>
+            </div>
             {calls.length ? (
-              <div className="call-list">{calls.map((call) => <CallCard key={call.id} call={call} />)}</div>
-            ) : <p className="surface panel-message">This tipster hasn’t sealed a call yet.</p>}
+              <div className="call-list">
+                {calls.map((call) => (
+                  <CallCard key={call.id} call={call} />
+                ))}
+              </div>
+            ) : (
+              <p className="surface panel-message">
+                This tipster hasn’t sealed a call yet.
+              </p>
+            )}
           </section>
         </>
       )}

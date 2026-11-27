@@ -1,35 +1,69 @@
 import { LoaderCircle, Wallet } from 'lucide-react'
-import { useState } from 'react'
 import { useWallet } from '../context/WalletContext'
+import { isChainMode } from '../lib/chain'
+import { Button, Sheet } from './ui'
 
-export function WalletButton({ variant = 'primary' }: { variant?: 'primary' | 'outline' }) {
+export function WalletButton({
+  variant = 'primary',
+}: {
+  variant?: 'primary' | 'outline'
+}) {
   const { connect, connecting, choices, connectionError } = useWallet()
-  const [expanded, setExpanded] = useState(false)
   const hasChoices = Boolean(choices && choices.length > 1)
-
+  const label = connecting
+    ? 'Signing in…'
+    : isChainMode
+      ? 'Sign in'
+      : 'Try demo'
+  const action = (
+    <Button
+      variant={variant}
+      disabled={connecting}
+      onClick={hasChoices ? undefined : () => void connect()}
+    >
+      {connecting ? (
+        <LoaderCircle className="animate-spin" size={17} aria-hidden="true" />
+      ) : (
+        <Wallet size={17} aria-hidden="true" />
+      )}
+      {label}
+    </Button>
+  )
   return (
     <div className="wallet-picker">
-      <button
-        type="button"
-        className={`button button-${variant}`}
-        onClick={() => hasChoices ? setExpanded(!expanded) : void connect()}
-        disabled={connecting}
-        aria-expanded={hasChoices ? expanded : undefined}
-      >
-        {connecting ? <LoaderCircle className="animate-spin" size={17} aria-hidden="true" /> : <Wallet size={17} aria-hidden="true" />}
-        {connecting ? 'Connecting…' : 'Connect Wallet'}
-      </button>
-      {hasChoices && expanded && (
-        <div className="surface wallet-choices">
-          {choices?.map(({ id, name }) => (
-            <button key={id} type="button" className="button button-outline button-compact" disabled={connecting} onClick={() => void connect(id)}>
-              {name}
-            </button>
-          ))}
-          {connectionError && <p className="field-error" role="alert">{connectionError}</p>}
-        </div>
+      {hasChoices ? (
+        <Sheet
+          trigger={action}
+          title="Choose an account"
+          description="Use an available wallet account to sign in. Your wallet will ask you to approve any transaction separately."
+          modal
+        >
+          <div className="draft-form">
+            {choices?.map(({ id, name }) => (
+              <Button
+                key={id}
+                variant="outline"
+                disabled={connecting}
+                onClick={() => void connect(id)}
+              >
+                {name}
+              </Button>
+            ))}
+            {connectionError && (
+              <p className="field-error" role="alert">
+                {connectionError}
+              </p>
+            )}
+          </div>
+        </Sheet>
+      ) : (
+        action
       )}
-      {!hasChoices && connectionError && <p className="surface field-error wallet-choices" role="alert">{connectionError}</p>}
+      {!hasChoices && connectionError && (
+        <p className="surface field-error wallet-choices" role="alert">
+          {connectionError}
+        </p>
+      )}
     </div>
   )
 }

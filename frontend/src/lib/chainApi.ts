@@ -73,13 +73,13 @@ async function write(functionName: string, args: readonly unknown[], tipster: st
     if (!(error instanceof BaseError)) throw error
     const reverted = error.walk((cause) => cause instanceof ContractFunctionRevertedError)
     const errorName = reverted instanceof ContractFunctionRevertedError ? reverted.data?.errorName : undefined
-    if (errorName && Object.hasOwn(errorMessages, errorName)) throw new Error(errorMessages[errorName])
+    if (errorName && Object.hasOwn(errorMessages, errorName)) throw new Error(errorMessages[errorName], { cause: error })
     if (error.walk((cause) => cause instanceof UserRejectedRequestError) instanceof UserRejectedRequestError) {
-      throw new Error('Transaction rejected in your wallet.')
+      throw new Error('Transaction rejected in your wallet.', { cause: error })
     }
     throw new Error(isLocalChain
       ? 'Could not confirm the transaction. Check the Hardhat node and refresh your calls before retrying.'
-      : 'Could not confirm the transaction. Check your wallet and refresh your calls before retrying.')
+      : 'Could not confirm the transaction. Check your wallet and refresh your calls before retrying.', { cause: error })
   }
 }
 

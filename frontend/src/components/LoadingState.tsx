@@ -1,10 +1,16 @@
 import { LoaderCircle } from 'lucide-react'
+import { Skeleton } from './ui'
 
 export function LoadingState({ children }: { children: string }) {
   return (
     <div className="loading-state" role="status">
-      <LoaderCircle className="animate-spin text-accent" size={20} aria-hidden="true" />
-      {children}
+      <span className="loading-label">
+        <LoaderCircle className="animate-spin" size={18} aria-hidden="true" />
+        {children}
+      </span>
+      <Skeleton />
+      <Skeleton />
+      <Skeleton />
     </div>
   )
 }

@@ -27,7 +27,7 @@ Open the URL printed by Vite. Choose **Dev account #0 (human)** or **Dev account
 
 The deploy script writes `contracts/deployments/localhost.json`, exports the ABI, and sets chain mode in `frontend/.env.local`. If you restart the Hardhat node, deploy again and restart Vite to load the new deployment.
 
-Run `npm run build` in `sabit/frontend` to check TypeScript and build the frontend. Run `npm test` in `sabit/contracts` to check the contract.
+Run `pnpm typecheck`, `pnpm lint`, and `pnpm build` in `sabit/frontend` to validate the frontend. Run `npm test` in `sabit/contracts` to check the contract.
 
 ## Switch to Fuji at the event
 
