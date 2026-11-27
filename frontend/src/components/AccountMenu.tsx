@@ -9,6 +9,7 @@ import { getRegistration, useWalletBalance } from '../lib/api'
 import { isChainMode, isLocalChain } from '../lib/chain'
 import { shortAddress } from '../lib/format'
 import { useRequest } from '../lib/useRequest'
+import { AIBadge } from './AIBadge'
 import { CopyButton } from './CopyButton'
 import { spring } from './ui'
 const balanceFormatter = new Intl.NumberFormat('en', { maximumFractionDigits: 4 })
@@ -66,6 +67,7 @@ export function AccountMenu({ address }: { address: string }) {
               <strong className="min-w-0 wrap-break-word">{name ?? (registration.loading ? 'Loading…' : registration.error ? 'Name unavailable' : 'Not registered')}</strong>
               {registration.data === null && <Link to="/new" className="text-button" onClick={() => setOpen(false)}>Register</Link>}
             </div>
+            <AIBadge address={address} isAI={registration.data?.isAI} />
             <div className="flex items-center gap-1 text-sm text-muted">
               <code title={address}>{shortAddress(address)}</code><CopyButton value={address} label="Copy wallet address" />
             </div>

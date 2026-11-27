@@ -13,7 +13,7 @@ interface Wallet {
   choices?: readonly { id: string; name: string }[]
   connectionError?: string
   networkName: string
-  wrongNetwork?: boolean
+  walletChainId?: number
   switchNetwork?: () => Promise<void>
   switching?: boolean
   switchError?: string
@@ -73,7 +73,7 @@ function ChainWalletProvider({ children }: { children: ReactNode }) {
   const [switchError, setSwitchError] = useState('')
   const discovered = connection.connectors.filter((connector) => connector.id !== 'injected')
   const choices = discovered.length ? discovered : connection.connectors
-  const wrongNetwork = !isLocalChain && account.isConnected && account.chainId !== chainId
+  const walletChainId = account.isConnected ? account.chainId : undefined
 
   async function connect(id?: string) {
     const connector = id ? choices.find((choice) => choice.id === id) : choices[0]
@@ -97,9 +97,10 @@ function ChainWalletProvider({ children }: { children: ReactNode }) {
   async function switchNetwork() {
     setSwitchError('')
     try {
+      // The wagmi injected connector adds Fuji if the wallet returns an unknown-chain error.
       await network.switchChainAsync({ chainId })
     } catch {
-      setSwitchError('Switch to Avalanche Fuji in your wallet and try again.')
+      setSwitchError(`Switch to ${isLocalChain ? 'Local Hardhat' : NETWORK_NAME} in your wallet and try again.`)
     }
   }
 
@@ -111,8 +112,8 @@ function ChainWalletProvider({ children }: { children: ReactNode }) {
       disconnect,
       choices,
       connectionError,
-      networkName: isLocalChain ? 'Hardhat Local' : wrongNetwork ? 'Wrong network' : NETWORK_NAME,
-      wrongNetwork,
+      networkName: walletChainId !== undefined && walletChainId !== chainId ? 'Wrong network' : isLocalChain ? 'Local Hardhat' : NETWORK_NAME,
+      walletChainId,
       switchNetwork,
       switching: network.isPending,
       switchError,

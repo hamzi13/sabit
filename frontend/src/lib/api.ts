@@ -5,25 +5,35 @@ import type { Call, CallProofDetails, CallTransactions, Prediction, PublicCall, 
 import { chainId, isChainMode } from './chain'
 import * as chain from './chainApi'
 import * as chainProof from './chainProof'
+import { makeMockBackup, parseMockBackup } from './mockBackup'
 import { simulateMarket, type SimulationRun, type SimulationSettings } from './simulate'
 import { fromMarketInput, mockMarketDeadline, revealDeadline } from './time'
 import { computeTrust } from './trust'
 
 const STORAGE_KEY = 'sabit:demo-calls:v1'
-export const { isNameAvailable, registerTipster, importBackup } = chain
+export const { isNameAvailable, registerTipster } = chain
+export { getChainIssue, getContractIssue } from './chainSafety'
 const wait = (ms = 180) => new Promise<void>((resolve) => setTimeout(resolve, ms))
 let sessionCalls: StoredCall[] | undefined
 let canPersist = typeof window !== 'undefined'
+const callChanges = new EventTarget()
+
+export function subscribeToCallChanges(listener: () => void) {
+  callChanges.addEventListener('change', listener)
+  return () => callChanges.removeEventListener('change', listener)
+}
 
 function saveCalls(calls: StoredCall[]) {
   sessionCalls = calls
   if (canPersist) {
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(calls))
+      return true
     } catch {
       canPersist = false
     }
   }
+  return false
 }
 
 function readCalls() {
@@ -136,7 +146,7 @@ export async function getCall(id: string): Promise<CallProofDetails | null> {
   if (!record) return null
   const call = toPublicCall(record.call, Date.now())
   const profile = await getRegistration(call.tipsterAddress)
-  return { call, tipsterName: profile?.name, revealBy: revealDeadline(call.deadline) }
+  return { call, tipsterName: profile?.name, tipsterIsAI: profile?.isAI, revealBy: revealDeadline(call.deadline) }
 }
 
 export async function getCallTransactions(proof: CallProofDetails): Promise<CallTransactions> {
@@ -155,6 +165,10 @@ export async function verifyCall(call: PublicCall, revealTx?: string) {
 export async function getCallFormOptions() {
   await wait()
   return { tickers: [...PSX_TICKERS], deadline: mockMarketDeadline() }
+}
+
+export async function getRevealDeadline(deadline: string) {
+  return isChainMode ? chain.getRevealDeadline(deadline) : revealDeadline(deadline)
 }
 
 export async function connectDemoWallet() {
@@ -217,24 +231,23 @@ export async function sealCall(input: SealInput): Promise<SealReceipt> {
     createdAt: new Date(now).toISOString(),
   }
 
-  saveCalls([{ call, revealSecret: secret }, ...readCalls()])
-  return { callId: call.id, commitHash, txHash, secret, deadline, revealBy: revealDeadline(deadline) }
+  const savedOnDevice = saveCalls([{ call, revealSecret: secret }, ...readCalls()])
+  return { callId: call.id, commitHash, txHash, secret, deadline, revealBy: revealDeadline(deadline), backup: makeMockBackup(call, secret), savedOnDevice }
 }
 
-export async function revealCall(id: string, address: string, secret?: string): Promise<PublicCall> {
-  if (isChainMode) return chain.revealCall(id, address)
+async function revealMockCall(id: string, address: string): Promise<PublicCall> {
   await wait(460)
   const calls = readCalls()
-  const record = calls.find(({ call }) => call.id === id && call.tipsterAddress === DEMO_WALLET)
+  const record = calls.find(({ call }) => call.id === id && call.tipsterAddress === address.toLowerCase())
   if (!record) throw new Error('This call does not belong to the demo wallet.')
 
-  const { call, revealSecret, demoResult } = record
+  const { call, demoResult } = record
   const now = Date.now()
   const status = getStatus(call, now)
   if (status === 'EXPIRED') throw new Error('The reveal window has closed. This call counts as a loss.')
   if (status !== 'SEALED') return toPublicCall(call, now)
   if (now < Date.parse(call.deadline)) throw new Error('The reveal window opens at the market cutoff.')
-  if (revealSecret && revealSecret !== secret?.trim()) throw new Error('Enter the secret key saved when the call was sealed.')
+  if (!hasMockSecret(record)) throw new Error('Secret not on this device — import your backup to reveal')
 
   const outcome = demoResult ?? (Number.parseInt(call.commitHash.slice(-2), 16) % 2 === 0 ? 'CORRECT' : 'WRONG')
   const revealed = { ...call, status: outcome, txHash: randomHex(32) }
@@ -242,15 +255,56 @@ export async function revealCall(id: string, address: string, secret?: string): 
   return toPublicCall(revealed, now)
 }
 
+export async function revealCall(id: string, address: string): Promise<PublicCall> {
+  const call = await (isChainMode ? chain.revealCall(id, address) : revealMockCall(id, address))
+  callChanges.dispatchEvent(new Event('change'))
+  return call
+}
+
+export async function importBackup(address: string, text: string): Promise<boolean> {
+  const stored = await (isChainMode ? chain.importBackup(address, text) : importMockBackup(address, text))
+  callChanges.dispatchEvent(new Event('change'))
+  return stored
+}
+
+function importMockBackup(address: string, text: string) {
+  const backup = parseMockBackup(text)
+  if (address.toLowerCase() !== backup.call.tipsterAddress) throw new Error('This backup belongs to a different wallet.')
+  const calls = readCalls()
+  const existing = calls.find(({ call }) => call.id === backup.callId)
+  if (!existing) {
+    return saveCalls([{ call: { ...backup.call, id: backup.callId, status: 'SEALED' }, revealSecret: backup.secret }, ...calls])
+  }
+  if (existing.revealSecret && existing.revealSecret !== backup.secret) throw new Error("Secret doesn't match this call")
+  return saveCalls(calls.map((record) => record === existing ? { ...record, revealSecret: backup.secret } : record))
+}
+
+function hasMockSecret({ call, revealSecret }: StoredCall) {
+  return call.id.startsWith('fixture-') || Boolean(revealSecret)
+}
+
 export async function getMyCalls(address: string): Promise<WalletCall[]> {
   if (isChainMode) return chain.getMyCalls(address)
   await wait()
   const now = Date.now()
-  return forTipster(readCalls(), address).map(({ call, revealSecret }) => ({
-    call: toPublicCall(call, now),
-    revealBy: revealDeadline(call.deadline),
-    requiresSecret: Boolean(revealSecret),
+  return forTipster(readCalls(), address).map((record) => ({
+    call: toPublicCall(record.call, now),
+    revealBy: revealDeadline(record.call.deadline),
+    hasSavedSecret: hasMockSecret(record),
   }))
+}
+
+export async function getRevealStatus(address: string) {
+  const calls = await getMyCalls(address)
+  const now = Date.now()
+  const saved: WalletCall[] = []
+  const missing: WalletCall[] = []
+  for (const entry of calls) {
+    if (entry.call.status === 'SEALED' && now >= Date.parse(entry.call.deadline) && now < Date.parse(entry.revealBy)) {
+      (entry.hasSavedSecret ? saved : missing).push(entry)
+    }
+  }
+  return { saved, missing }
 }
 
 export async function getSimulationTickers() {

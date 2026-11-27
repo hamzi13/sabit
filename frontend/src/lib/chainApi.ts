@@ -1,28 +1,13 @@
-import {
-  BaseError, bytesToHex, ContractFunctionRevertedError, isAddress,
-  parseEventLogs, UserRejectedRequestError, type Abi, type Address, type Hash,
-} from 'viem'
-import { getAccount, getWalletClient } from 'wagmi/actions'
+import { bytesToHex, isAddress, parseEventLogs, type Address, type Hash } from 'viem'
 import type { CallBackup, PublicCall, SealInput, SealReceipt, Tipster, TipsterFilter, WalletCall } from '../types'
-import sabitAbi from './abi/Sabit.json'
 import { callRuleMessages, isValidStock, isValidTipsterName, MAX_DEADLINE_AHEAD_MS, normalizeStock } from './callRules'
-import { chainClient, chainId, getSabitAddress, isLocalChain, wagmiConfig } from './chain'
+import { chainClient, chainId, getSabitAddress, isLocalChain } from './chain'
+import { assertConnected } from './chainSafety'
+import { sabitAbi as abi, simulateAndWrite, writeErrors } from './chainWrite'
 import { commitHash, directionId } from './commitment'
 import { computeTrust } from './trust'
 
-const abi: Abi = sabitAbi as Abi
 const blockTag = isLocalChain ? 'pending' : 'latest'
-const errorMessages: Record<string, string> = {
-  ...callRuleMessages,
-  SlotTaken: 'You already have a call on this stock for that day',
-  TooEarly: 'Reveal opens after the deadline',
-  WindowClosed: 'Reveal window closed — this call counts as a loss',
-  HashMismatch: "Secret doesn't match this call",
-  NotRegistered: 'Register a tipster name first',
-  NotTipster: 'Connect the wallet that sealed this call.',
-  AlreadyRevealed: 'This call is already revealed.',
-  BadInput: 'Check the call details. The deadline must be at least 60 seconds away when the seal is recorded.',
-}
 
 interface ChainCall {
   tipster: Address
@@ -44,46 +29,6 @@ function contract() {
 
 function read<T>(functionName: string, args: readonly unknown[] = []): Promise<T> {
   return chainClient.readContract({ ...contract(), functionName, args, blockTag }) as Promise<T>
-}
-
-function assertConnected(tipster: string): Address {
-  const { address, chainId: walletChainId } = getAccount(wagmiConfig)
-  if (!address || address.toLowerCase() !== tipster.toLowerCase()) {
-    throw new Error('Connect the wallet for this call and try again.')
-  }
-  if (walletChainId !== chainId) throw new Error('Switch your wallet to Avalanche Fuji to send transactions.')
-  return address
-}
-
-async function write(functionName: string, args: readonly unknown[], tipster: string, beforeSend?: () => void) {
-  const account = assertConnected(tipster)
-  const target = contract()
-  try {
-    const { request } = await chainClient.simulateContract({ ...target, functionName, args, account, blockTag })
-    assertConnected(tipster)
-    const wallet = await getWalletClient(wagmiConfig, { account, chainId })
-    beforeSend?.()
-    const hash = await wallet.writeContract(request)
-    let replaced = false
-    const receipt = await chainClient.waitForTransactionReceipt({
-      hash,
-      onReplaced: ({ reason }) => { replaced = reason !== 'repriced' },
-    })
-    if (replaced) throw new Error('Transaction was replaced in your wallet. Check your calls before trying again.')
-    if (receipt.status === 'reverted') throw new Error('Transaction reverted. Refresh your calls and try again.')
-    return receipt
-  } catch (error) {
-    if (!(error instanceof BaseError)) throw error
-    const reverted = error.walk((cause) => cause instanceof ContractFunctionRevertedError)
-    const errorName = reverted instanceof ContractFunctionRevertedError ? reverted.data?.errorName : undefined
-    if (errorName && Object.hasOwn(errorMessages, errorName)) throw new Error(errorMessages[errorName])
-    if (error.walk((cause) => cause instanceof UserRejectedRequestError) instanceof UserRejectedRequestError) {
-      throw new Error('Transaction rejected in your wallet.')
-    }
-    throw new Error(isLocalChain
-      ? 'Could not confirm the transaction. Check the Hardhat node and refresh your calls before retrying.'
-      : 'Could not confirm the transaction. Check your wallet and refresh your calls before retrying.')
-  }
 }
 
 function iso(seconds: bigint) {
@@ -114,7 +59,7 @@ export async function getCall(id: string) {
   if (callId >= await read<bigint>('callCount')) return null
   const { call, raw } = await loadCall(callId)
   const profile = await getRegistration(call.tipsterAddress)
-  return { call, tipsterName: profile?.name, revealBy: iso(raw.revealDeadline) }
+  return { call, tipsterName: profile?.name, tipsterIsAI: profile?.isAI, revealBy: iso(raw.revealDeadline) }
 }
 
 async function callsForTipster(address: string) {
@@ -168,9 +113,14 @@ export function isNameAvailable(name: string) {
   return read<boolean>('isNameAvailable', [name])
 }
 
+export async function getRevealDeadline(deadline: string) {
+  const windowSeconds = await read<bigint>('revealWindow')
+  return new Date(Date.parse(deadline) + Number(windowSeconds) * 1000).toISOString()
+}
+
 export async function registerTipster(address: string, name: string, isAI: boolean) {
   if (!isValidTipsterName(name)) throw new Error(callRuleMessages.BadName)
-  return (await write('register', [name, isAI], address)).transactionHash
+  return (await simulateAndWrite('register', [name, isAI], address)).transactionHash
 }
 
 function secretKey(address: string, hash: string) {
@@ -237,7 +187,7 @@ export async function importBackup(address: string, text: string) {
   if (BigInt(backup.callId) >= await read<bigint>('callCount')) throw new Error('This call is missing from the current Sabit deployment.')
   const call = await read<ChainCall>('getCall', [BigInt(backup.callId)])
   if (call.tipster.toLowerCase() !== address.toLowerCase() || !backupMatches(backup, backup.callId, call)) {
-    throw new Error(errorMessages.HashMismatch)
+    throw new Error(writeErrors.HashMismatch)
   }
   return saveBackup(backup, call.commitHash)
 }
@@ -267,7 +217,7 @@ export async function sealCall(input: SealInput): Promise<SealReceipt> {
 
   const contractAddress = getSabitAddress()
   const secret = { version: 1, chainId, contractAddress, tipsterAddress: account, stock, direction: input.direction, targetBps, salt } as const
-  const receipt = await write('sealCall', [stock, hash, BigInt(Math.floor(cutoff / 1000))], account, () => {
+  const receipt = await simulateAndWrite('sealCall', [stock, hash, BigInt(Math.floor(cutoff / 1000))], account, () => {
     // The hash identifies the secret if the tab closes before the receipt assigns a call ID.
     saveBackup(secret, hash)
   })
@@ -288,7 +238,6 @@ export async function getMyCalls(address: string): Promise<WalletCall[]> {
   return (await callsForTipster(address)).map(({ call, raw }) => ({
     call,
     revealBy: iso(raw.revealDeadline),
-    requiresSecret: false,
     hasSavedSecret: call.status === 'SEALED' && Boolean(loadBackup(call.id, raw)),
   }))
 }
@@ -296,12 +245,12 @@ export async function getMyCalls(address: string): Promise<WalletCall[]> {
 export async function revealCall(id: string, tipster: string): Promise<PublicCall> {
   const account = assertConnected(tipster)
   const { raw, call } = await loadCall(BigInt(id))
-  if (raw.tipster.toLowerCase() !== account.toLowerCase()) throw new Error(errorMessages.NotTipster)
-  if (call.status === 'EXPIRED') throw new Error(errorMessages.WindowClosed)
+  if (raw.tipster.toLowerCase() !== account.toLowerCase()) throw new Error(writeErrors.NotTipster)
+  if (call.status === 'EXPIRED') throw new Error(writeErrors.WindowClosed)
   if (call.status !== 'SEALED') return call
   const backup = loadBackup(id, raw)
   if (!backup) throw new Error('Secret not on this device — import your backup to reveal')
-  const receipt = await write('revealCall', [BigInt(id), directionId(backup.direction), backup.targetBps, backup.salt], account)
+  const receipt = await simulateAndWrite('revealCall', [BigInt(id), directionId(backup.direction), backup.targetBps, backup.salt], account)
   return {
     ...call, status: 'REVEALED_PENDING_SCORE', direction: backup.direction,
     targetPct: backup.targetBps / 100, txHash: receipt.transactionHash,

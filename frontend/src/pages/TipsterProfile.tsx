@@ -1,5 +1,6 @@
 import { useCallback } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { AIBadge } from '../components/AIBadge'
 import { CallCard } from '../components/CallCard'
 import { CopyButton } from '../components/CopyButton'
 import { Button, Sheet } from '../components/ui'
@@ -50,7 +51,7 @@ export function TipsterProfile() {
               <div className="min-w-0">
                 <h1 className="profile-name">
                   {tipster.name}
-                  {tipster.isAI && <span className="ai-badge">AI</span>}
+                  <AIBadge address={tipster.address} isAI={tipster.isAI} />
                 </h1>
                 <div className="profile-address">
                   <Sheet

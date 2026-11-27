@@ -13,6 +13,13 @@ const marketDateOptions: Intl.DateTimeFormatOptions = {
 }
 const marketFormatter = new Intl.DateTimeFormat('en-GB', marketDateOptions)
 const preciseMarketFormatter = new Intl.DateTimeFormat('en-GB', { ...marketDateOptions, second: '2-digit' })
+const localFormatter = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', timeZoneName: 'short',
+})
+
+export function formatLocalDate(iso: string) {
+  return localFormatter.format(new Date(iso))
+}
 
 export function formatMarketDate(iso: string, withSeconds = false) {
   const formatter = withSeconds ? preciseMarketFormatter : marketFormatter
@@ -42,6 +49,6 @@ export function formatCountdown(remainingMs: number) {
   const hours = Math.floor((seconds % 86400) / 3600)
   const minutes = Math.floor((seconds % 3600) / 60)
   if (days > 0) return `${days}d ${hours}h ${minutes}m`
-  if (hours > 0) return `${hours}h ${minutes}m`
+  if (hours > 0) return `${hours}h ${String(minutes).padStart(2, '0')}m`
   return `${minutes}m ${String(seconds % 60).padStart(2, '0')}s`
 }

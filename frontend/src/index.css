@@ -370,6 +370,13 @@ ol {
 .network-badge {
   display: none;
 }
+.ai-badge-official {
+  color: var(--color-accent);
+  background: var(--accent-tint);
+}
+:root[data-theme='dark'] .ai-badge-official {
+  color: #86bdff;
+}
 .network-banner {
   margin-top: 24px;
 }
@@ -377,7 +384,7 @@ ol {
   align-items: center;
   flex-wrap: wrap;
 }
-.network-banner .button {
+.network-banner .notice > .button {
   margin-left: auto;
 }
 .site-footer {

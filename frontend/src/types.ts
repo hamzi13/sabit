@@ -34,8 +34,8 @@ export type SealReceipt = Pick<Call, 'commitHash' | 'txHash' | 'deadline'> & {
   callId: string
   secret: string
   revealBy: string
-  backup?: CallBackup
-  savedOnDevice?: boolean
+  backup: CallBackup | MockCallBackup
+  savedOnDevice: boolean
 }
 
 export interface CallBackup {
@@ -50,6 +50,14 @@ export interface CallBackup {
   salt: `0x${string}`
 }
 
+export interface MockCallBackup {
+  version: 1
+  kind: 'sabit-mock-backup'
+  callId: string
+  secret: string
+  call: Omit<Call, 'id' | 'status' | 'originalText'>
+}
+
 type Commit = Pick<Call, 'id' | 'tipsterAddress' | 'deadline' | 'commitHash' | 'createdAt'>
 
 export type PublicCall = Commit & (
@@ -61,6 +69,7 @@ export type PublicCall = Commit & (
 export interface CallProofDetails {
   call: PublicCall
   tipsterName?: string
+  tipsterIsAI?: boolean
   revealBy: string
 }
 
@@ -72,6 +81,5 @@ export interface CallTransactions {
 export interface WalletCall {
   call: PublicCall
   revealBy: string
-  requiresSecret: boolean
-  hasSavedSecret?: boolean
+  hasSavedSecret: boolean
 }

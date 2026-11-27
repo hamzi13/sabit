@@ -1,6 +1,7 @@
 import { ExternalLink, Fingerprint } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { AIBadge } from '../components/AIBadge'
 import { CopyButton } from '../components/CopyButton'
 import { HashBadge } from '../components/HashBadge'
 import { LoadingState } from '../components/LoadingState'
@@ -74,7 +75,10 @@ function ProofDetails({ proof }: { proof: CallProofDetails }) {
         <span className="large-icon tone-blue"><Fingerprint size={26} aria-hidden="true" /></span>
         <div>
           <h1>{call.stock} call proof</h1>
-          <Link to={`/tipster/${call.tipsterAddress}`} className="proof-tipster">{tipsterName ?? shortAddress(call.tipsterAddress)}</Link>
+          <div className="flex flex-wrap items-center gap-2">
+            <Link to={`/tipster/${call.tipsterAddress}`} className="proof-tipster">{tipsterName ?? shortAddress(call.tipsterAddress)}</Link>
+            <AIBadge address={call.tipsterAddress} isAI={proof.tipsterIsAI} />
+          </div>
         </div>
         <StatusChip status={call.status} />
       </header>

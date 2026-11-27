@@ -2,6 +2,7 @@ import { ChevronRight, Flame } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { formatAccuracy, shortAddress } from '../lib/format'
 import type { Tipster } from '../types'
+import { AIBadge } from './AIBadge'
 import { TipsterAvatar } from './TipsterAvatar'
 import { TrustBadges, TrustCell } from './TrustScore'
 
@@ -21,7 +22,7 @@ export function TipsterRow({ tipster, rank }: { tipster: Tipster; rank: number }
         <Link to={profile} className="tipster-link">
           <TipsterAvatar tipster={tipster} />
           <span className="min-w-0">
-            <span className="tipster-name">{tipster.name}{tipster.isAI && <span className="ai-badge">AI</span>}</span>
+            <span className="tipster-name">{tipster.name}<AIBadge address={tipster.address} isAI={tipster.isAI} /></span>
             <code className="tipster-address">{shortAddress(tipster.address)}</code>
           </span>
         </Link>

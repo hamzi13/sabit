@@ -1,7 +1,8 @@
 import { useEffect } from 'react'
 import { Link, Route, Routes, useLocation } from 'react-router-dom'
 import { Navbar } from './components/Navbar'
-import { NetworkBanner } from './components/NetworkBanner'
+import { ChainGuard } from './components/ChainGuard'
+import { RevealBanner } from './components/RevealBanner'
 import { isChainMode, isLocalChain } from './lib/chain'
 import { Leaderboard } from './pages/Leaderboard'
 import { CallProof } from './pages/CallProof'
@@ -27,36 +28,38 @@ export function App() {
           Skip to content
         </a>
         <Navbar />
-        <NetworkBanner />
-        <motion.div
-          className="route-stage"
-          key={pathname}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={spring}
-        >
-          <Routes>
-            <Route path="/" element={<Leaderboard />} />
-            <Route path="/tipster/:address" element={<TipsterProfile />} />
-            <Route path="/call/:id" element={<CallProof />} />
-            <Route path="/new" element={<NewCall />} />
-            <Route path="/my-calls" element={<MyCalls />} />
-            <Route path="/simulate" element={<Simulation />} />
-            <Route
-              path="*"
-              element={
-                <main id="main" className="container-narrow inner-main">
-                  <div className="surface empty-state">
-                    <h1 className="subheading">Page not found</h1>
-                    <Link to="/" className="button button-primary">
-                      Back to leaderboard
-                    </Link>
-                  </div>
-                </main>
-              }
-            />
-          </Routes>
-        </motion.div>
+        <ChainGuard>
+          <RevealBanner />
+          <motion.div
+            className="route-stage"
+            key={pathname}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={spring}
+          >
+            <Routes>
+              <Route path="/" element={<Leaderboard />} />
+              <Route path="/tipster/:address" element={<TipsterProfile />} />
+              <Route path="/call/:id" element={<CallProof />} />
+              <Route path="/new" element={<NewCall />} />
+              <Route path="/my-calls" element={<MyCalls />} />
+              <Route path="/simulate" element={<Simulation />} />
+              <Route
+                path="*"
+                element={
+                  <main id="main" className="container-narrow inner-main">
+                    <div className="surface empty-state">
+                      <h1 className="subheading">Page not found</h1>
+                      <Link to="/" className="button button-primary">
+                        Back to leaderboard
+                      </Link>
+                    </div>
+                  </main>
+                }
+              />
+            </Routes>
+          </motion.div>
+        </ChainGuard>
         <footer className="site-footer">
           <div className="container-wide footer-content">
             <span>

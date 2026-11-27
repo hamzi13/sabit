@@ -1,26 +1,23 @@
 import {
-  AlertTriangle,
   ArrowDownRight,
   ArrowUpRight,
   Check,
   ChevronDown,
-  CircleCheck,
-  Download,
-  KeyRound,
   LoaderCircle,
   LockKeyhole,
   Sparkles,
 } from 'lucide-react'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
-import { Link } from 'react-router-dom'
-import { CallProofLink } from '../components/CallProofLink'
-import { CopyButton } from '../components/CopyButton'
+import { useChainGuard } from '../components/ChainGuard'
+import { SealConfirmation } from '../components/SealConfirmation'
+import { SealReceiptPanel } from '../components/SealReceiptPanel'
 import { ProofDetails } from '../components/ProofDetails'
 import { WalletButton } from '../components/WalletButton'
 import { useWallet } from '../context/WalletContext'
 import {
   getCallFormOptions,
   getRegistration,
+  getRevealDeadline,
   isNameAvailable,
   parseTip,
   registerTipster,
@@ -36,14 +33,14 @@ import {
 import { isChainMode } from '../lib/chain'
 import { errorMessage } from '../lib/format'
 import {
-  formatMarketDate,
   fromMarketInput,
   HOUR_MS,
   mockMarketDeadline,
   toMarketInput,
 } from '../lib/time'
 import { useRequest } from '../lib/useRequest'
-import type { Prediction, SealReceipt } from '../types'
+import { useSealExitGuard } from '../lib/useSealExitGuard'
+import type { Prediction, SealInput, SealReceipt } from '../types'
 
 interface Draft {
   stock: string
@@ -65,19 +62,9 @@ const quickDeadlines = [
   { label: 'Tomorrow 3:30 PM (PSX close)', choose: () => mockMarketDeadline() },
 ]
 
-function downloadBackup(name: string, content: string) {
-  const url = URL.createObjectURL(
-    new Blob([content], { type: 'application/json' }),
-  )
-  const link = document.createElement('a')
-  link.href = url
-  link.download = name
-  link.click()
-  window.setTimeout(() => URL.revokeObjectURL(url), 0)
-}
-
 export function NewCall() {
-  const { address, wrongNetwork } = useWallet()
+  const { address } = useWallet()
+  const blockedReason = useChainGuard()
   const loadRegistration = useCallback(
     () => getRegistration(address ?? ''),
     [address],
@@ -92,6 +79,9 @@ export function NewCall() {
   const [draft, setDraft] = useState<Draft | null>(null)
   const [receipt, setReceipt] = useState<SealReceipt | null>(null)
   const [parsing, setParsing] = useState(false)
+  const [confirmation, setConfirmation] = useState<{ input: SealInput; revealBy: string } | null>(null)
+  const [previewing, setPreviewing] = useState(false)
+  const [backupReady, setBackupReady] = useState(false)
   const [sealing, setSealing] = useState(false)
   const [parseError, setParseError] = useState('')
   const [sealError, setSealError] = useState('')
@@ -107,9 +97,7 @@ export function NewCall() {
   const needsRegistration = registration.data === null && !justRegistered
   const showDraft = draft && (mode === 'manual' || originalText)
   const currentStep = receipt ? 2 : showDraft ? 1 : 0
-  const backupText = receipt?.backup
-    ? JSON.stringify(receipt.backup, null, 2)
-    : ''
+  useSealExitGuard(sealing || (receipt !== null && !backupReady))
   const validName = isValidTipsterName(name)
   const nameTaken = checkedName?.name === name && !checkedName.available
   const nameError = name && !validName
@@ -121,7 +109,7 @@ export function NewCall() {
   const deadlineError = cutoff - Date.now() > MAX_DEADLINE_AHEAD_MS ? callRuleMessages.BadDeadline : ''
 
   useEffect(() => {
-    if (!needsRegistration || !validName || wrongNetwork) return
+    if (!needsRegistration || !validName || blockedReason) return
     let active = true
     const timer = window.setTimeout(() => {
       isNameAvailable(name).then(
@@ -133,11 +121,11 @@ export function NewCall() {
       active = false
       window.clearTimeout(timer)
     }
-  }, [name, needsRegistration, validName, wrongNetwork])
+  }, [name, needsRegistration, validName, blockedReason])
 
   async function handleRegister(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (!address || registering || wrongNetwork || !validName || nameTaken) return
+    if (!address || registering || blockedReason || !validName || nameTaken) return
     const form = new FormData(event.currentTarget)
     setRegistering(true)
     setRegistrationError('')
@@ -160,7 +148,7 @@ export function NewCall() {
 
   async function handleParse(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (!text.trim() || parsing || sealing) return
+    if (!text.trim() || parsing || previewing) return
     setParsing(true)
     setParseError('')
     try {
@@ -197,35 +185,48 @@ export function NewCall() {
     }
   }
 
-  async function handleSeal(event: FormEvent<HTMLFormElement>) {
+  async function reviewSeal(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (
-      !address ||
-      !draft ||
-      sealing ||
-      parsing ||
-      wrongNetwork ||
-      (isChainMode && !registration.data && !justRegistered)
-    )
-      return
+    if (!address || !draft || previewing || parsing || blockedReason || (isChainMode && !registration.data && !justRegistered)) return
     if (!isValidStock(stock) || deadlineError) return
     if (!Number.isFinite(cutoff) || cutoff <= Date.now()) {
       setSealError('Choose a future market cutoff in Pakistan Standard Time.')
       return
     }
+    if (isChainMode && cutoff - Date.now() < 60_000) {
+      setSealError('Choose a deadline at least 60 seconds away.')
+      return
+    }
+    const input: SealInput = {
+      tipsterAddress: address, stock, direction: draft.direction, targetPct: Number(draft.target),
+      deadline: new Date(cutoff).toISOString(), originalText,
+    }
+    if (!Number.isFinite(input.targetPct) || input.targetPct <= 0) {
+      setSealError('Enter a positive target percentage.')
+      return
+    }
+    setSealError('')
+    setPreviewing(true)
+    try {
+      setConfirmation({ input, revealBy: await getRevealDeadline(input.deadline) })
+    } catch (reason) {
+      setSealError(errorMessage(reason))
+    } finally {
+      setPreviewing(false)
+    }
+  }
+
+  async function handleSeal() {
+    if (!confirmation || sealing || blockedReason) return
+    if (confirmation.input.tipsterAddress !== address) {
+      setSealError('Switch back to the wallet that drafted this call or go back to edit.')
+      return
+    }
     setSealing(true)
     setSealError('')
     try {
-      setReceipt(
-        await sealCall({
-          tipsterAddress: address,
-          stock,
-          direction: draft.direction,
-          targetPct: Number(draft.target),
-          deadline: new Date(cutoff).toISOString(),
-          originalText,
-        }),
-      )
+      setReceipt(await sealCall(confirmation.input))
+      setConfirmation(null)
     } catch (error) {
       setSealError(errorMessage(error))
     } finally {
@@ -235,6 +236,7 @@ export function NewCall() {
 
   function reset() {
     setReceipt(null)
+    setBackupReady(false)
     setDraft(null)
     setText('')
     setOriginalText(undefined)
@@ -269,88 +271,10 @@ export function NewCall() {
       </ol>
 
       {receipt ? (
-        <section
-          className="surface form-panel receipt"
-          aria-labelledby="receipt-title"
-        >
-          <div className="receipt-heading">
-            <span className="large-icon tone-green">
-              <CircleCheck size={26} aria-hidden="true" />
-            </span>
-            <div>
-              <h2 id="receipt-title">Call sealed</h2>
-              {isChainMode && <p role="status">Transaction confirmed</p>}
-              <p>
-                Reveal opens at{' '}
-                {formatMarketDate(receipt.deadline, isChainMode)}.
-              </p>
-            </div>
-          </div>
-          <ProofDetails hash={receipt.commitHash} txHash={receipt.txHash} />
-          <div className="notice notice-amber">
-            <AlertTriangle size={20} aria-hidden="true" />
-            <div>
-              <p>
-                {receipt.backup
-                  ? receipt.savedOnDevice
-                    ? 'Your secret is saved in this browser. Keep a backup so you can reveal from another device.'
-                    : 'This browser could not save your secret. Download the backup so you can reveal later.'
-                  : "Save your secret key. You need it to reveal this call. If you don't reveal before the deadline, it counts as a loss."}
-              </p>
-              <p className="notice-detail">
-                Reveal by{' '}
-                <time dateTime={receipt.revealBy}>
-                  {formatMarketDate(receipt.revealBy, isChainMode)}
-                </time>
-                .
-              </p>
-            </div>
-          </div>
-          {receipt.backup ? (
-            <div className="form-actions">
-              <button
-                type="button"
-                className="button button-outline button-compact"
-                onClick={() =>
-                  downloadBackup(
-                    `sabit-call-${receipt.backup?.callId}.json`,
-                    backupText,
-                  )
-                }
-              >
-                <Download size={16} aria-hidden="true" /> Download backup
-                (.json)
-              </button>
-              <CopyButton value={backupText} label="Copy backup" withText />
-            </div>
-          ) : (
-            <div>
-              <p className="field-label">Secret key</p>
-              <div className="secret-value">
-                <KeyRound size={18} aria-hidden="true" />
-                <code>{receipt.secret}</code>
-                <CopyButton
-                  value={receipt.secret}
-                  label="Copy secret key"
-                  withText
-                />
-              </div>
-            </div>
-          )}
-          <div className="form-actions">
-            <Link to="/my-calls" className="button button-primary">
-              View my calls
-            </Link>
-            <CallProofLink id={receipt.callId} button />
-            <button
-              type="button"
-              className="button button-outline"
-              onClick={reset}
-            >
-              Make another call
-            </button>
-          </div>
-        </section>
+        <SealReceiptPanel key={receipt.callId} receipt={receipt} onReady={setBackupReady} onReset={reset} />
+      ) : confirmation ? (
+        <SealConfirmation {...confirmation} sealing={sealing} error={sealError} blockedReason={blockedReason}
+          onBack={() => { setConfirmation(null); setSealError('') }} onSeal={handleSeal} />
       ) : needsRegistration ? (
         <form
           key={address}
@@ -389,7 +313,9 @@ export function NewCall() {
             <button
               type="submit"
               className="button button-primary"
-              disabled={registering || wrongNetwork || !validName || nameTaken}
+              disabled={registering || !!blockedReason || !validName || nameTaken}
+              title={blockedReason || undefined}
+              aria-describedby={blockedReason ? 'chain-guard-message' : undefined}
             >
               {registering ? 'Registering…' : 'Register'}
             </button>
@@ -443,7 +369,7 @@ export function NewCall() {
                   value={text}
                   onChange={(event) => setText(event.target.value)}
                   placeholder="OGDC kal 5% upar jayega"
-                  disabled={parsing || sealing}
+                  disabled={parsing || previewing}
                 />
                 {parseError && (
                   <p className="field-error" role="alert">
@@ -454,7 +380,7 @@ export function NewCall() {
                   <button
                     type="submit"
                     className="button button-primary"
-                    disabled={!text.trim() || parsing || sealing}
+                    disabled={!text.trim() || parsing || previewing}
                   >
                     {parsing ? (
                       <LoaderCircle
@@ -471,7 +397,7 @@ export function NewCall() {
                     type="button"
                     className="text-button"
                     onClick={toggleManual}
-                    disabled={!options || parsing || sealing}
+                    disabled={!options || parsing || previewing}
                   >
                     Fill manually
                   </button>
@@ -485,7 +411,7 @@ export function NewCall() {
                   type="button"
                   className="text-button"
                   onClick={toggleManual}
-                  disabled={sealing}
+                  disabled={previewing}
                 >
                   Use a pasted tip
                 </button>
@@ -501,7 +427,7 @@ export function NewCall() {
           {showDraft && draft && options && (
             <form
               className="surface form-panel draft-review"
-              onSubmit={handleSeal}
+              onSubmit={reviewSeal}
               aria-labelledby="draft-title"
             >
               <div>
@@ -509,10 +435,10 @@ export function NewCall() {
                   Review and seal
                 </h2>
                 <p className="form-hint">
-                  Confirm the details before sealing your prediction.
+                  Confirm the details before previewing your prediction.
                 </p>
               </div>
-              <fieldset className="input-grid" disabled={sealing || parsing}>
+              <fieldset className="input-grid" disabled={previewing || parsing}>
                 <label>
                   <span className="field-label">PSX ticker</span>
                   <span className="select-wrap">
@@ -606,7 +532,7 @@ export function NewCall() {
                       key={label}
                       type="button"
                       className="button button-outline button-compact"
-                      disabled={sealing || parsing}
+                      disabled={previewing || parsing}
                       onClick={() =>
                         setDraft({
                           ...draft,
@@ -640,15 +566,17 @@ export function NewCall() {
                   className="button button-primary"
                   disabled={
                     !address ||
-                    sealing ||
+                    previewing ||
                     parsing ||
-                    wrongNetwork ||
+                    !!blockedReason ||
                     Boolean(stockError) ||
                     Boolean(deadlineError) ||
                     (isChainMode && !registration.data && !justRegistered)
                   }
+                  title={blockedReason || undefined}
+                  aria-describedby={blockedReason ? 'chain-guard-message' : undefined}
                 >
-                  {sealing ? (
+                  {previewing ? (
                     <LoaderCircle
                       className="animate-spin"
                       size={17}
@@ -657,13 +585,8 @@ export function NewCall() {
                   ) : (
                     <LockKeyhole size={17} aria-hidden="true" />
                   )}
-                  {sealing ? 'Sealing…' : 'Seal prediction'}
+                  {previewing ? 'Preparing confirmation…' : 'Seal prediction'}
                 </button>
-                {sealing && isChainMode && (
-                  <span className="text-muted text-sm" role="status">
-                    Transaction pending
-                  </span>
-                )}
               </div>
             </form>
           )}

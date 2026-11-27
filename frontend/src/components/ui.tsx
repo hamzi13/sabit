@@ -7,7 +7,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { X } from 'lucide-react'
 import {
   useState,
-  type ButtonHTMLAttributes,
+  type ComponentPropsWithRef,
   type HTMLAttributes,
   type ReactElement,
   type ReactNode,
@@ -20,7 +20,7 @@ export function Button({
   variant = 'primary',
   className = '',
   ...props
-}: ButtonHTMLAttributes<HTMLButtonElement> & {
+}: ComponentPropsWithRef<'button'> & {
   asChild?: boolean
   variant?: 'primary' | 'outline'
 }) {
@@ -64,18 +64,23 @@ export function Sheet({
   description,
   children,
   modal = false,
+  open: controlledOpen,
+  onOpenChange,
 }: {
-  trigger: ReactElement
+  trigger?: ReactElement
   title: string
   description: string
   children: ReactNode
   modal?: boolean
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
 }) {
-  const [open, setOpen] = useState(false)
+  const [internalOpen, setInternalOpen] = useState(false)
+  const open = controlledOpen ?? internalOpen
   const reduce = useReducedMotion()
   return (
-    <DialogPrimitive.Root open={open} onOpenChange={setOpen}>
-      <DialogPrimitive.Trigger asChild>{trigger}</DialogPrimitive.Trigger>
+    <DialogPrimitive.Root open={open} onOpenChange={onOpenChange ?? setInternalOpen}>
+      {trigger && <DialogPrimitive.Trigger asChild>{trigger}</DialogPrimitive.Trigger>}
       <AnimatePresence>
         {open && (
           <DialogPrimitive.Portal forceMount>
