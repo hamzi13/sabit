@@ -14,21 +14,20 @@ import {
 } from 'react'
 import { Link } from 'react-router-dom'
 import { BackupImport } from '../components/BackupImport'
+import { MissingRevealBackups, RevealAll, useRevealBatch } from '../components/BatchReveal'
 import { useChainGuard } from '../components/ChainGuard'
 import { CallCard } from '../components/CallCard'
 import { LoadingState } from '../components/LoadingState'
 import { WalletButton } from '../components/WalletButton'
 import { useWallet } from '../context/WalletContext'
-import { getMyCalls, revealCall, subscribeToCallChanges } from '../lib/api'
+import { getMyCalls, getReadyCalls, getRevealTiming, subscribeToCallChanges } from '../lib/api'
 import { isChainMode } from '../lib/chain'
-import { errorMessage } from '../lib/format'
 import {
   formatCountdown,
   formatMarketDate,
   REVEAL_WINDOW_HOURS,
 } from '../lib/time'
 import { useRequest } from '../lib/useRequest'
-import type { PublicCall } from '../types'
 
 export function MyCalls() {
   const { address } = useWallet()
@@ -40,13 +39,11 @@ export function MyCalls() {
     loading,
     reload,
   } = useRequest(address ? load : null)
-  const [now, setNow] = useState(Date.now)
-  const [pendingId, setPendingId] = useState<string | null>(null)
-  const [revealedCall, setRevealedCall] = useState<PublicCall | null>(null)
-  const [revealError, setRevealError] = useState<{
-    id: string
-    message: string
-  } | null>(null)
+  const [clock, setClock] = useState(Date.now)
+  const now = Math.max(clock, Date.now())
+  const { state, busy, run } = useRevealBatch()
+  const revealedCall = state?.revealedCall
+  const { saved, missing } = getReadyCalls(calls ?? [], now)
   const expiresNext = Math.min(
     ...(calls ?? [])
       .filter(({ call }) => call.status === 'SEALED')
@@ -56,7 +53,7 @@ export function MyCalls() {
 
   useEffect(() => {
     if (!hasSealedCalls) return
-    const interval = window.setInterval(() => setNow(Date.now()), 1000)
+    const interval = window.setInterval(() => setClock(Date.now()), 1000)
     return () => window.clearInterval(interval)
   }, [hasSealedCalls])
 
@@ -72,20 +69,6 @@ export function MyCalls() {
     if (address) return subscribeToCallChanges(reload)
   }, [address, reload])
 
-  async function handleReveal(event: FormEvent<HTMLFormElement>, id: string) {
-    event.preventDefault()
-    if (pendingId || !address || blockedReason) return
-    setPendingId(id)
-    setRevealError(null)
-    try {
-      setRevealedCall(await revealCall(id, address))
-    } catch (reason) {
-      setRevealError({ id, message: errorMessage(reason) })
-    } finally {
-      setPendingId(null)
-    }
-  }
-
   return (
     <main id="main" className="container-narrow inner-main">
       <header className="page-heading split-heading">
@@ -98,6 +81,7 @@ export function MyCalls() {
         </div>
         {address && (
           <div className="form-actions">
+            <RevealAll saved={saved} />
             <BackupImport key={address} address={address} />
             <Link to="/new" className="button button-primary">
               <Plus size={18} aria-hidden="true" /> New call
@@ -117,6 +101,12 @@ export function MyCalls() {
           </p>
         </div>
       </div>
+      {address && missing.length > 0 && (
+        <section className="surface form-panel" aria-label="Ready calls missing a secret">
+          <p className="form-hint">Import the backup to reveal these calls.</p>
+          <MissingRevealBackups address={address} calls={missing} />
+        </section>
+      )}
 
       {!address && (
         <section
@@ -151,12 +141,7 @@ export function MyCalls() {
         </p>
       )}
       <div className="sr-only" role="status">
-        {revealedCall?.status === 'CORRECT' &&
-          'Call revealed. The prediction was correct.'}
-        {revealedCall?.status === 'WRONG' &&
-          'Call revealed. The prediction was wrong.'}
-        {revealedCall?.status === 'REVEALED_PENDING_SCORE' &&
-          'Reveal transaction confirmed.'}
+        {revealedCall && 'Reveal confirmed.'}
       </div>
       {address && calls && calls.length > 0 && (
         <section className="call-list" aria-label="Your calls">
@@ -182,16 +167,18 @@ export function MyCalls() {
                 />
               )
             }
-            const remainingMs = Date.parse(call.deadline) - now
-            const windowClosed = now >= Date.parse(revealBy) + (isChainMode ? 1000 : 0)
-            const canReveal = remainingMs <= 0 && !windowClosed
-            const pending = pendingId === call.id
+            const { remainingMs, windowClosed, canReveal } = getRevealTiming(call, revealBy, now)
+            const pending = state?.pendingId === call.id
+            const revealError = state?.errors.find(({ id }) => id === call.id)
             return (
               <CallCard
                 key={call.id}
                 call={call}
                 actions={
-                  <form className="reveal-form" onSubmit={(event) => handleReveal(event, call.id)}>
+                  <form className="reveal-form" onSubmit={(event: FormEvent<HTMLFormElement>) => {
+                    event.preventDefault()
+                    if (canReveal && hasSavedSecret) void run([call], false)
+                  }}>
                     {remainingMs > 0 && (
                       <span className="countdown">
                         <Clock3 size={16} aria-hidden="true" />
@@ -211,7 +198,7 @@ export function MyCalls() {
                       <button
                         type="submit"
                         className="button button-primary button-compact"
-                        disabled={!canReveal || !hasSavedSecret || pendingId !== null || !!blockedReason}
+                        disabled={!canReveal || !hasSavedSecret || busy || !!blockedReason}
                         title={blockedReason || undefined}
                         aria-describedby={blockedReason ? 'chain-guard-message' : undefined}
                       >
@@ -220,7 +207,7 @@ export function MyCalls() {
                       </button>
                       {pending && isChainMode && <span className="text-muted text-sm" role="status">Transaction pending</span>}
                     </div>
-                    {revealError?.id === call.id && <p className="field-error" role="alert">{revealError.message}</p>}
+                    {revealError && <p className="field-error" role="alert">{revealError.message}</p>}
                   </form>
                 }
               />

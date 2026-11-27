@@ -1,9 +1,10 @@
 import type { PublicCall } from '../types'
+import { getCallScore } from './marketPrices'
 import { DAY_MS } from './time'
 
 export type Trust = ReturnType<typeof computeTrust>
 
-export function computeTrust(calls: readonly Pick<PublicCall, 'status' | 'createdAt'>[], now: number) {
+export function computeTrust(calls: readonly PublicCall[], now: number) {
   let revealed = 0
   let expired = 0
   let scored = 0
@@ -18,9 +19,9 @@ export function computeTrust(calls: readonly Pick<PublicCall, 'status' | 'create
       continue
     }
     revealed++
-    if (call.status === 'REVEALED_PENDING_SCORE') continue
-    scored++
-    if (call.status === 'CORRECT') wins++
+    const { result } = getCallScore(call)
+    if (result === 'CORRECT' || result === 'WRONG') scored++
+    if (result === 'CORRECT') wins++
   }
 
   const resolved = revealed + expired

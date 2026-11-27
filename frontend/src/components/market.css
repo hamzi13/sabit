@@ -1,0 +1,60 @@
+.price-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.6rem;
+  margin: 0.5rem 0;
+}
+
+.price-source {
+  white-space: nowrap;
+}
+
+.score-verdict {
+  font-size: 0.85rem;
+}
+
+.price-chart {
+  min-width: 0;
+  margin: 0.75rem 0;
+}
+
+.price-chart figcaption {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.65rem;
+}
+
+.price-chart svg {
+  --price-line: #5d88eb;
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 0.5rem;
+}
+
+.price-chart svg.price-chart-up { --price-line: #14885d; }
+.price-chart svg.price-chart-down { --price-line: #e84142; }
+.price-chart text { fill: currentColor; font-size: 16px; }
+.price-gridline { stroke: currentColor; opacity: 0.16; }
+.price-marker { stroke: currentColor; opacity: 0.42; }
+.price-target { stroke: currentColor; stroke-width: 1.5; stroke-dasharray: 5 4; opacity: 0.66; }
+.price-path { fill: none; stroke: var(--price-line); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.price-point { fill: var(--price-line); stroke: currentColor; stroke-width: 1.5; }
+
+.replay-day {
+  width: auto;
+  max-width: 100%;
+  margin-left: auto;
+}
+
+.replay-event {
+  display: block;
+  width: 100%;
+  padding: 0.25rem;
+  text-align: start;
+  border-radius: 0.5rem;
+}
+
+.replay-event:hover { background: var(--hover); }

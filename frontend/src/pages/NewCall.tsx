@@ -5,7 +5,6 @@ import {
   ChevronDown,
   LoaderCircle,
   LockKeyhole,
-  Sparkles,
 } from 'lucide-react'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { useChainGuard } from '../components/ChainGuard'
@@ -13,13 +12,13 @@ import { SealConfirmation } from '../components/SealConfirmation'
 import { SealReceiptPanel } from '../components/SealReceiptPanel'
 import { ProofDetails } from '../components/ProofDetails'
 import { WalletButton } from '../components/WalletButton'
+import { TipParserFeedback, WhatsAppTip, type AppliedTip } from '../components/WhatsAppTip'
 import { useWallet } from '../context/WalletContext'
 import {
   getCallFormOptions,
   getRegistration,
   getRevealDeadline,
   isNameAvailable,
-  parseTip,
   registerTipster,
   sealCall,
 } from '../lib/api'
@@ -74,7 +73,7 @@ export function NewCall() {
   )
   const { data: options, error: optionsError } = useRequest(getCallFormOptions)
   const [mode, setMode] = useState<'paste' | 'manual'>('paste')
-  const [text, setText] = useState('')
+  const [appliedTip, setAppliedTip] = useState<AppliedTip>()
   const [originalText, setOriginalText] = useState<string>()
   const [draft, setDraft] = useState<Draft | null>(null)
   const [receipt, setReceipt] = useState<SealReceipt | null>(null)
@@ -83,7 +82,6 @@ export function NewCall() {
   const [previewing, setPreviewing] = useState(false)
   const [backupReady, setBackupReady] = useState(false)
   const [sealing, setSealing] = useState(false)
-  const [parseError, setParseError] = useState('')
   const [sealError, setSealError] = useState('')
   const [name, setName] = useState('')
   const [checkedName, setCheckedName] = useState<{ name: string; available: boolean } | null>(null)
@@ -105,6 +103,7 @@ export function NewCall() {
     : nameTaken ? callRuleMessages.NameTaken : registrationError
   const stock = normalizeStock(draft?.stock ?? '')
   const stockError = draft?.stock && !isValidStock(stock) ? callRuleMessages.BadStock : ''
+  const missingTarget = appliedTip?.targetPct === null && !draft?.target
   const cutoff = fromMarketInput(draft?.cutoff ?? '')
   const deadlineError = cutoff - Date.now() > MAX_DEADLINE_AHEAD_MS ? callRuleMessages.BadDeadline : ''
 
@@ -146,26 +145,15 @@ export function NewCall() {
     }
   }
 
-  async function handleParse(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    if (!text.trim() || parsing || previewing) return
-    setParsing(true)
-    setParseError('')
-    try {
-      const result = await parseTip(text.trim())
-      setDraft({
-        stock: result.stock,
-        direction: result.direction,
-        target: String(result.targetPct),
-        cutoff: toMarketInput(result.deadline),
-      })
-      setOriginalText(text.trim())
-      setSealError('')
-    } catch (error) {
-      setParseError(errorMessage(error))
-    } finally {
-      setParsing(false)
-    }
+  function applyTip(tip: AppliedTip, original: string) {
+    setDraft({
+      stock: tip.stock, direction: tip.direction,
+      target: tip.targetPct === null ? '' : String(tip.targetPct),
+      cutoff: toMarketInput(tip.deadline),
+    })
+    setAppliedTip(tip)
+    setOriginalText(original)
+    setSealError('')
   }
 
   function toggleManual() {
@@ -174,7 +162,6 @@ export function NewCall() {
       setMode('paste')
     } else {
       setMode('manual')
-      setParseError('')
       if (!draft)
         setDraft({
           stock: '',
@@ -238,7 +225,7 @@ export function NewCall() {
     setReceipt(null)
     setBackupReady(false)
     setDraft(null)
-    setText('')
+    setAppliedTip(undefined)
     setOriginalText(undefined)
     setMode('paste')
   }
@@ -357,52 +344,8 @@ export function NewCall() {
           )}
           <section className="surface form-panel" aria-label="Draft your tip">
             {mode === 'paste' && (
-              <form onSubmit={handleParse} className="draft-form">
-                <label htmlFor="tip" className="field-label">
-                  Paste your tip <span>(English, Urdu or Roman Urdu)</span>
-                </label>
-                <textarea
-                  id="tip"
-                  className="field tip-input"
-                  dir="auto"
-                  rows={4}
-                  value={text}
-                  onChange={(event) => setText(event.target.value)}
-                  placeholder="OGDC kal 5% upar jayega"
-                  disabled={parsing || previewing}
-                />
-                {parseError && (
-                  <p className="field-error" role="alert">
-                    {parseError}
-                  </p>
-                )}
-                <div className="form-actions">
-                  <button
-                    type="submit"
-                    className="button button-primary"
-                    disabled={!text.trim() || parsing || previewing}
-                  >
-                    {parsing ? (
-                      <LoaderCircle
-                        className="animate-spin"
-                        size={17}
-                        aria-hidden="true"
-                      />
-                    ) : (
-                      <Sparkles size={17} aria-hidden="true" />
-                    )}
-                    {parsing ? 'Preparing…' : 'Review prediction'}
-                  </button>
-                  <button
-                    type="button"
-                    className="text-button"
-                    onClick={toggleManual}
-                    disabled={!options || parsing || previewing}
-                  >
-                    Fill manually
-                  </button>
-                </div>
-              </form>
+              <WhatsAppTip disabled={!options || previewing} parsing={parsing}
+                onParsing={setParsing} onParsed={applyTip} onManual={toggleManual} />
             )}
             {mode === 'manual' && (
               <div className="manual-heading">
@@ -438,6 +381,7 @@ export function NewCall() {
                   Confirm the details before previewing your prediction.
                 </p>
               </div>
+              {appliedTip && <TipParserFeedback tip={appliedTip} />}
               <fieldset className="input-grid" disabled={previewing || parsing}>
                 <label>
                   <span className="field-label">PSX ticker</span>
@@ -503,7 +447,13 @@ export function NewCall() {
                       setDraft({ ...draft, target: event.target.value })
                     }
                     required
+                    aria-invalid={missingTarget}
+                    aria-describedby={missingTarget ? 'tip-missing-target' : undefined}
+                    style={missingTarget ? { borderColor: 'var(--color-danger)' } : undefined}
                   />
+                  {missingTarget && (
+                    <span id="tip-missing-target" className="field-error">No target in the tip. Add one.</span>
+                  )}
                 </label>
                 <label>
                   <span className="field-label">

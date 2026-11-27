@@ -2,11 +2,13 @@ import { ExternalLink, Fingerprint } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { AIBadge } from '../components/AIBadge'
+import { CallPriceSummary, ScoreVerdict } from '../components/CallScore'
 import { CopyButton } from '../components/CopyButton'
 import { HashBadge } from '../components/HashBadge'
 import { LoadingState } from '../components/LoadingState'
+import { PriceChart } from '../components/PriceChart'
 import { StatusChip } from '../components/StatusChip'
-import { getCall, getCallTransactions, verifyCall } from '../lib/api'
+import { getCall, getCallPriceChart, getCallTransactions, subscribeToCallChanges, verifyCall } from '../lib/api'
 import { isChainMode } from '../lib/chain'
 import { shortAddress } from '../lib/format'
 import { callProofPath, callShareText } from '../lib/proof'
@@ -68,6 +70,7 @@ function ProofDetails({ proof }: { proof: CallProofDetails }) {
   const url = new URL(callProofPath(call.id), window.location.origin).href
   const whatsapp = `https://wa.me/?text=${encodeURIComponent(callShareText(call, deadline, url))}`
   const revealed = call.status !== 'SEALED' && call.status !== 'EXPIRED'
+  const chart = getCallPriceChart(call)
 
   return (
     <article className="surface form-panel proof-page">
@@ -80,7 +83,7 @@ function ProofDetails({ proof }: { proof: CallProofDetails }) {
             <AIBadge address={call.tipsterAddress} isAI={proof.tipsterIsAI} />
           </div>
         </div>
-        <StatusChip status={call.status} />
+        {revealed ? <ScoreVerdict result={chart.score.result} /> : <StatusChip status={call.status} />}
       </header>
       <dl className="proof-meta">
         <div><dt className="field-label">Sealed at</dt><dd><time dateTime={call.createdAt}>{formatMarketDate(call.createdAt, isChainMode)}</time></dd></div>
@@ -88,6 +91,13 @@ function ProofDetails({ proof }: { proof: CallProofDetails }) {
         {revealed && <div><dt className="field-label">Prediction</dt><dd>{call.direction === 'UP' ? 'Up' : 'Down'} {call.targetPct}%</dd></div>}
       </dl>
       <p className="text-sm text-muted">Sealed {formatCountdown(lead)} before the deadline</p>
+      <section className="proof-record" aria-label="Closing prices">
+        <CallPriceSummary score={chart.score} />
+        <PriceChart chart={chart} />
+        <p className="form-hint">{chart.score.source === 'Real PSX'
+          ? 'Prices from PSX daily closes; anyone can re-check them.'
+          : 'This proof uses synthetic closing prices from the sample dataset.'}</p>
+      </section>
       <section className="proof-record" aria-label="Cryptographic record">
         {!isChainMode && <p className="form-hint">Simulated demo proof</p>}
         <div><span className="field-label">Commit hash</span><HashBadge hash={call.commitHash} /></div>
@@ -112,7 +122,8 @@ export function CallProof() {
   useEffect(() => {
     if (status !== 'SEALED') return
     window.addEventListener('focus', reload)
-    return () => window.removeEventListener('focus', reload)
+    const unsubscribe = subscribeToCallChanges(reload)
+    return () => { window.removeEventListener('focus', reload); unsubscribe() }
   }, [status, reload])
 
   return (

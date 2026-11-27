@@ -1,14 +1,22 @@
 import { useBalance } from 'wagmi'
 import type { Address } from 'viem'
-import { DEMO_WALLET, makeMockCalls, mockTipsters, PSX_TICKERS, type StoredCall } from '../data/mock'
-import type { Call, CallProofDetails, CallTransactions, Prediction, PublicCall, SealInput, SealReceipt, Tipster, TipsterFilter, WalletCall } from '../types'
+import { PSX_TICKERS } from '@ai/tickers'
+import { DEMO_WALLET, makeMockCalls, mockTipsters, type StoredCall } from '../data/mock'
+import type { Call, CallProofDetails, CallTransactions, PublicCall, SealInput, SealReceipt, Tipster, TipsterFilter, WalletCall } from '../types'
 import { chainId, isChainMode } from './chain'
 import * as chain from './chainApi'
 import * as chainProof from './chainProof'
+import { callOutcome, getCallChart, getCallScore, priceIndex, prices } from './marketPrices'
 import { makeMockBackup, parseMockBackup } from './mockBackup'
-import { simulateMarket, type SimulationRun, type SimulationSettings } from './simulate'
-import { fromMarketInput, mockMarketDeadline, revealDeadline } from './time'
+import { mockMarketDeadline, revealDeadline } from './time'
 import { computeTrust } from './trust'
+
+export { getCallScore }
+export { getSimulationOptions, startSimulation, getSimulationCallChart, type SimulationEvent, type SimulationRun } from './historicalReplay'
+export { MAX_TIP_LENGTH, parseTip, type TipParseResponse } from './tipParser'
+export type { CallChart, CallScore } from './marketPrices'
+
+const callTickers = [...new Set([...PSX_TICKERS.map(({ ticker }) => ticker), ...priceIndex.bySymbol.keys()])].sort()
 
 const STORAGE_KEY = 'sabit:demo-calls:v1'
 export const { isNameAvailable, registerTipster } = chain
@@ -52,7 +60,10 @@ function readCalls() {
   }
 
   if (sessionCalls) return sessionCalls
-  const seed = makeMockCalls()
+  const lastDay = prices.at(-1)?.date
+  const now = Date.now()
+  const historyAsOf = lastDay ? Math.min(now, Date.parse(`${lastDay}T00:00:00+05:00`)) : now
+  const seed = makeMockCalls(now, historyAsOf)
   saveCalls(seed)
   return seed
 }
@@ -68,7 +79,7 @@ function toPublicCall(call: Call, now: number): PublicCall {
   const status = getStatus(call, now)
   if (status === 'SEALED' || status === 'EXPIRED') return { ...commit, status }
   const { direction, targetPct, txHash } = call
-  return { ...commit, status, direction, targetPct, txHash }
+  return { ...commit, status: 'REVEALED_PENDING_SCORE', direction, targetPct, txHash }
 }
 
 function forTipster(calls: StoredCall[], address: string) {
@@ -79,7 +90,8 @@ function forTipster(calls: StoredCall[], address: string) {
 
 function withStats(profile: typeof mockTipsters[number], calls: StoredCall[], now: number): Tipster {
   const history = forTipster(calls, profile.address)
-  const results = history.map(({ call }) => getStatus(call, now)).filter((status) => status !== 'SEALED')
+  const publicCalls = history.map(({ call }) => toPublicCall(call, now))
+  const results = publicCalls.map(callOutcome).filter((result) => result !== null)
   const wins = results.filter((status) => status === 'CORRECT').length
   const losses = results.length - wins
   const recentWin = results[0] === 'CORRECT'
@@ -96,7 +108,7 @@ function withStats(profile: typeof mockTipsters[number], calls: StoredCall[], no
     losses,
     accuracy: results.length === 0 ? 0 : Math.round(1000 * wins / results.length) / 10,
     streak,
-    trust: computeTrust(history.map(({ call }) => toPublicCall(call, now)), now),
+    trust: computeTrust(publicCalls, now),
   }
 }
 
@@ -158,13 +170,18 @@ export async function getCallTransactions(proof: CallProofDetails): Promise<Call
     : { seal: record.sealTxHash, reveal: record.call.txHash }
 }
 
+export function getCallPriceChart(call: PublicCall) {
+  const score = getCallScore(call)
+  return getCallChart(call, score, 'direction' in call ? call.direction : undefined)
+}
+
 export async function verifyCall(call: PublicCall, revealTx?: string) {
   return isChainMode ? chainProof.verifyCall(call, revealTx) : 'demo'
 }
 
 export async function getCallFormOptions() {
   await wait()
-  return { tickers: [...PSX_TICKERS], deadline: mockMarketDeadline() }
+  return { tickers: callTickers, deadline: mockMarketDeadline() }
 }
 
 export async function getRevealDeadline(deadline: string) {
@@ -176,40 +193,12 @@ export async function connectDemoWallet() {
   return DEMO_WALLET
 }
 
-export async function parseTip(text: string): Promise<Prediction> {
-  await wait(440)
-  const normalized = text.normalize('NFKC')
-    .replace(/[۰-۹]/g, (digit) => String(digit.charCodeAt(0) - 0x06f0))
-    .replace(/[٠-٩]/g, (digit) => String(digit.charCodeAt(0) - 0x0660))
-
-  const stock = normalized.toUpperCase().match(/\b[A-Z]+\b/g)?.find((word) => PSX_TICKERS.includes(word))
-  const target = normalized.match(/([+\-−])?\s*(\d+(?:[.,٫]\d+)?)\s*(?:[%٪]|percent\b|فیصد)/i)
-  const targetPct = target ? Number(target[2].replace(/[,٫]/, '.')) : NaN
-  const up = /\b(up|rise|higher|gain|upar|uper|barh\w*|badh\w*)\b|[↑▲]|اوپر|اضافہ|بڑھ/i.test(normalized)
-  const down = /\b(down|fall|lower|drop|decline|neech\w*|nich\w*|gir\w*)\b|[↓▼]|نیچے|کم|گرے|گراوٹ/i.test(normalized)
-  const direction = up !== down ? (up ? 'UP' : 'DOWN') : target?.[1] === '+' ? 'UP' : target?.[1] ? 'DOWN' : null
-
-  if (!stock || !direction || !Number.isFinite(targetPct) || targetPct <= 0) {
-    throw new Error('Include a PSX ticker, a direction, and a positive percentage, or fill in the fields manually.')
-  }
-
-  const isoDate = normalized.match(/\b\d{4}-\d{2}-\d{2}\b/)?.[0]
-  const isToday = /\b(today|aaj)\b|آج/i.test(normalized)
-  const isInTwoDays = /\b(day after tomorrow|parso[n]?)\b|پرسوں/i.test(normalized)
-  const explicitDeadline = isoDate ? fromMarketInput(`${isoDate}T15:30`) : NaN
-  const deadline = Number.isFinite(explicitDeadline)
-    ? new Date(explicitDeadline).toISOString()
-    : mockMarketDeadline(isToday ? 0 : isInTwoDays ? 2 : 1)
-
-  return { stock, direction, targetPct, deadline }
-}
-
 export async function sealCall(input: SealInput): Promise<SealReceipt> {
   if (isChainMode) return chain.sealCall(input)
   await wait(520)
   const now = Date.now()
   if (input.tipsterAddress.toLowerCase() !== DEMO_WALLET) throw new Error('Connect the demo wallet to seal a call.')
-  if (!PSX_TICKERS.includes(input.stock) || !['UP', 'DOWN'].includes(input.direction)) {
+  if (!callTickers.includes(input.stock) || !['UP', 'DOWN'].includes(input.direction)) {
     throw new Error('Choose a PSX ticker and direction.')
   }
   if (!Number.isFinite(input.targetPct) || input.targetPct <= 0) throw new Error('Enter a positive target percentage.')
@@ -241,7 +230,7 @@ async function revealMockCall(id: string, address: string): Promise<PublicCall> 
   const record = calls.find(({ call }) => call.id === id && call.tipsterAddress === address.toLowerCase())
   if (!record) throw new Error('This call does not belong to the demo wallet.')
 
-  const { call, demoResult } = record
+  const { call } = record
   const now = Date.now()
   const status = getStatus(call, now)
   if (status === 'EXPIRED') throw new Error('The reveal window has closed. This call counts as a loss.')
@@ -249,8 +238,7 @@ async function revealMockCall(id: string, address: string): Promise<PublicCall> 
   if (now < Date.parse(call.deadline)) throw new Error('The reveal window opens at the market cutoff.')
   if (!hasMockSecret(record)) throw new Error('Secret not on this device — import your backup to reveal')
 
-  const outcome = demoResult ?? (Number.parseInt(call.commitHash.slice(-2), 16) % 2 === 0 ? 'CORRECT' : 'WRONG')
-  const revealed = { ...call, status: outcome, txHash: randomHex(32) }
+  const revealed: Call = { ...call, status: 'REVEALED_PENDING_SCORE', txHash: randomHex(32) }
   saveCalls(calls.map((entry) => entry === record ? { call: revealed, sealTxHash: call.txHash } : entry))
   return toPublicCall(revealed, now)
 }
@@ -295,31 +283,23 @@ export async function getMyCalls(address: string): Promise<WalletCall[]> {
 }
 
 export async function getRevealStatus(address: string) {
-  const calls = await getMyCalls(address)
-  const now = Date.now()
+  return getReadyCalls(await getMyCalls(address), Date.now())
+}
+
+export function getRevealTiming(call: PublicCall, revealBy: string, now: number) {
+  // Leave time for a block at the cutoff before offering a chain write.
+  const remainingMs = Date.parse(call.deadline) + (isChainMode ? 2000 : 0) - now
+  const windowClosed = now >= Date.parse(revealBy) + (isChainMode ? 1000 : 0)
+  return { remainingMs, windowClosed, canReveal: call.status === 'SEALED' && remainingMs <= 0 && !windowClosed }
+}
+
+export function getReadyCalls(calls: WalletCall[], now: number) {
   const saved: WalletCall[] = []
   const missing: WalletCall[] = []
   for (const entry of calls) {
-    if (entry.call.status === 'SEALED' && now >= Date.parse(entry.call.deadline) && now < Date.parse(entry.revealBy)) {
+    if (getRevealTiming(entry.call, entry.revealBy, now).canReveal) {
       (entry.hasSavedSecret ? saved : missing).push(entry)
     }
   }
   return { saved, missing }
-}
-
-export async function getSimulationTickers() {
-  await wait()
-  return [...PSX_TICKERS]
-}
-
-export async function startSimulation(settings: SimulationSettings): Promise<SimulationRun> {
-  await wait(260)
-  const tickers = [...new Set(settings.tickers)]
-  if (tickers.length === 0 || tickers.some((ticker) => !PSX_TICKERS.includes(ticker))) {
-    throw new Error('Select at least one PSX ticker.')
-  }
-  if (!Number.isInteger(settings.days) || settings.days < 1 || settings.days > 90) {
-    throw new Error('Choose a replay between 1 and 90 days.')
-  }
-  return simulateMarket({ ...settings, tickers }, mockTipsters)
 }

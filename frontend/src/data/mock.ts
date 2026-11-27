@@ -19,7 +19,6 @@ export interface StoredCall {
   call: Call
   sealTxHash?: string
   revealSecret?: string
-  demoResult?: 'CORRECT' | 'WRONG'
 }
 
 // Newest first. The connected account has a call on either side of its cutoff.
@@ -41,11 +40,11 @@ function fixtureHash(index: number) {
   return `0x${bytes.join('')}`
 }
 
-export function makeMockCalls(now = Date.now()): StoredCall[] {
+export function makeMockCalls(now = Date.now(), historyAsOf = now): StoredCall[] {
   return mockTipsters.flatMap((tipster, tipsterIndex) => (
     statusHistory[tipsterIndex].map((status, index) => {
       const serial = tipsterIndex * 10 + index + 1
-      const createdAt = now - index * 2 * DAY_MS - (tipsterIndex + 2) * HOUR_MS
+      const createdAt = (status === 'SEALED' ? now : historyAsOf) - index * 2 * DAY_MS - (tipsterIndex + 2) * HOUR_MS
       let deadline = createdAt + DAY_MS
       if (status === 'SEALED') {
         deadline = index === 0 ? now + (3 + tipsterIndex) * HOUR_MS : now - HOUR_MS
@@ -66,7 +65,6 @@ export function makeMockCalls(now = Date.now()): StoredCall[] {
           txHash: fixtureHash(serial + 200),
           createdAt: new Date(createdAt).toISOString(),
         },
-        demoResult: index === 1 ? 'CORRECT' : 'WRONG',
       }
     })
   ))

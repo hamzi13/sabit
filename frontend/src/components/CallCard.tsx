@@ -5,10 +5,12 @@ import {
   TimerOff,
 } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { getCallScore } from '../lib/api'
 import { isChainMode } from '../lib/chain'
 import { formatMarketDate } from '../lib/time'
 import type { PublicCall } from '../types'
 import { CallProofLink } from './CallProofLink'
+import { CallPriceSummary, ScoreVerdict } from './CallScore'
 import { ProofDetails } from './ProofDetails'
 import { StatusChip } from './StatusChip'
 
@@ -21,6 +23,7 @@ export function CallCard({
   actions?: ReactNode
   justRevealed?: boolean
 }) {
+  const score = getCallScore(call)
   if (call.status === 'SEALED') {
     return (
       <article className="surface call-card">
@@ -35,6 +38,7 @@ export function CallCard({
               {formatMarketDate(call.deadline, isChainMode)}
             </time>
           </p>
+          <CallPriceSummary score={score} />
           <div className="call-proof-actions">
             <ProofDetails hash={call.commitHash} />
             <CallProofLink id={call.id} />
@@ -57,6 +61,7 @@ export function CallCard({
           <p className="call-date">
             {formatMarketDate(call.deadline, isChainMode)}
           </p>
+          {call.stock && <CallPriceSummary score={score} />}
           <div className="call-proof-actions">
             <ProofDetails hash={call.commitHash} />
             <CallProofLink id={call.id} />
@@ -90,9 +95,10 @@ export function CallCard({
         <p className="call-date">
           {formatMarketDate(call.deadline, isChainMode)}
         </p>
+        <CallPriceSummary score={score} />
       </div>
       <div className="call-actions call-result">
-        <StatusChip status={call.status} />
+        <ScoreVerdict result={score.result} />
         <div className="call-proof-actions">
           <ProofDetails hash={call.commitHash} txHash={call.txHash} />
           <CallProofLink id={call.id} />
