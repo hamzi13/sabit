@@ -1,4 +1,5 @@
 import { ChevronDown, ExternalLink, LogOut } from 'lucide-react'
+import { motion } from 'framer-motion'
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { formatUnits, type Address } from 'viem'
@@ -9,8 +10,7 @@ import { isChainMode, isLocalChain } from '../lib/chain'
 import { shortAddress } from '../lib/format'
 import { useRequest } from '../lib/useRequest'
 import { CopyButton } from './CopyButton'
-
-const itemClass = 'block w-full rounded-md px-2 py-2 text-left text-sm hover:bg-line'
+import { spring } from './ui'
 const balanceFormatter = new Intl.NumberFormat('en', { maximumFractionDigits: 4 })
 
 function WalletBalance({ address }: { address: Address }) {
@@ -30,7 +30,7 @@ export function AccountMenu({ address }: { address: string }) {
   const name = registration.data?.name
   const hue = Number.parseInt(address.slice(2, 8), 16) % 360
   const accent = Number.parseInt(address.slice(-6), 16) % 360
-  const avatar = <span className="size-6 shrink-0 rounded-full border border-white/20" aria-hidden="true"
+  const avatar = <span className="account-avatar" aria-hidden="true"
     style={{ background: `linear-gradient(135deg, hsl(${hue} 72% 42%), hsl(${accent} 76% 65%))` }} />
 
   useEffect(() => {
@@ -52,40 +52,41 @@ export function AccountMenu({ address }: { address: string }) {
   }, [open])
 
   return (
-    <div ref={container} className="relative">
+    <div ref={container} className="account-menu">
       <button ref={button} type="button" className="button button-outline connected-wallet" aria-label={`Wallet account ${shortAddress(address)}`}
         aria-controls={open ? panelId : undefined} aria-expanded={open} onClick={() => setOpen(!open)}>
         {avatar}<code>{shortAddress(address)}</code><ChevronDown size={15} aria-hidden="true" />
       </button>
       {open && (
-        <div id={panelId} className="surface absolute right-0 top-full z-20 mt-2 w-64 max-w-[calc(100vw-2rem)] p-3 shadow-xl">
-          <div className="space-y-2 border-b border-line px-2 pb-3">
-            <div className="flex items-center gap-2">
+        <motion.div id={panelId} className="account-panel"
+          initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} transition={spring}>
+          <div className="account-summary">
+            <div className="account-identity">
               {avatar}
               <strong className="min-w-0 wrap-break-word">{name ?? (registration.loading ? 'Loading…' : registration.error ? 'Name unavailable' : 'Not registered')}</strong>
-              {registration.data === null && <Link to="/new" className="text-sm text-danger underline" onClick={() => setOpen(false)}>Register</Link>}
+              {registration.data === null && <Link to="/new" className="text-button" onClick={() => setOpen(false)}>Register</Link>}
             </div>
             <div className="flex items-center gap-1 text-sm text-muted">
               <code title={address}>{shortAddress(address)}</code><CopyButton value={address} label="Copy wallet address" />
             </div>
             {isChainMode && <WalletBalance address={address as Address} />}
-            <span className="network-badge inline-flex!"><span aria-hidden="true" />{isChainMode ? networkName : 'Mock data'}</span>
+            <span className="account-network"><span aria-hidden="true" />{isChainMode ? networkName : 'Mock data'}</span>
           </div>
-          <div className="py-1">
-            <Link to={`/tipster/${address}`} className={itemClass} onClick={() => setOpen(false)}>My profile</Link>
-            <Link to="/my-calls" className={itemClass} onClick={() => setOpen(false)}>My calls</Link>
+          <div className="account-actions">
+            <Link to={`/tipster/${address}`} className="account-action" onClick={() => setOpen(false)}>My profile</Link>
+            <Link to="/my-calls" className="account-action" onClick={() => setOpen(false)}>My calls</Link>
             {isChainMode && !isLocalChain && (
-              <a href={`${EXPLORER_ADDRESS_URL}/${address}`} target="_blank" rel="noopener noreferrer" className={itemClass} onClick={() => setOpen(false)}>
+              <a href={`${EXPLORER_ADDRESS_URL}/${address}`} target="_blank" rel="noopener noreferrer" className="account-action" onClick={() => setOpen(false)}>
                 View on explorer <ExternalLink size={13} className="inline" aria-hidden="true" />
               </a>
             )}
           </div>
-          <div className="border-t border-line pt-1">
-            <button type="button" className={`${itemClass} text-danger`} onClick={() => { setOpen(false); disconnect() }}>
-              <LogOut size={16} className="mr-1 inline" aria-hidden="true" /> Disconnect
+          <div className="account-actions">
+            <button type="button" className="account-action text-danger" onClick={() => { setOpen(false); disconnect() }}>
+              <LogOut size={16} aria-hidden="true" /> Disconnect
             </button>
           </div>
-        </div>
+        </motion.div>
       )}
     </div>
   )

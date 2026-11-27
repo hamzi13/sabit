@@ -6,7 +6,7 @@ const names = {
   CORRECT: { label: 'Correct', icon: Check },
   WRONG: { label: 'Wrong', icon: X },
   EXPIRED: { label: 'Expired', icon: TimerOff },
-  REVEALED_PENDING_SCORE: { label: 'Revealed — scoring soon', icon: UnlockKeyhole },
+  REVEALED_PENDING_SCORE: { label: 'Revealed · awaiting scoring', icon: UnlockKeyhole },
 }
 
 export function StatusChip({ status }: { status: Call['status'] }) {

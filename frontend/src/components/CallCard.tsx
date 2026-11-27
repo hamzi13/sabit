@@ -1,22 +1,44 @@
-import { ArrowDownRight, ArrowUpRight, LockKeyhole, TimerOff } from 'lucide-react'
+import {
+  ArrowDownRight,
+  ArrowUpRight,
+  LockKeyhole,
+  TimerOff,
+} from 'lucide-react'
 import type { ReactNode } from 'react'
 import { isChainMode } from '../lib/chain'
 import { formatMarketDate } from '../lib/time'
 import type { PublicCall } from '../types'
 import { CallProofLink } from './CallProofLink'
-import { HashBadge } from './HashBadge'
+import { ProofDetails } from './ProofDetails'
 import { StatusChip } from './StatusChip'
 
-export function CallCard({ call, actions, justRevealed = false }: { call: PublicCall; actions?: ReactNode; justRevealed?: boolean }) {
+export function CallCard({
+  call,
+  actions,
+  justRevealed = false,
+}: {
+  call: PublicCall
+  actions?: ReactNode
+  justRevealed?: boolean
+}) {
   if (call.status === 'SEALED') {
     return (
       <article className="surface call-card">
-        <span className="call-icon tone-amber"><LockKeyhole size={21} aria-label="Sealed call" /></span>
+        <span className="call-icon tone-amber">
+          <LockKeyhole size={21} aria-label="Sealed call" />
+        </span>
         <div className="call-details">
           <p className="font-bold">{call.stock}</p>
-          <HashBadge hash={call.commitHash} />
-          <p className="call-date">Reveals after <time dateTime={call.deadline}>{formatMarketDate(call.deadline, isChainMode)}</time></p>
-          <CallProofLink id={call.id} />
+          <p className="call-date">
+            Reveals after{' '}
+            <time dateTime={call.deadline}>
+              {formatMarketDate(call.deadline, isChainMode)}
+            </time>
+          </p>
+          <div className="call-proof-actions">
+            <ProofDetails hash={call.commitHash} />
+            <CallProofLink id={call.id} />
+          </div>
         </div>
         {actions && <div className="call-actions">{actions}</div>}
       </article>
@@ -26,14 +48,24 @@ export function CallCard({ call, actions, justRevealed = false }: { call: Public
   if (call.status === 'EXPIRED') {
     return (
       <article className="surface call-card">
-        <span className="call-icon tone-red"><TimerOff size={21} aria-hidden="true" /></span>
+        <span className="call-icon tone-red">
+          <TimerOff size={21} aria-hidden="true" />
+        </span>
         <div className="call-details">
           {call.stock && <p className="font-bold">{call.stock}</p>}
           <p className="font-semibold">Not revealed — counted as loss</p>
-          <p className="call-date">{formatMarketDate(call.deadline, isChainMode)}</p>
-          <CallProofLink id={call.id} />
+          <p className="call-date">
+            {formatMarketDate(call.deadline, isChainMode)}
+          </p>
+          <div className="call-proof-actions">
+            <ProofDetails hash={call.commitHash} />
+            <CallProofLink id={call.id} />
+          </div>
         </div>
-        <div className="call-actions call-result"><StatusChip status={call.status} />{actions}</div>
+        <div className="call-actions call-result">
+          <StatusChip status={call.status} />
+          {actions}
+        </div>
       </article>
     )
   }
@@ -41,22 +73,30 @@ export function CallCard({ call, actions, justRevealed = false }: { call: Public
   const up = call.direction === 'UP'
   const Icon = up ? ArrowUpRight : ArrowDownRight
   return (
-    <article className={`surface call-card${justRevealed ? ' call-card-revealed' : ''}`}>
-      <span className={`call-icon ${up ? 'tone-green' : 'tone-red'}`}>
+    <article
+      className={`surface call-card${justRevealed ? ' call-card-revealed' : ''}`}
+    >
+      <span className="call-icon">
         <Icon size={22} aria-label={up ? 'Up' : 'Down'} />
       </span>
       <div className="call-details">
         <div className="call-prediction">
           <span className="font-bold">{call.stock}</span>
-          <span className={up ? 'text-success' : 'text-danger'}>{up ? '+' : '−'}{call.targetPct}%</span>
+          <span>
+            {up ? '+' : '−'}
+            {call.targetPct}%
+          </span>
         </div>
-        <p className="call-date">{formatMarketDate(call.deadline, isChainMode)}</p>
-        <CallProofLink id={call.id} />
+        <p className="call-date">
+          {formatMarketDate(call.deadline, isChainMode)}
+        </p>
       </div>
       <div className="call-actions call-result">
         <StatusChip status={call.status} />
-        {call.txHash && <HashBadge hash={call.txHash} txHash={call.txHash} label="Transaction hash" />}
-        {!call.txHash && isChainMode && <HashBadge hash={call.commitHash} />}
+        <div className="call-proof-actions">
+          <ProofDetails hash={call.commitHash} txHash={call.txHash} />
+          <CallProofLink id={call.id} />
+        </div>
       </div>
     </article>
   )

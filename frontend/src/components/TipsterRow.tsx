@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { formatAccuracy, shortAddress } from '../lib/format'
 import type { Tipster } from '../types'
 import { TipsterAvatar } from './TipsterAvatar'
-import { TrustCell } from './TrustScore'
+import { TrustBadges, TrustCell } from './TrustScore'
 
 export function TipsterRow({ tipster, rank }: { tipster: Tipster; rank: number }) {
   const navigate = useNavigate()
@@ -25,6 +25,7 @@ export function TipsterRow({ tipster, rank }: { tipster: Tipster; rank: number }
             <code className="tipster-address">{shortAddress(tipster.address)}</code>
           </span>
         </Link>
+        <TrustBadges trust={tipster.trust} />
       </td>
       <td className="table-calls"><span className="mobile-table-label">Calls</span>{tipster.totalCalls}</td>
       <td className="table-wins"><span className="mobile-table-label">{stats ? 'Revealed' : 'Wins'}</span><span className={stats ? undefined : 'text-success'}>{stats?.revealed ?? tipster.wins}</span></td>

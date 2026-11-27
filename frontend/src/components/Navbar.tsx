@@ -1,8 +1,11 @@
 import { FlaskConical, LayoutList, Plus, Wallet } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
+import { motion, useReducedMotion } from 'framer-motion'
+import { spring } from './ui'
 import { useWallet } from '../context/WalletContext'
 import { AccountMenu } from './AccountMenu'
 import { Brand } from './Brand'
+import { GlassReflection, useGlassLight } from './GlassReflection'
 import { WalletButton } from './WalletButton'
 
 const navItems = [
@@ -13,22 +16,59 @@ const navItems = [
 ]
 
 export function Navbar() {
-  const { address } = useWallet()
+  const reduce = useReducedMotion()
+  const toolbarLight = useGlassLight()
+  const selectionLight = useGlassLight()
+  const { address, networkName } = useWallet()
 
   return (
     <header className="site-header">
-      <div className="container-wide nav-layout">
+      <div
+        className="container-wide nav-layout"
+        {...toolbarLight.pointerHandlers}
+      >
+        <GlassReflection light={toolbarLight} horizontal={96} vertical={8} />
         <Brand />
         <nav aria-label="Main navigation" className="main-nav">
           {navItems.map(({ to, label, icon: Icon }) => (
-            <NavLink key={to} to={to} end={to === '/'} className="nav-link">
-              <Icon size={16} aria-hidden="true" />
-              {label}
+            <NavLink
+              key={to}
+              to={to}
+              end={to === '/'}
+              className="nav-link"
+              {...selectionLight.pointerHandlers}
+            >
+              {({ isActive }) => (
+                <>
+                  {isActive && (
+                    <motion.span
+                      className="nav-highlight"
+                      layoutId={reduce ? undefined : 'navigation-selection'}
+                      transition={spring}
+                      aria-hidden="true"
+                    >
+                      <GlassReflection light={selectionLight} />
+                    </motion.span>
+                  )}
+                  <Icon size={16} aria-hidden="true" />
+                  {label}
+                </>
+              )}
             </NavLink>
           ))}
         </nav>
         <div className="nav-wallet">
-          {address ? <AccountMenu key={address} address={address} /> : <WalletButton />}
+          {address ? (
+            <>
+              <span className="network-badge">
+                <span aria-hidden="true" />
+                {networkName}
+              </span>
+              <AccountMenu key={address} address={address} />
+            </>
+          ) : (
+            <WalletButton />
+          )}
         </div>
       </div>
     </header>

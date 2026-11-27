@@ -1,4 +1,4 @@
-import { ExternalLink } from 'lucide-react'
+import { ExternalLink, Fingerprint } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { CopyButton } from '../components/CopyButton'
@@ -33,8 +33,8 @@ function ProofTransactions({ proof }: { proof: CallProofDetails }) {
   }
 
   return (
-    <div className="space-y-3">
-      <dl className="grid gap-3 sm:grid-cols-2">
+    <div className="proof-transactions">
+      <dl className="proof-meta">
         <div>
           <dt className="field-label">Seal transaction</dt>
           <dd>{data?.seal ? <HashBadge hash={data.seal} txHash={isChainMode ? data.seal : undefined} label="Seal transaction hash" />
@@ -51,7 +51,7 @@ function ProofTransactions({ proof }: { proof: CallProofDetails }) {
           <button className="button button-outline" type="button" onClick={() => void verify()} disabled={loading || result === 'pending'}>
             {result === 'pending' ? 'Verifying…' : 'Verify it yourself'}
           </button>
-          <p role="status" className={result === 'mismatch' ? 'text-danger' : 'text-success'}>
+          <p role="status" className={result === 'mismatch' ? 'proof-verification tone-red' : 'proof-verification tone-green'}>
             {result && result !== 'pending' && verificationMessage[result]}
           </p>
         </>
@@ -69,23 +69,27 @@ function ProofDetails({ proof }: { proof: CallProofDetails }) {
   const revealed = call.status !== 'SEALED' && call.status !== 'EXPIRED'
 
   return (
-    <article className="surface form-panel space-y-5">
-      <header className="flex flex-wrap items-center justify-between gap-3">
+    <article className="surface form-panel proof-page">
+      <header className="proof-page-heading">
+        <span className="large-icon tone-blue"><Fingerprint size={26} aria-hidden="true" /></span>
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">{call.stock} call proof</h1>
-          <Link to={`/tipster/${call.tipsterAddress}`} className="text-danger underline">{tipsterName ?? shortAddress(call.tipsterAddress)}</Link>
+          <h1>{call.stock} call proof</h1>
+          <Link to={`/tipster/${call.tipsterAddress}`} className="proof-tipster">{tipsterName ?? shortAddress(call.tipsterAddress)}</Link>
         </div>
         <StatusChip status={call.status} />
       </header>
-      <dl className="grid gap-3 sm:grid-cols-2">
+      <dl className="proof-meta">
         <div><dt className="field-label">Sealed at</dt><dd><time dateTime={call.createdAt}>{formatMarketDate(call.createdAt, isChainMode)}</time></dd></div>
         <div><dt className="field-label">Deadline</dt><dd><time dateTime={call.deadline}>{deadline}</time></dd></div>
         {revealed && <div><dt className="field-label">Prediction</dt><dd>{call.direction === 'UP' ? 'Up' : 'Down'} {call.targetPct}%</dd></div>}
       </dl>
       <p className="text-sm text-muted">Sealed {formatCountdown(lead)} before the deadline</p>
-      <div><span className="field-label">Commit hash</span><HashBadge hash={call.commitHash} /></div>
-      <ProofTransactions key={call.status} proof={proof} />
-      <div className="flex flex-wrap items-center gap-2 border-t border-line pt-4">
+      <section className="proof-record" aria-label="Cryptographic record">
+        {!isChainMode && <p className="form-hint">Simulated demo proof</p>}
+        <div><span className="field-label">Commit hash</span><HashBadge hash={call.commitHash} /></div>
+        <ProofTransactions key={call.status} proof={proof} />
+      </section>
+      <div className="form-actions proof-share">
         <CopyButton value={url} label="Copy link" withText />
         <a className="button button-primary button-compact" href={whatsapp} target="_blank" rel="noopener noreferrer">
           Share on WhatsApp <ExternalLink size={15} aria-hidden="true" />
