@@ -1,4 +1,4 @@
-import { Suspense, useState, type ReactNode } from 'react'
+import { Suspense, useLayoutEffect, useState, type ReactNode, type Ref } from 'react'
 import { Link, Route, Routes, useLocation } from 'react-router-dom'
 import {
   AnimatePresence,
@@ -23,6 +23,12 @@ import { useRevealNotificationPreference } from './lib/revealNotifications'
 import { Leaderboard } from './pages/Leaderboard'
 
 const easeOut = [0.23, 1, 0.32, 1] as const
+const swipeTravelSpring = {
+  type: 'spring' as const,
+  stiffness: 420,
+  damping: 38,
+  mass: 0.85,
+}
 
 interface TransitionConfig {
   direction: number
@@ -45,7 +51,7 @@ const pageVariants = {
       ? { opacity: 0 }
       : {
           opacity: 0,
-          transform: `translate3d(${direction > 0 ? '18px' : '-18px'}, 0, 0)`,
+          x: direction > 0 ? '8%' : '-8%',
         },
   center: ({ reduce }: TransitionConfig) =>
     reduce
@@ -55,13 +61,13 @@ const pageVariants = {
         }
       : {
           opacity: 1,
-          transform: 'translate3d(0px, 0, 0)',
+          x: '0%',
           transition: {
-            transform: { duration: 0.2, ease: easeOut },
+            x: swipeTravelSpring,
             opacity: { duration: 0.16, ease: easeOut },
           },
         },
-  exit: ({ reduce }: TransitionConfig) =>
+  exit: ({ direction, reduce }: TransitionConfig) =>
     reduce
       ? {
           opacity: 0,
@@ -69,7 +75,11 @@ const pageVariants = {
         }
       : {
           opacity: 0,
-          transition: { duration: 0.09, ease: easeOut },
+          x: direction > 0 ? '-6%' : '6%',
+          transition: {
+            x: { duration: 0.18, ease: easeOut },
+            opacity: { duration: 0.14, ease: easeOut },
+          },
         },
 }
 
@@ -86,14 +96,18 @@ function RouteFallback() {
 function RoutePage({
   custom,
   children,
+  ref,
 }: {
   custom: TransitionConfig
   children: ReactNode
+  ref?: Ref<HTMLDivElement>
 }) {
   const isPresent = useIsPresent()
   return (
     <motion.div
+      ref={ref}
       className={isPresent ? 'route-page' : 'route-page route-page-exiting'}
+      inert={!isPresent}
       custom={custom}
       variants={pageVariants}
       initial="enter"
@@ -125,6 +139,12 @@ export function App() {
 
   useGlassLight()
 
+  useLayoutEffect(() => {
+    if (window.scrollY > 0) {
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+    }
+  }, [location.pathname])
+
   const custom: TransitionConfig = {
     direction: routeHistory.direction,
     reduce,
@@ -139,16 +159,7 @@ export function App() {
         <Navbar />
         <BatchRevealProvider notificationsEnabled={notifications.enabled}>
           <div className="route-stage">
-            <AnimatePresence
-              mode="wait"
-              initial={false}
-              custom={custom}
-              onExitComplete={() => {
-                if (window.scrollY > 0) {
-                  window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
-                }
-              }}
-            >
+            <AnimatePresence mode="popLayout" initial={false} custom={custom}>
               <RoutePage key={location.pathname} custom={custom}>
                 <Suspense fallback={<RouteFallback />}>
                   <Routes location={location}>
