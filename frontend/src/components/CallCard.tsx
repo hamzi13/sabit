@@ -11,7 +11,7 @@ import { isChainMode } from '../lib/chain'
 import { formatMarketDate } from '../lib/time'
 import type { PublicCall } from '../types'
 import { CallProofLink } from './CallProofLink'
-import { CallPriceSummary, ScoreVerdict } from './CallScore'
+import { CallPriceSummary, scoreBreakdown, ScoreVerdict } from './CallScore'
 import { PriceChart } from './PriceChart'
 import { ProofDetails } from './ProofDetails'
 import { StatusChip } from './StatusChip'
@@ -81,6 +81,7 @@ export function CallCard({
 
   const up = call.direction === 'UP'
   const Icon = up ? ArrowUpRight : ArrowDownRight
+  const breakdown = scoreBreakdown(call, score)
   return (
     <article
       className={`${surface}${justRevealed ? ' call-card-revealed' : ''}`}
@@ -101,6 +102,7 @@ export function CallCard({
           {formatMarketDate(call.deadline, isChainMode)}
         </p>
         <CallPriceSummary score={score} />
+        {breakdown && <details className="scoring-details text-sm"><summary>Score breakdown</summary>{breakdown}</details>}
       </div>
       <div className="call-actions call-result">
         <ScoreVerdict result={score.result} stock={call.stock} />

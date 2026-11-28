@@ -2,11 +2,12 @@ import { ExternalLink, Fingerprint } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { AIBadge } from '../components/AIBadge'
-import { CallPriceSummary, ScoreVerdict } from '../components/CallScore'
+import { CallPriceSummary, scoreBreakdown, ScoreVerdict } from '../components/CallScore'
 import { CopyButton } from '../components/CopyButton'
 import { HashBadge } from '../components/HashBadge'
 import { LoadingState } from '../components/LoadingState'
 import { PriceChart } from '../components/PriceChart'
+import { ScoringExplainer } from '../components/ScoringExplainer'
 import { StatusChip } from '../components/StatusChip'
 import { getCall, getCallPriceChart, getCallTransactions, subscribeToCallChanges, verifyCall } from '../lib/api'
 import { isChainMode } from '../lib/chain'
@@ -71,6 +72,7 @@ function ProofDetails({ proof }: { proof: CallProofDetails }) {
   const whatsapp = `https://wa.me/?text=${encodeURIComponent(callShareText(call, deadline, url))}`
   const revealed = call.status !== 'SEALED' && call.status !== 'EXPIRED'
   const chart = getCallPriceChart(call)
+  const breakdown = revealed ? scoreBreakdown(call, chart.score) : null
 
   return (
     <article className="surface form-panel proof-page liquid-glass glass-wash" data-glass>
@@ -91,13 +93,15 @@ function ProofDetails({ proof }: { proof: CallProofDetails }) {
         {revealed && <div><dt className="field-label">Prediction</dt><dd>{call.direction === 'UP' ? 'Up' : 'Down'} {call.targetPct}%</dd></div>}
       </dl>
       <p className="text-sm text-muted">Sealed {formatCountdown(lead)} before the deadline</p>
+      {call.status === 'EXPIRED' && <p className="text-sm">The reveal window closed before this call was revealed. It counts as a loss.</p>}
       <section className="proof-record" aria-label="Closing prices">
-        <CallPriceSummary score={chart.score} />
+        {breakdown ?? <CallPriceSummary score={chart.score} />}
         <PriceChart chart={chart} />
         <p className="form-hint">{chart.score.source === 'Real PSX'
           ? 'Prices from PSX daily closes; anyone can re-check them.'
           : 'This proof uses synthetic closing prices from the sample dataset.'}</p>
       </section>
+      <ScoringExplainer />
       <section className="proof-record" aria-label="Cryptographic record">
         {!isChainMode && <p className="form-hint">Simulated demo proof</p>}
         <div><span className="field-label">Commit hash</span><HashBadge hash={call.commitHash} /></div>

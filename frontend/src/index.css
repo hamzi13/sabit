@@ -706,6 +706,9 @@ ol {
   background: var(--accent-tint);
   outline: 1px solid transparent;
 }
+.glass-select-option[data-disabled] {
+  opacity: 0.5;
+}
 .glass-select-check {
   display: inline-flex;
   flex-shrink: 0;
@@ -1505,29 +1508,29 @@ input[type='checkbox'] {
 }
 .simulation-controls {
   display: grid;
-  gap: 32px;
+  gap: 16px;
 }
-.ticker-picker {
-  display: flex;
-  flex-wrap: wrap;
+.simulation-ticker-menu {
+  display: grid;
   gap: 8px;
+  width: min(280px, var(--radix-popover-content-available-width));
+  max-height: var(--radix-popover-content-available-height);
+  padding: 12px;
+  overflow: auto;
 }
-.ticker-choice {
-  min-height: 44px;
-  padding: 8px 16px;
-  border: 1px solid var(--control-line);
-  border-radius: 99px;
-  color: var(--color-muted);
-  font-size: 14px;
-  background: var(--control);
+.simulation-ticker-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 8px;
+  max-height: 200px;
+  overflow-y: auto;
 }
-.ticker-choice[aria-pressed='true'] {
-  border-color: var(--color-accent);
-  color: var(--color-accent);
-  background: var(--accent-tint);
+.simulation-ticker-list label {
+  min-height: 36px;
+  padding-inline: 2px;
 }
-.ticker-choice:disabled {
-  opacity: 0.6;
+.sim-ticker-setting {
+  width: 210px;
 }
 .simulation-settings {
   display: flex;

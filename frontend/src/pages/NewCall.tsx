@@ -11,6 +11,7 @@ import { SealConfirmation } from '../components/SealConfirmation'
 import { SealReceiptPanel } from '../components/SealReceiptPanel'
 import { GlassSelect } from '../components/GlassSelect'
 import { ProofDetails } from '../components/ProofDetails'
+import { ScoringExplainer } from '../components/ScoringExplainer'
 import { WalletButton } from '../components/WalletButton'
 import { TipParserFeedback, WhatsAppTip, type AppliedTip } from '../components/WhatsAppTip'
 import { useWallet } from '../context/WalletContext'
@@ -477,6 +478,7 @@ export function NewCall() {
                   {deadlineError && <span id="deadline-error" className="field-error" role="alert">{deadlineError}</span>}
                 </label>
               </fieldset>
+              <ScoringExplainer />
               {isChainMode && (
                 <div className="form-actions">
                   {quickDeadlines.map(({ label, choose }) => (

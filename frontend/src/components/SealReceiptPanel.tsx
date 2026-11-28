@@ -9,6 +9,7 @@ import type { SealReceipt } from '../types'
 import { CallProofLink } from './CallProofLink'
 import { CopyButton } from './CopyButton'
 import { ProofDetails } from './ProofDetails'
+import { RevealReminder } from './RevealReminder'
 import { Button } from './ui'
 
 function downloadBackup(name: string, content: string) {
@@ -116,6 +117,8 @@ export function SealReceiptPanel({ receipt, onReady, onReset }: {
       </label>
       <ProofDetails hash={receipt.commitHash} txHash={receipt.txHash} />
       <div className="form-actions">
+        <RevealReminder stock={'stock' in receipt.backup ? receipt.backup.stock : receipt.backup.call.stock}
+          commitHash={receipt.commitHash} deadline={receipt.deadline} revealBy={receipt.revealBy} />
         <Button variant="outline" type="button" disabled={!ready} onClick={() => navigate('/my-calls')}>Done</Button>
         <CallProofLink id={receipt.callId} button newTab={!ready} />
         <Button variant="outline" type="button" onClick={onReset} disabled={!ready}>Make another call</Button>

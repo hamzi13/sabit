@@ -14,6 +14,22 @@
   font-size: 0.85rem;
 }
 
+.scoring-details summary {
+  width: fit-content;
+  padding-block: 4px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.scoring-details[open] > summary {
+  margin-bottom: 4px;
+}
+
+.score-breakdown {
+  display: grid;
+  gap: 4px;
+}
+
 .price-chart {
   min-width: 0;
   margin: 0.75rem 0;

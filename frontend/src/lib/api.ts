@@ -12,7 +12,7 @@ import { mockMarketDeadline, revealDeadline } from './time'
 import { computeTrust } from './trust'
 
 export { getCallScore }
-export { getSimulationOptions, startSimulation, getSimulationCallChart, type SimulationEvent, type SimulationRun } from './historicalReplay'
+export { getSimulationOptions, getSupportedSimulationDays, startSimulation, getSimulationCallChart, type SimulationEvent, type SimulationRun } from './historicalReplay'
 export { MAX_TIP_LENGTH, parseTip, type TipParseResponse } from './tipParser'
 export type { CallChart, CallScore } from './marketPrices'
 
@@ -287,10 +287,6 @@ export async function getMyCalls(address: string): Promise<WalletCall[]> {
     revealBy: revealDeadline(record.call.deadline),
     hasSavedSecret: hasMockSecret(record),
   }))
-}
-
-export async function getRevealStatus(address: string) {
-  return getReadyCalls(await getMyCalls(address), Date.now())
 }
 
 export function getRevealTiming(call: PublicCall, revealBy: string, now: number) {

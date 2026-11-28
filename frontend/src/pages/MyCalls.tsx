@@ -18,10 +18,12 @@ import { MissingRevealBackups, RevealAll, useRevealBatch } from '../components/B
 import { useChainGuard } from '../components/ChainGuard'
 import { CallCard } from '../components/CallCard'
 import { LoadingState } from '../components/LoadingState'
+import { RevealReminder } from '../components/RevealReminder'
 import { WalletButton } from '../components/WalletButton'
 import { useWallet } from '../context/WalletContext'
 import { getMyCalls, getReadyCalls, getRevealTiming, subscribeToCallChanges } from '../lib/api'
 import { isChainMode } from '../lib/chain'
+import type { useRevealNotificationPreference } from '../lib/revealNotifications'
 import {
   formatCountdown,
   formatMarketDate,
@@ -29,7 +31,7 @@ import {
 } from '../lib/time'
 import { useRequest } from '../lib/useRequest'
 
-export function MyCalls() {
+export function MyCalls({ notifications }: { notifications: ReturnType<typeof useRevealNotificationPreference> }) {
   const { address } = useWallet()
   const blockedReason = useChainGuard()
   const load = useCallback(() => getMyCalls(address ?? ''), [address])
@@ -101,6 +103,18 @@ export function MyCalls() {
           </p>
         </div>
       </div>
+      {address && (
+        <section className="surface form-panel liquid-glass glass-wash" data-glass aria-label="Reveal notifications">
+          <label className="checkbox-label">
+            <input type="checkbox" role="switch" checked={notifications.enabled} disabled={!notifications.supported || notifications.requesting}
+              onChange={() => void notifications.toggle()} aria-describedby="reveal-notification-hint" />
+            Notify me
+          </label>
+          <p className="form-hint" id="reveal-notification-hint">Notifications only work while Sabit is open. Add a calendar reminder to be safe.</p>
+          {!notifications.supported && <p className="form-hint">Browser notifications are unavailable here.</p>}
+          {notifications.error && <p className="field-error" role="status">{notifications.error}</p>}
+        </section>
+      )}
       {address && missing.length > 0 && (
         <section className="surface form-panel liquid-glass glass-wash" data-glass aria-label="Ready calls missing a secret">
           <p className="form-hint">Import the backup to reveal these calls.</p>
@@ -208,6 +222,7 @@ export function MyCalls() {
                       </button>
                       {pending && isChainMode && <span className="text-muted text-sm" role="status">Transaction pending</span>}
                     </div>
+                    {!windowClosed && <RevealReminder {...call} revealBy={revealBy} />}
                     {revealError && <p className="field-error" role="alert">{revealError.message}</p>}
                   </form>
                 }

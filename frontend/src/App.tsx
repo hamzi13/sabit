@@ -5,6 +5,7 @@ import { RevealProvider } from './components/BatchReveal'
 import { ChainGuard } from './components/ChainGuard'
 import { RevealBanner } from './components/RevealBanner'
 import { isChainMode, isLocalChain } from './lib/chain'
+import { useRevealNotificationPreference } from './lib/revealNotifications'
 import { Leaderboard } from './pages/Leaderboard'
 import { CallProof } from './pages/CallProof'
 import { MyCalls } from './pages/MyCalls'
@@ -16,6 +17,7 @@ import { useGlassLight } from './components/useGlassLight'
 
 export function App() {
   const { pathname } = useLocation()
+  const notifications = useRevealNotificationPreference()
   useGlassLight()
 
   useEffect(() => {
@@ -31,14 +33,14 @@ export function App() {
         <Navbar />
         <ChainGuard>
           <RevealProvider>
-            <RevealBanner />
+            <RevealBanner notificationsEnabled={notifications.enabled} />
             <div className="route-stage" key={pathname}>
               <Routes>
                 <Route path="/" element={<Leaderboard />} />
                 <Route path="/tipster/:address" element={<TipsterProfile />} />
                 <Route path="/call/:id" element={<CallProof />} />
                 <Route path="/new" element={<NewCall />} />
-                <Route path="/my-calls" element={<MyCalls />} />
+                <Route path="/my-calls" element={<MyCalls notifications={notifications} />} />
                 <Route path="/simulate" element={<SimulationReplay />} />
                 <Route
                   path="*"

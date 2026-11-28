@@ -1,9 +1,12 @@
 import { Check, X } from 'lucide-react'
+import { formatPktDate } from '@ai/calendar'
 import type { CallScore as Score } from '../lib/api'
+import type { Prediction } from '../types'
 import './market.css'
 
 const rupees = new Intl.NumberFormat('en-PK', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 const dayLabel = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })
+const percent = new Intl.NumberFormat('en-PK', { signDisplay: 'exceptZero', maximumFractionDigits: 4 })
 
 export function formatPrice(value: number) {
   return `Rs ${rupees.format(value)}`
@@ -11,6 +14,38 @@ export function formatPrice(value: number) {
 
 export function formatPriceDay(day: string) {
   return dayLabel.format(new Date(`${day}T00:00:00Z`))
+}
+
+export function scoreBreakdown(call: Prediction, score: Score) {
+  const { result, startClose, endClose, startDate, endDate, movePct } = score
+  if ((result !== 'CORRECT' && result !== 'WRONG') || startClose === null || endClose === null ||
+    !startDate || !endDate || movePct === null) return null
+
+  const directionRight = call.direction === 'UP' ? endClose > startClose : endClose < startClose
+  // For a move in the called direction, the engine's verdict accounts for rounding at the threshold.
+  const targetReached = directionRight ? result === 'CORRECT' : Math.abs(movePct) >= call.targetPct
+  return (
+    <div className="score-breakdown text-sm">
+      <p>Called: {call.stock} {call.direction} at least {call.targetPct}% by {formatPriceDay(formatPktDate(new Date(call.deadline)))}</p>
+      <p>Start {formatPrice(startClose)} (close {formatPriceDay(startDate)}) · End {formatPrice(endClose)} (close {formatPriceDay(endDate)})</p>
+      <p className="flex flex-wrap gap-x-2">
+        <span>Move {percent.format(movePct).replace('-', '−')}%</span>
+        <span>· Direction <ScoreCheck passed={directionRight} /></span>
+        <span>· Target <ScoreCheck passed={targetReached} /></span>
+        <strong>→ {result}</strong>
+      </p>
+      {!directionRight && targetReached && <p>The move was large enough, but went the other way.</p>}
+    </div>
+  )
+}
+
+function ScoreCheck({ passed }: { passed: boolean }) {
+  return (
+    <strong className={passed ? 'text-success' : 'text-danger'}>
+      <span aria-hidden="true">{passed ? '✓' : '✗'}</span>
+      <span className="sr-only">{passed ? ' met' : ' missed'}</span>
+    </strong>
+  )
 }
 
 export function ScoreVerdict({ result, stock }: { result: Score['result']; stock: string }) {

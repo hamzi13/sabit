@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
 
 interface GlassSelectProps<Value extends string> {
   value: Value
-  options: readonly { value: Value; label: string }[]
+  options: readonly { value: Value; label: string; disabled?: boolean }[]
   onValueChange: (value: Value) => void
   id?: string
   label?: string
@@ -70,6 +70,7 @@ export function GlassSelect<Value extends string>({
                 className="glass-select-option"
                 key={option.value}
                 value={option.value}
+                disabled={option.disabled}
               >
                 <Select.ItemText>{option.label}</Select.ItemText>
                 <Select.ItemIndicator className="glass-select-check">

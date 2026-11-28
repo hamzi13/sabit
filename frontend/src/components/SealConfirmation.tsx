@@ -1,8 +1,11 @@
 import { LoaderCircle, LockKeyhole } from 'lucide-react'
+import { formatPktDate, sameOrNextTradingDay } from '@ai/calendar'
+import { DEMO_THRESHOLD_MS } from '@ai/scoring'
 import { useEffect, useRef, useState } from 'react'
 import { isChainMode } from '../lib/chain'
-import { formatCountdown, formatMarketDate } from '../lib/time'
+import { DAY_MS, formatCountdown, formatMarketDate } from '../lib/time'
 import type { SealInput } from '../types'
+import { formatPriceDay } from './CallScore'
 import { Button } from './ui'
 
 export function SealConfirmation({ input, revealBy, sealing, error, blockedReason, onBack, onSeal }: {
@@ -16,6 +19,10 @@ export function SealConfirmation({ input, revealBy, sealing, error, blockedReaso
 }) {
   const heading = useRef<HTMLHeadingElement>(null)
   const [now, setNow] = useState(Date.now)
+  const cutoff = Date.parse(input.deadline)
+  const windowMs = Date.parse(revealBy) - cutoff
+  const windowLength = windowMs === DAY_MS ? '24 hours' : formatCountdown(windowMs)
+  const scoringDay = formatPriceDay(sameOrNextTradingDay(formatPktDate(new Date(cutoff))))
   useEffect(() => {
     heading.current?.focus()
     const timer = window.setInterval(() => setNow(Date.now()), 1000)
@@ -40,7 +47,13 @@ export function SealConfirmation({ input, revealBy, sealing, error, blockedReaso
         <time dateTime={revealBy}>{formatMarketDate(revealBy, true)}</time>
       </p>
       <p>Public now: the stock and a hash. Hidden until you reveal: direction and target.</p>
-      <p className="field-error">If you don't reveal in that window, this call counts as a LOSS. It can't be edited or deleted.</p>
+      <p>
+        {cutoff - now < DEMO_THRESHOLD_MS
+          ? 'This short-deadline call is a demo and will not be scored if revealed.'
+          : `This call wins only if ${input.stock} ${input.direction === 'UP' ? 'rises' : 'falls'} at least ${input.targetPct}% by the close on ${scoringDay} (PKT).`}{' '}
+        If you don't reveal it within {windowLength}, it counts as a loss.
+      </p>
+      <p className="form-hint">Once sealed, the call is permanent.</p>
       {error && <p className="field-error" role="alert">{error}</p>}
       <div className="form-actions">
         <Button type="button" variant="outline" onClick={onBack} disabled={sealing}>Back to edit</Button>

@@ -1,11 +1,12 @@
 import { Activity, ArrowDownRight, ArrowUpRight, Bot, ChartNoAxesColumnIncreasing, CircleCheck, Pause, Play, RotateCcw, Trophy } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { getSimulationCallChart, getSimulationOptions, startSimulation, type SimulationEvent, type SimulationRun } from '../lib/api'
+import { getSimulationCallChart, getSimulationOptions, getSupportedSimulationDays, startSimulation, type SimulationEvent, type SimulationRun } from '../lib/api'
 import { errorMessage, formatAccuracy } from '../lib/format'
 import { useRequest } from '../lib/useRequest'
 import { CallPriceSummary, formatPriceDay, ScoreVerdict } from './CallScore'
 import { GlassSelect } from './GlassSelect'
 import { PriceChart } from './PriceChart'
+import { SimulationTickers } from './SimulationTickers'
 import { StatusChip } from './StatusChip'
 import { Button, Sheet } from './ui'
 
@@ -15,6 +16,7 @@ const eventNames = { SEALED: 'Sealed', REVEALED: 'Revealed', SCORED: 'Scored' }
 export function SimulationReplay() {
   const { data: options, error: optionsError, loading } = useRequest(getSimulationOptions)
   const [picked, setPicked] = useState<string[]>()
+  const [pickedDays, setPickedDays] = useState<number>()
   const [speed, setSpeed] = useState(speeds[1].value)
   const delay = Number(speed)
   const [run, setRun] = useState<SimulationRun>()
@@ -25,10 +27,14 @@ export function SimulationReplay() {
   const [inspected, setInspected] = useState<SimulationEvent>()
   const trigger = useRef<HTMLButtonElement>(null)
   const tickers = options?.tickers ?? []
-  const selected = picked ?? tickers
+  const selected = picked ?? options?.defaults ?? []
+  const supportedDays = getSupportedSimulationDays(selected)
+  const preferredDays = pickedDays ?? options?.days ?? 30
+  const duration = supportedDays.includes(preferredDays)
+    ? preferredDays : supportedDays.at(-1)
   const played = run?.days[day - 1]
   const feed = run?.days[(feedDay || day) - 1]
-  const total = run?.days.length ?? options?.days ?? 30
+  const total = run?.days.length ?? duration ?? preferredDays
   const complete = !!run && day === total
   const running = playing && !complete
   const chart = inspected && played ? getSimulationCallChart(inspected, played.date) : undefined
@@ -48,13 +54,14 @@ export function SimulationReplay() {
   }
 
   async function play() {
+    if (!duration) return
     if (run && !complete) {
       setPlaying(true)
       return
     }
     reset()
     try {
-      const replay = await startSimulation(selected)
+      const replay = await startSimulation(selected, duration)
       setRun(replay)
       setDay(delay === 0 ? replay.days.length : Math.min(1, replay.days.length))
       setPlaying(true)
@@ -77,22 +84,21 @@ export function SimulationReplay() {
         <p>Simulation replays past PSX days off-chain to show how scoring works. Live calls are sealed on Avalanche.</p>
       </header>
       <section className="surface simulation-controls liquid-glass glass-wash" data-glass aria-label="Simulation controls">
-        {options && <div className="form-actions"><span className="badge price-source">{options.source}</span>
-          <span className="text-sm text-muted">{options.days} trading days</span></div>}
-        <fieldset disabled={running}>
-          <legend className="field-label">PSX tickers</legend>
-          {loading && <p className="text-muted text-sm" role="status">Loading tickers…</p>}
-          <div className="ticker-picker">
-            {tickers.map((ticker) => (
-              <button className="ticker-choice" key={ticker} type="button" aria-pressed={selected.includes(ticker)}
-                onClick={() => {
-                  reset()
-                  setPicked(selected.includes(ticker) ? selected.filter((value) => value !== ticker) : [...selected, ticker])
-                }}>{ticker}</button>
-            ))}
-          </div>
-        </fieldset>
+        {options && <div><span className="badge price-source">{options.source}</span></div>}
+        {loading && <p className="text-muted text-sm" role="status">Loading tickers…</p>}
         <div className="simulation-settings">
+          <SimulationTickers tickers={tickers} selected={selected} disabled={!options || running} onChange={(next) => {
+            reset()
+            setPicked(next)
+          }} />
+          <div className="sim-setting">
+            <label className="field-label" htmlFor="simulation-days">Days</label>
+            <GlassSelect id="simulation-days" value={String(duration ?? preferredDays)} disabled={!options || running}
+              options={(options?.dayOptions ?? []).map((days) => ({
+                value: String(days), label: String(days), disabled: !supportedDays.includes(days),
+              }))}
+              onValueChange={(value) => { reset(); setPickedDays(Number(value)) }} />
+          </div>
           <div className="sim-setting">
             <label className="field-label" htmlFor="simulation-speed">Speed</label>
             <GlassSelect id="simulation-speed" value={speed} options={speeds} onValueChange={setSpeed} />
@@ -100,7 +106,7 @@ export function SimulationReplay() {
           <div className="form-actions">
             {running
               ? <Button type="button" onClick={() => setPlaying(false)}><Pause size={16} aria-hidden="true" /> Pause</Button>
-              : <Button type="button" onClick={() => void play()} disabled={!selected.length}><Play size={16} aria-hidden="true" /> Play</Button>}
+              : <Button type="button" onClick={() => void play()} disabled={!duration}><Play size={16} aria-hidden="true" /> Play</Button>}
             <Button type="button" variant="outline" onClick={reset} disabled={!run}><RotateCcw size={16} aria-hidden="true" /> Reset</Button>
           </div>
         </div>
@@ -171,15 +177,20 @@ export function SimulationReplay() {
                     <div className="min-w-0">
                       <p className="sim-score-name">{row.tipsterName}{row.isAI && <span className="ai-badge">AI</span>}</p>
                       <p className="sim-score-calls">{row.calls} calls · {row.correct} correct</p>
+                      {row.correct + row.wrong > 0 && <p className="sim-score-calls">Direction right: {formatAccuracy(row.directionAccuracy)}</p>}
                     </div>
                   </div>
-                  <strong className="tabular-nums">{row.correct + row.wrong ? formatAccuracy(row.accuracy) : '—'}</strong>
+                  <div className="text-right">
+                    <p className="sim-score-calls">Strict accuracy</p>
+                    <strong className="tabular-nums">{row.correct + row.wrong ? formatAccuracy(row.accuracy) : '—'}</strong>
+                  </div>
                 </li>
               ))}
             </ol>
           ) : <p className="sim-empty">Rankings update after each trading day.</p>}
         </section>
       </div>
+      {played && <p className="form-hint mt-4">Correct = right direction AND at least the target move.</p>}
       <Sheet modal open={!!inspected} onOpenChange={(open) => {
         if (!open) {
           setInspected(undefined)

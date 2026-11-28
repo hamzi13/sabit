@@ -1,23 +1,41 @@
-import { runSimulation, type LeaderboardEntry, type SimulationEvent } from '@ai/simulate'
+import { DEFAULT_SIM_TICKERS, runSimulation, type LeaderboardEntry, type SimulationEvent } from '@ai/simulate'
 import { closeAtDeadline, getCallChart, getCallScore, priceIndex, prices, priceSource } from './marketPrices'
 
 const REPLAY_DAYS = 30
+const REPLAY_DAY_OPTIONS = [10, 20, 30, 60, 90] as const
 const tickers = [...priceIndex.bySymbol.keys()].sort()
 
 export async function getSimulationOptions() {
-  return { tickers, days: REPLAY_DAYS, source: priceSource }
+  const defaults = DEFAULT_SIM_TICKERS.filter((ticker) => priceIndex.bySymbol.has(ticker))
+  return { tickers, defaults, days: REPLAY_DAYS, dayOptions: REPLAY_DAY_OPTIONS, source: priceSource }
 }
 
-export async function startSimulation(symbols: string[]) {
-  const selected = new Set(symbols)
-  if (!selected.size || symbols.some((symbol) => !tickers.includes(symbol))) {
+function replayDates(symbols: string[]) {
+  if (!symbols.length) return []
+  const rows = symbols.map((symbol) => priceIndex.bySymbol.get(symbol) ?? [])
+  // The model needs its 20th close by the first replay day, including that day's close.
+  if (rows.some((history) => history.length < 20)) return []
+  const firstDate = rows.map((history) => history[19].date).sort().at(-1)!
+  return [...new Set(rows.flatMap((history) => history.map(({ date }) => date)))].sort().filter((date) => date >= firstDate)
+}
+
+export function getSupportedSimulationDays(symbols: string[]): number[] {
+  const available = replayDates(symbols).length
+  return REPLAY_DAY_OPTIONS.filter((days) => days <= available)
+}
+
+export async function startSimulation(symbols: string[], duration: number) {
+  if (!symbols.length || symbols.some((symbol) => !tickers.includes(symbol))) {
     throw new Error('Select at least one PSX ticker.')
   }
-  const dates = [...new Set(prices.filter(({ symbol }) => selected.has(symbol)).map(({ date }) => date))]
-  // Reserve up to three later closes for the chart, while keeping the model's 20-day lookback when possible.
-  const start = Math.max(0, Math.min(dates.length - REPLAY_DAYS, Math.max(19, dates.length - REPLAY_DAYS - 3)))
-  const run = runSimulation({ prices, symbols, startDate: dates[start], days: REPLAY_DAYS })
-  const totals = run.leaderboard.map((entry) => ({ ...entry, calls: 0, correct: 0, wrong: 0, pending: 0, accuracy: 0 }))
+  const dates = replayDates(symbols)
+  if (!REPLAY_DAY_OPTIONS.some((days) => days === duration && days <= dates.length)) {
+    throw new Error('There is not enough PSX history for that replay.')
+  }
+  // Keep up to three later closes available for the chart.
+  const start = Math.max(0, dates.length - duration - 3)
+  const run = runSimulation({ prices, symbols, startDate: dates[start], days: duration })
+  const totals = run.leaderboard.map((entry) => ({ ...entry, calls: 0, correct: 0, wrong: 0, directionRight: 0 }))
 
   // The core emits each call's events together. Publish them on the replay day when each becomes observable.
   const scheduled = run.events.map((event) => {
@@ -36,8 +54,14 @@ export async function startSimulation(symbols: string[]) {
       const { event } = scheduled[cursor++]
       const total = totals.find((entry) => entry.tipsterId === event.tipsterId)!
       if (event.type === 'SEALED') total.calls++
-      if (event.type === 'SCORED' && event.result === 'CORRECT') total.correct++
-      if (event.type === 'SCORED' && event.result === 'WRONG') total.wrong++
+      if (event.type === 'SCORED' && (event.result === 'CORRECT' || event.result === 'WRONG')) {
+        if (event.result === 'CORRECT') total.correct++
+        else total.wrong++
+        const { startClose, endClose } = event
+        if (startClose != null && endClose != null && (event.direction === 'UP' ? endClose > startClose : endClose < startClose)) {
+          total.directionRight++
+        }
+      }
       events.push(event)
     }
     const leaderboard = totals.map(withAccuracy).sort(compareAccuracy)
@@ -47,11 +71,12 @@ export async function startSimulation(symbols: string[]) {
   return { days }
 }
 
-function withAccuracy(entry: LeaderboardEntry) {
+function withAccuracy(entry: LeaderboardEntry & { directionRight: number }) {
   const scored = entry.correct + entry.wrong
+  const percentage = (count: number) => scored ? Math.round(1000 * count / scored) / 10 : 0
   return {
     ...entry, pending: entry.calls - scored,
-    accuracy: scored ? Math.round(1000 * entry.correct / scored) / 10 : 0,
+    accuracy: percentage(entry.correct), directionAccuracy: percentage(entry.directionRight),
   }
 }
 
