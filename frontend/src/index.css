@@ -3327,3 +3327,27 @@ progress::-moz-progress-bar {
     width: min(286px, calc(100vw - 90px));
   }
 }
+
+/* Mobile alignment fix (28 Nov, final): header lines up with the page content,
+   and chain-mode leaderboard stats sit on one row */
+@media (max-width: 760px) {
+  .site-header {
+    width: calc(100% - 40px);
+    margin: 8px auto 0;
+  }
+}
+@media (max-width: 700px) {
+  .leaderboard-table.chain-leaderboard .tipster-row {
+    grid-template-columns: 24px repeat(4, minmax(0, 1fr));
+    grid-template-areas: 'rank tipster tipster tipster trust' '. calls wins losses accuracy';
+  }
+  .leaderboard-table.chain-leaderboard .table-accuracy {
+    text-align: left;
+    align-self: start;
+  }
+}
+@media (max-width: 380px) {
+  .site-header {
+    width: calc(100% - 32px);
+  }
+}
