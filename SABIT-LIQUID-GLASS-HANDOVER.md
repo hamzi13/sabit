@@ -29,7 +29,7 @@ Open [the local preview](http://127.0.0.1:5173/). A fresh checkout uses mock dat
 | Area | Source |
 | --- | --- |
 | Material, typography, and fallback tokens | [`frontend/src/index.css`](frontend/src/index.css) and [`DESIGN.md`](DESIGN.md) |
-| Fine-pointer lighting | [`frontend/src/components/useGlassLight.ts`](frontend/src/components/useGlassLight.ts) |
+| Fine-pointer lighting | [`frontend/src/lib/useGlassLight.ts`](frontend/src/lib/useGlassLight.ts) |
 | Dropdown trigger and menu | [`frontend/src/components/GlassSelect.tsx`](frontend/src/components/GlassSelect.tsx) |
 | Appearance and shared sheets | [`Appearance.tsx`](frontend/src/components/Appearance.tsx) and [`ui.tsx`](frontend/src/components/ui.tsx) |
 

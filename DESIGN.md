@@ -38,6 +38,8 @@ keyboard. No global cursor replacement, moving page background or perpetual anim
 
 Selection controls carry a shared spring highlight. Buttons respond immediately
 on press. Proof sheets enter and exit on the same axis with interruptible springs.
+Tab and route changes swipe horizontally in navigation order with light optical
+motion blur, elastic horizontal stretch distortion, and spring settle.
 Use stiffness 380/damping 39 (near critical damping); no routine bounce. Reduced
 motion removes tilt, spatial transitions and animated selection travel while
 retaining visible state feedback. Motion values avoid React state per pointer frame.

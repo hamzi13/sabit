@@ -14,20 +14,77 @@
   font-size: 0.85rem;
 }
 
+.score-check {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: -2px;
+}
+
+.scoring-details {
+  margin-top: 8px;
+}
+
 .scoring-details summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   width: fit-content;
+  min-height: 32px;
   padding-block: 4px;
+  list-style: none;
   font-weight: 600;
+  color: var(--color-accent);
   cursor: pointer;
+  transition: color 140ms var(--motion-ease-out);
+}
+
+.scoring-details summary::-webkit-details-marker {
+  display: none;
+}
+
+.scoring-details summary::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-right: 1.75px solid currentColor;
+  border-bottom: 1.75px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 180ms var(--motion-ease-out);
+}
+
+.scoring-details[open] > summary::after {
+  transform: rotate(45deg) translateY(-1px);
+}
+
+.scoring-details summary:hover {
+  color: var(--peach-link);
 }
 
 .scoring-details[open] > summary {
-  margin-bottom: 4px;
+  margin-bottom: 6px;
 }
 
 .score-breakdown {
   display: grid;
   gap: 4px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
+  background: var(--glass-fill);
+  box-shadow: var(--glass-highlight);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .scoring-details[open] > :not(summary) {
+    animation: disclosure-in 180ms var(--motion-ease-out);
+  }
+}
+
+@keyframes disclosure-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
 }
 
 .price-chart {
@@ -48,6 +105,7 @@
   width: 100%;
   height: auto;
   margin-top: 0.5rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .price-chart svg.price-chart-up { --price-line: var(--color-success); }
@@ -57,7 +115,7 @@
 .price-marker { stroke: currentColor; opacity: 0.42; }
 .price-target { stroke: currentColor; stroke-width: 1.5; stroke-dasharray: 5 4; opacity: 0.66; }
 .price-path { fill: none; stroke: var(--price-line); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
-.price-point { fill: var(--price-line); stroke: currentColor; stroke-width: 1.5; }
+.price-point { fill: var(--price-line); stroke: var(--control); stroke-width: 2; }
 
 .replay-day {
   width: auto;
@@ -68,9 +126,33 @@
 .replay-event {
   display: block;
   width: 100%;
-  padding: 0.25rem;
+  padding: 12px 14px;
   text-align: start;
-  border-radius: 0.5rem;
+  border-radius: 12px;
+  transition:
+    background-color 150ms var(--motion-ease-out),
+    box-shadow 150ms var(--motion-ease-out),
+    transform 110ms var(--motion-ease-out);
 }
 
-.replay-event:hover { background: var(--hover); }
+.replay-event:hover {
+  background: var(--glass-hover);
+  box-shadow: var(--glass-highlight);
+}
+
+.replay-event:active {
+  transform: scale(0.99);
+}
+
+.replay-event-chevron {
+  margin-inline-start: auto;
+  color: var(--color-muted);
+  transition: transform 140ms var(--motion-ease-out), color 140ms var(--motion-ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .replay-event:hover .replay-event-chevron {
+    color: var(--color-ink);
+    transform: translateX(2px);
+  }
+}

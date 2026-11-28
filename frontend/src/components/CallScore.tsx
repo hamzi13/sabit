@@ -40,9 +40,10 @@ export function scoreBreakdown(call: Prediction, score: Score) {
 }
 
 function ScoreCheck({ passed }: { passed: boolean }) {
+  const Icon = passed ? Check : X
   return (
-    <strong className={passed ? 'text-success' : 'text-danger'}>
-      <span aria-hidden="true">{passed ? '✓' : '✗'}</span>
+    <strong className={`score-check ${passed ? 'text-success' : 'text-danger'}`}>
+      <Icon size={14} strokeWidth={2.5} aria-hidden="true" />
       <span className="sr-only">{passed ? ' met' : ' missed'}</span>
     </strong>
   )

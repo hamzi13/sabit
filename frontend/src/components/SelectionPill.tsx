@@ -8,6 +8,7 @@ export function SelectionPill({
   activeSelector: string
 }) {
   const ref = useRef<HTMLSpanElement>(null)
+  const lastGeometry = useRef('')
 
   useLayoutEffect(() => {
     const pill = ref.current
@@ -17,18 +18,43 @@ export function SelectionPill({
     const active = group.querySelector<HTMLElement>(activeSelector)
     if (!active) {
       pill.hidden = true
+      lastGeometry.current = ''
       return
     }
 
     const position = () => {
-      const target = active.getBoundingClientRect()
-      const origin = group.getBoundingClientRect()
-      const x = target.left - origin.left - group.clientLeft
-      const y = target.top - origin.top - group.clientTop
-      pill.style.width = `${target.width}px`
-      pill.style.height = `${target.height}px`
-      pill.style.transform = `translate(${x}px, ${y}px)`
+      let x: number
+      let y: number
+      let width: number
+      let height: number
+      if (active.offsetParent === group) {
+        x = active.offsetLeft
+        y = active.offsetTop
+        width = active.offsetWidth
+        height = active.offsetHeight
+      } else {
+        const target = active.getBoundingClientRect()
+        const origin = group.getBoundingClientRect()
+        x = target.left - origin.left - group.clientLeft
+        y = target.top - origin.top - group.clientTop
+        width = target.width
+        height = target.height
+      }
+
+      const key = `${x},${y},${width},${height}`
+      if (key === lastGeometry.current && !pill.hidden) return
+      lastGeometry.current = key
+
+      const wasHidden = pill.hidden
+      if (wasHidden) pill.style.transition = 'none'
+      pill.style.width = `${width}px`
+      pill.style.height = `${height}px`
+      pill.style.transform = `translate3d(${x}px, ${y}px, 0)`
       pill.hidden = false
+      if (wasHidden) {
+        void pill.offsetWidth
+        pill.style.removeProperty('transition')
+      }
     }
     position()
 

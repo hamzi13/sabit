@@ -1,4 +1,14 @@
 @import 'tailwindcss';
+@property --tilt-x {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+@property --tilt-y {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
 @theme {
   --font-sans:
     -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter Variable',
@@ -210,7 +220,19 @@ ol {
 }
 .app-shell > main,
 .route-stage {
+  position: relative;
   flex: 1;
+  width: 100%;
+  overflow: clip;
+}
+.route-page {
+  width: 100%;
+  transform-origin: 50% 180px;
+  contain: layout style;
+}
+.route-page-exiting {
+  pointer-events: none;
+  will-change: transform, opacity, filter;
 }
 .container-wide,
 .container-narrow,
@@ -262,7 +284,7 @@ ol {
   /* Sample the backdrop only where floating chrome can cover page content. */
   .liquid-glass:where(
     .nav-layout, .appearance-toggle, .sheet-content, .dialog-content,
-    .glass-select-menu, .cutoff-calendar, .wallet-choices, .tooltip
+    .glass-select-menu, .cutoff-calendar, .wallet-choices, .account-panel, .tooltip
   ) {
     -webkit-backdrop-filter: blur(var(--glass-blur, 12px)) saturate(140%);
     backdrop-filter: blur(var(--glass-blur, 12px)) saturate(140%);
@@ -327,9 +349,12 @@ ol {
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .glass-tilt {
-    transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    backface-visibility: hidden;
+    transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
   }
   .glass-tilt[data-tilting] {
+    will-change: transform;
+    transition: transform 75ms linear;
     transform: perspective(1000px)
       rotateX(calc(var(--tilt-y, 0) * var(--tilt-angle) * -1))
       rotateY(calc(var(--tilt-x, 0) * var(--tilt-angle)))
@@ -523,6 +548,7 @@ ol {
 .selection-pill {
   position: absolute;
   inset: 0 auto auto 0;
+  contain: layout style;
   border-radius: 99px;
   background: var(--glass-accent);
   box-shadow: inset 0 0 0 1px var(--glass-rim);
@@ -551,13 +577,13 @@ ol {
   font-weight: 600;
   line-height: 1.3;
   transition:
-    background-color 0.15s,
-    border-color 0.15s,
-    color 0.15s,
-    transform 0.1s;
+    background-color 150ms var(--motion-ease-out),
+    border-color 150ms var(--motion-ease-out),
+    color 150ms var(--motion-ease-out),
+    transform 130ms var(--motion-ease-out);
 }
 .button:active:not(:disabled) {
-  transform: scale(0.98);
+  transform: scale(0.975);
 }
 .button-primary {
   background: var(--glass-action);
@@ -591,7 +617,8 @@ ol {
   font-size: 14px;
 }
 .button-primary.button-compact {
-  font-size: 19px;
+  font-size: 15px;
+  font-weight: 650;
 }
 .icon-button {
   display: inline-grid;
@@ -636,9 +663,17 @@ ol {
   width: min(18rem, var(--radix-popover-content-available-width));
   border-radius: 12px;
   padding: 12px;
+  transform-origin: var(--radix-popover-content-transform-origin);
 }
 .connected-wallet {
   white-space: nowrap;
+}
+.connected-wallet .account-chevron {
+  color: var(--color-muted);
+  transition: transform 140ms var(--motion-ease-out);
+}
+.connected-wallet[aria-expanded='true'] .account-chevron {
+  transform: rotate(180deg);
 }
 .network-badge,
 .badge,
@@ -1301,7 +1336,7 @@ ol {
 }
 .call-card {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(13rem, 1fr) auto;
   align-items: center;
   gap: 16px;
   padding: 24px;
@@ -1357,10 +1392,12 @@ ol {
 }
 .call-result {
   display: flex;
-  justify-content: end;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+.call-actions .call-proof-actions {
+  justify-content: flex-end;
 }
 .call-card-revealed {
   animation: result-arrival 0.25s ease-out;
@@ -1421,6 +1458,10 @@ ol {
   border-radius: 50%;
   background: var(--glass-toolbar);
   box-shadow: var(--glass-highlight);
+  transition:
+    background-color 200ms var(--motion-ease-out),
+    color 200ms var(--motion-ease-out),
+    transform 200ms var(--motion-ease-out);
 }
 .wizard-step[aria-current='step'] {
   color: var(--action-label);
@@ -1480,6 +1521,9 @@ input[type='checkbox'] {
   background: var(--glass-toolbar);
   box-shadow: var(--glass-highlight);
   cursor: pointer;
+  transition:
+    background-color 150ms var(--motion-ease-out),
+    border-color 150ms var(--motion-ease-out);
 }
 input[type='checkbox']:checked {
   color: var(--glass-action-ink);
@@ -1493,6 +1537,40 @@ input[type='checkbox']:checked::after {
   border: solid currentColor;
   border-width: 0 0 2px 2px;
   transform: translateY(-1px) rotate(-45deg);
+}
+input[type='checkbox'][role='switch'] {
+  position: relative;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 26px;
+  border-radius: 99px;
+  background: var(--glass-base);
+  transition:
+    background-color 180ms var(--motion-ease-out),
+    border-color 180ms var(--motion-ease-out);
+}
+input[type='checkbox'][role='switch']::after {
+  content: '';
+  position: absolute;
+  inset: 2px auto auto 2px;
+  width: 20px;
+  height: 20px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--control);
+  box-shadow: 0 1px 3px var(--glass-shadow);
+  transform: translateX(0);
+  transition:
+    transform 180ms var(--motion-ease-out),
+    background-color 180ms var(--motion-ease-out);
+}
+input[type='checkbox'][role='switch']:checked {
+  background: var(--glass-action);
+  border-color: var(--glass-action-rim);
+}
+input[type='checkbox'][role='switch']:checked::after {
+  background: var(--glass-action-ink);
+  transform: translateX(18px);
 }
 .field {
   width: 100%;
@@ -1611,11 +1689,17 @@ input::-webkit-outer-spin-button {
   border-radius: 12px;
   background: var(--glass-toolbar);
   box-shadow: var(--glass-highlight);
+  transition:
+    border-color 150ms var(--motion-ease-out),
+    background-color 150ms var(--motion-ease-out),
+    color 150ms var(--motion-ease-out),
+    transform 130ms var(--motion-ease-out);
 }
 .direction-toggle button:active:not(:disabled),
 .stepper-button:active:not(:disabled),
 .ticker-choice:active:not(:disabled) {
   background: var(--glass-hover);
+  transform: scale(0.98);
 }
 .cutoff-field {
   min-width: 0;
@@ -1742,14 +1826,15 @@ input::-webkit-outer-spin-button {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  :is(.cutoff-calendar, .glass-select-menu)[data-state='open'] {
+  :is(.cutoff-calendar, .glass-select-menu, .wallet-choices)[data-state='open'] {
     animation: glass-menu-in 180ms var(--motion-ease-out);
   }
-  :is(.cutoff-calendar, .glass-select-menu)[data-state='closed'] {
+  :is(.cutoff-calendar, .glass-select-menu, .wallet-choices)[data-state='closed'] {
     animation: glass-menu-out 110ms var(--motion-ease-out) both;
     pointer-events: none;
   }
-  .leaderboard-results {
+  .leaderboard-results,
+  .simulation-feed {
     animation: leaderboard-results-in 160ms var(--motion-ease-out);
   }
   .calendar-grid tbody[data-travel] {
@@ -1963,7 +2048,7 @@ input::-webkit-outer-spin-button {
 }
 .simulation-controls {
   display: grid;
-  gap: 16px;
+  gap: 20px;
 }
 .simulation-ticker-menu {
   display: grid;
@@ -1971,7 +2056,7 @@ input::-webkit-outer-spin-button {
   width: min(280px, var(--radix-popover-content-available-width));
   max-height: var(--radix-popover-content-available-height);
   padding: 12px;
-  overflow: auto;
+  overflow: hidden;
 }
 .simulation-ticker-list {
   display: grid;
@@ -1979,6 +2064,7 @@ input::-webkit-outer-spin-button {
   gap: 4px 8px;
   max-height: 200px;
   overflow-y: auto;
+  overscroll-behavior: contain;
 }
 .simulation-ticker-list label {
   min-height: 36px;
@@ -1998,6 +2084,11 @@ input::-webkit-outer-spin-button {
   font-size: 14px;
   background: var(--glass-toolbar);
   box-shadow: var(--glass-highlight);
+  transition:
+    border-color 150ms var(--motion-ease-out),
+    background-color 150ms var(--motion-ease-out),
+    color 150ms var(--motion-ease-out),
+    transform 130ms var(--motion-ease-out);
 }
 .direction-toggle button[aria-pressed='true'],
 .ticker-choice[aria-pressed='true'] {
@@ -2101,6 +2192,7 @@ progress::-webkit-progress-bar {
 progress::-webkit-progress-value {
   background: var(--color-peach);
   border-radius: 99px;
+  transition: width 240ms var(--motion-ease-out);
 }
 progress::-moz-progress-bar {
   background: var(--color-peach);
@@ -2122,6 +2214,9 @@ progress::-moz-progress-bar {
   padding: 24px;
   border-bottom: 1px solid var(--color-line);
 }
+.simulation-panel-head > .glass-select-trigger {
+  margin-inline-start: auto;
+}
 .simulation-panel-head svg {
   color: var(--color-muted);
 }
@@ -2142,15 +2237,7 @@ progress::-moz-progress-bar {
   margin: 0;
 }
 .feed-event {
-  padding: 16px 24px;
-}
-.replay-event {
-  width: 100%;
-  text-align: start;
-  border-radius: 8px;
-}
-.replay-event:hover {
-  color: var(--color-accent);
+  padding: 10px 12px;
 }
 .feed-event + .feed-event,
 .simulation-score + .simulation-score {
@@ -2542,7 +2629,10 @@ progress::-moz-progress-bar {
     max-width: 100%;
   }
   .call-result {
-    justify-content: start;
+    align-items: flex-start;
+  }
+  .call-actions .call-proof-actions {
+    justify-content: flex-start;
   }
   .reveal-form {
     justify-items: start;
@@ -2638,10 +2728,18 @@ progress::-moz-progress-bar {
   *::after {
     scroll-behavior: auto !important;
     animation: none !important;
-    transition-property: none !important;
+    transition-property: opacity, background-color, border-color, color !important;
   }
-  .button:active {
+  .button:active,
+  .direction-toggle button:active,
+  .stepper-button:active,
+  .ticker-choice:active,
+  .account-action:active,
+  .replay-event:active {
     transform: none !important;
+  }
+  .route-page-exiting {
+    will-change: auto;
   }
   .appearance-toggle .appearance-lens,
   .appearance-toggle .appearance-lens::before,
@@ -2796,21 +2894,21 @@ progress::-moz-progress-bar {
   box-shadow: inset 0 0 0 1px var(--color-line);
 }
 .account-panel {
-  --material: var(--glass-panel);
+  --material: color-mix(in srgb, var(--glass-panel) 28%, var(--control));
+  --glass-blur: 24px;
   --glass-solid: var(--control);
   position: absolute;
   inset: calc(100% + 8px) 0 auto auto;
-  z-index: 2;
+  z-index: 40;
   width: min(286px, calc(100vw - 52px));
   max-height: calc(100dvh - 90px);
   overflow: auto;
+  overscroll-behavior: contain;
   padding: 8px;
-  border: 1px solid var(--color-line);
-  border-top-color: var(--glass-rim);
   border-radius: 20px;
-  background: color-mix(in srgb, var(--glass-panel) 40%, var(--control));
-  backdrop-filter: blur(24px) saturate(160%);
-  box-shadow: 0 16px 40px rgb(0 0 0 / 14%);
+}
+.account-panel::before {
+  inset: 0;
 }
 .account-summary {
   display: grid;
@@ -2850,9 +2948,17 @@ progress::-moz-progress-bar {
   border-radius: 12px;
   text-align: left;
   font-size: 14px;
+  transition:
+    background-color 140ms var(--motion-ease-out),
+    box-shadow 140ms var(--motion-ease-out),
+    transform 110ms var(--motion-ease-out);
 }
 .account-action:hover {
-  background: var(--hover);
+  background: var(--glass-hover);
+  box-shadow: var(--glass-highlight);
+}
+.account-action:active {
+  transform: scale(0.985);
 }
 
 .board-tools,
@@ -2883,7 +2989,7 @@ progress::-moz-progress-bar {
 .tipster-search .field {
   padding-left: 40px;
   border-radius: 99px;
-  background: var(--color-grouped);
+  background: var(--glass-toolbar);
 }
 .trust-value {
   display: inline-block;
@@ -2908,7 +3014,8 @@ progress::-moz-progress-bar {
   font-weight: 550;
 }
 .trust-badges li:not([class]) {
-  background: var(--color-surface);
+  background: var(--glass-hover);
+  box-shadow: var(--glass-highlight);
   color: var(--color-muted);
 }
 .trust-summary {
@@ -2975,15 +3082,21 @@ progress::-moz-progress-bar {
   padding: 16px;
   border: 1px solid var(--color-line);
   border-radius: 16px;
-  background: var(--color-grouped);
+  background: var(--glass-fill);
+  box-shadow: var(--glass-highlight);
   overflow-wrap: anywhere;
 }
 .proof-record > div {
   max-width: 100%;
 }
 .proof-verification {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   padding: 8px 12px;
+  border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
   border-radius: 12px;
+  box-shadow: var(--glass-highlight);
   font-size: 14px;
 }
 .proof-verification:empty {
@@ -2992,9 +3105,6 @@ progress::-moz-progress-bar {
 .proof-share {
   padding-top: 16px;
   border-top: 1px solid var(--color-line);
-}
-.proof-share .button-primary {
-  font-size: 14px;
 }
 
 @media (min-width: 601px) and (max-width: 900px) {
@@ -3057,16 +3167,5 @@ progress::-moz-progress-bar {
   }
   .account-panel {
     width: min(286px, calc(100vw - 90px));
-  }
-}
-@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  .account-panel {
-    background: var(--control);
-    backdrop-filter: none;
-  }
-}
-@supports not (backdrop-filter: blur(1px)) {
-  .account-panel {
-    background: var(--control);
   }
 }

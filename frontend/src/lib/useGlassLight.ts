@@ -13,19 +13,29 @@ export function useGlassLight() {
     let tilting = false
     let frame = 0
     let latest: PointerEvent | undefined
+    let lastMouseX = ''
+    let lastMouseY = ''
+    let lastTiltX = ''
+    let lastTiltY = ''
 
     function releaseTilt(surface: HTMLElement) {
-      surface.style.removeProperty('--tilt-x')
-      surface.style.removeProperty('--tilt-y')
-      surface.removeAttribute('data-tilting')
+      if (surface.isConnected) {
+        surface.style.removeProperty('--tilt-x')
+        surface.style.removeProperty('--tilt-y')
+        surface.removeAttribute('data-tilting')
+      }
+      lastTiltX = ''
+      lastTiltY = ''
       tilting = false
     }
 
     function release() {
       if (!active) return
       // Keep the last light position while its opacity fades.
-      active.style.removeProperty('--glow-opacity')
+      if (active.isConnected) active.style.removeProperty('--glow-opacity')
       if (tilting) releaseTilt(active)
+      lastMouseX = ''
+      lastMouseY = ''
       active = undefined
     }
 
@@ -42,7 +52,8 @@ export function useGlassLight() {
       if (
         !event ||
         !(event.target instanceof Element) ||
-        !event.target.isConnected
+        !event.target.isConnected ||
+        event.target.closest('.route-page-exiting')
       ) {
         reset()
         return
@@ -63,18 +74,34 @@ export function useGlassLight() {
       }
       const x = Math.max(0, Math.min(1, (event.clientX - bounds.left) / bounds.width))
       const y = Math.max(0, Math.min(1, (event.clientY - bounds.top) / bounds.height))
+      const mx = `${(x * 100).toFixed(1)}%`
+      const my = `${(y * 100).toFixed(1)}%`
 
       if (surface !== active) {
         release()
         active = surface
         surface.style.setProperty('--glow-opacity', '1')
       }
-      surface.style.setProperty('--mouse-x', `${(x * 100).toFixed(1)}%`)
-      surface.style.setProperty('--mouse-y', `${(y * 100).toFixed(1)}%`)
+      if (mx !== lastMouseX) {
+        lastMouseX = mx
+        surface.style.setProperty('--mouse-x', mx)
+      }
+      if (my !== lastMouseY) {
+        lastMouseY = my
+        surface.style.setProperty('--mouse-y', my)
+      }
 
       if (tilts && !event.buttons && !event.target.closest('.chart-inspect')) {
-        surface.style.setProperty('--tilt-x', (x * 2 - 1).toFixed(3))
-        surface.style.setProperty('--tilt-y', (y * 2 - 1).toFixed(3))
+        const tx = (x * 2 - 1).toFixed(3)
+        const ty = (y * 2 - 1).toFixed(3)
+        if (tx !== lastTiltX) {
+          lastTiltX = tx
+          surface.style.setProperty('--tilt-x', tx)
+        }
+        if (ty !== lastTiltY) {
+          lastTiltY = ty
+          surface.style.setProperty('--tilt-y', ty)
+        }
         if (!tilting) surface.setAttribute('data-tilting', '')
         tilting = true
       } else if (tilting) {

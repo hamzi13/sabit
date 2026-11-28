@@ -1,4 +1,5 @@
 import { AlertTriangle, CircleCheck, Download } from 'lucide-react'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { encryptBackup, MIN_BACKUP_PASSWORD_LENGTH } from '../lib/backupCrypto'
@@ -28,6 +29,7 @@ export function SealReceiptPanel({ receipt, onReady, onReset }: {
 }) {
   const navigate = useNavigate()
   const heading = useRef<HTMLHeadingElement>(null)
+  const reduce = Boolean(useReducedMotion())
   const [protect, setProtect] = useState(false)
   const [downloaded, setDownloaded] = useState(false)
   const [acknowledged, setAcknowledged] = useState(false)
@@ -89,18 +91,27 @@ export function SealReceiptPanel({ receipt, onReady, onReset }: {
           <input type="checkbox" checked={protect} disabled={downloading} onChange={(event) => { setProtect(event.target.checked); setError('') }} />
           Protect with a password
         </label>
-        {protect && (
-          <div className="input-grid">
-            <label>
-              <span className="field-label">Password (at least 8 characters)</span>
-              <input name="password" className="field" type="password" autoComplete="new-password" minLength={MIN_BACKUP_PASSWORD_LENGTH} required />
-            </label>
-            <label>
-              <span className="field-label">Confirm password</span>
-              <input name="confirm" className="field" type="password" autoComplete="new-password" required />
-            </label>
-          </div>
-        )}
+        <AnimatePresence initial={false}>
+          {protect && (
+            <motion.div
+              key="backup-password-fields"
+              className="input-grid"
+              initial={reduce ? { opacity: 0 } : { opacity: 0, y: -4 }}
+              animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0 }}
+              exit={reduce ? { opacity: 0 } : { opacity: 0, y: -4 }}
+              transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
+            >
+              <label>
+                <span className="field-label">Password (at least 8 characters)</span>
+                <input name="password" className="field" type="password" autoComplete="new-password" minLength={MIN_BACKUP_PASSWORD_LENGTH} required />
+              </label>
+              <label>
+                <span className="field-label">Confirm password</span>
+                <input name="confirm" className="field" type="password" autoComplete="new-password" required />
+              </label>
+            </motion.div>
+          )}
+        </AnimatePresence>
         {error && <p className="field-error" role="alert">{error}</p>}
         <div className="form-actions">
           <Button type="submit" disabled={downloading}><Download size={16} aria-hidden="true" />{downloading ? 'Protecting backup…' : 'Download backup'}</Button>

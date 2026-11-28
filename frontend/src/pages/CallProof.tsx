@@ -1,4 +1,4 @@
-import { ExternalLink, Fingerprint } from 'lucide-react'
+import { AlertCircle, CircleCheck, ExternalLink, Fingerprint } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { AIBadge } from '../components/AIBadge'
@@ -18,10 +18,10 @@ import { useRequest } from '../lib/useRequest'
 import type { CallProofDetails } from '../types'
 
 const verificationMessage = {
-  match: '✅ Matches the seal: this call was made before the deadline and never edited',
-  contract: 'Verified by the contract at reveal',
+  match: 'Matches the seal: this call was made before the deadline and never edited.',
+  contract: 'Verified by the contract at reveal.',
   mismatch: 'The transaction data did not match the seal.',
-  demo: '✅ Matches the seal (mock verification)',
+  demo: 'Matches the seal (mock verification).',
 }
 
 function ProofTransactions({ proof }: { proof: CallProofDetails }) {
@@ -56,7 +56,14 @@ function ProofTransactions({ proof }: { proof: CallProofDetails }) {
             {result === 'pending' ? 'Verifying…' : 'Verify it yourself'}
           </button>
           <p role="status" className={result === 'mismatch' ? 'proof-verification tone-red' : 'proof-verification tone-green'}>
-            {result && result !== 'pending' && verificationMessage[result]}
+            {result && result !== 'pending' && (
+              <>
+                {result === 'mismatch'
+                  ? <AlertCircle size={16} aria-hidden="true" />
+                  : <CircleCheck size={16} aria-hidden="true" />}
+                <span>{verificationMessage[result]}</span>
+              </>
+            )}
           </p>
         </>
       )}

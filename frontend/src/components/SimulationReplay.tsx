@@ -1,4 +1,4 @@
-import { Activity, ArrowDownRight, ArrowUpRight, Bot, ChartNoAxesColumnIncreasing, CircleCheck, Pause, Play, RotateCcw, Trophy } from 'lucide-react'
+import { Activity, ArrowDownRight, ArrowUpRight, Bot, ChartNoAxesColumnIncreasing, ChevronRight, CircleCheck, Pause, Play, RotateCcw, Trophy } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { getSimulationCallChart, getSimulationOptions, getSupportedSimulationDays, startSimulation, type SimulationEvent, type SimulationRun } from '../lib/api'
 import { errorMessage, formatAccuracy } from '../lib/format'
@@ -156,6 +156,7 @@ export function SimulationReplay() {
                         {event.targetPct}%
                       </span>}
                       {event.type === 'SCORED' && <ScoreVerdict result={event.result ?? null} stock={event.stock} />}
+                      <ChevronRight className="replay-event-chevron" size={15} aria-hidden="true" />
                     </span>
                   </button>
                 </li>

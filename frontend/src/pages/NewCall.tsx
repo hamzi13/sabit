@@ -5,6 +5,7 @@ import {
   LoaderCircle,
   LockKeyhole,
 } from 'lucide-react'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { useChainGuard } from '../components/ChainGuard'
 import { SealConfirmation } from '../components/SealConfirmation'
@@ -67,6 +68,7 @@ const quickDeadlines = [
 export function NewCall() {
   const { address } = useWallet()
   const blockedReason = useChainGuard()
+  const reduce = Boolean(useReducedMotion())
   const loadRegistration = useCallback(
     () => getRegistration(address ?? ''),
     [address],
@@ -269,18 +271,39 @@ export function NewCall() {
         ))}
       </ol>
 
-      {receipt ? (
-        <SealReceiptPanel key={receipt.callId} receipt={receipt} onReady={setBackupReady} onReset={reset} />
-      ) : confirmation ? (
-        <SealConfirmation {...confirmation} sealing={sealing} error={sealError} blockedReason={blockedReason}
-          onBack={() => { setConfirmation(null); setSealError('') }} onSeal={handleSeal} />
-      ) : needsRegistration ? (
-        <form
-          key={address}
-          className="surface form-panel draft-form liquid-glass glass-wash"
-          data-glass
-          onSubmit={handleRegister}
-        >
+      <AnimatePresence mode="wait" initial={false}>
+        {receipt ? (
+          <motion.div
+            key="step-receipt"
+            initial={reduce ? { opacity: 0 } : { opacity: 0, y: 8 }}
+            animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0 }}
+            exit={reduce ? { opacity: 0 } : { opacity: 0, y: -6 }}
+            transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
+          >
+            <SealReceiptPanel key={receipt.callId} receipt={receipt} onReady={setBackupReady} onReset={reset} />
+          </motion.div>
+        ) : confirmation ? (
+          <motion.div
+            key="step-confirm"
+            initial={reduce ? { opacity: 0 } : { opacity: 0, y: 8 }}
+            animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0 }}
+            exit={reduce ? { opacity: 0 } : { opacity: 0, y: -6 }}
+            transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
+          >
+            <SealConfirmation {...confirmation} sealing={sealing} error={sealError} blockedReason={blockedReason}
+              onBack={() => { setConfirmation(null); setSealError('') }} onSeal={handleSeal} />
+          </motion.div>
+        ) : needsRegistration ? (
+          <motion.form
+            key={`step-register-${address ?? 'none'}`}
+            className="surface form-panel draft-form liquid-glass glass-wash"
+            data-glass
+            onSubmit={handleRegister}
+            initial={reduce ? { opacity: 0 } : { opacity: 0, y: 8 }}
+            animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0 }}
+            exit={reduce ? { opacity: 0 } : { opacity: 0, y: -6 }}
+            transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
+          >
           <h2 className="subheading">Pick your tipster name</h2>
           <label>
             <span className="field-label">Tipster name</span>
@@ -330,9 +353,16 @@ export function NewCall() {
               </span>
             )}
           </div>
-        </form>
-      ) : (
-        <div className="form-flow">
+          </motion.form>
+        ) : (
+          <motion.div
+            key="step-draft"
+            className="form-flow"
+            initial={reduce ? { opacity: 0 } : { opacity: 0, y: 8 }}
+            animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0 }}
+            exit={reduce ? { opacity: 0 } : { opacity: 0, y: -6 }}
+            transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
+          >
           {justRegistered && registrationTx && (
             <div className="surface panel-message liquid-glass glass-wash" role="status" data-glass>
               <p>Registration confirmed</p>
@@ -389,13 +419,19 @@ export function NewCall() {
             )}
           </section>
 
-          {showDraft && draft && options && (
-            <form
-              className="surface form-panel draft-review liquid-glass glass-wash"
-              data-glass
-              onSubmit={reviewSeal}
-              aria-labelledby="draft-title"
-            >
+          <AnimatePresence initial={false}>
+            {showDraft && draft && options && (
+              <motion.form
+                key="draft-review-form"
+                className="surface form-panel draft-review liquid-glass glass-wash"
+                data-glass
+                onSubmit={reviewSeal}
+                aria-labelledby="draft-title"
+                initial={reduce ? { opacity: 0 } : { opacity: 0, y: 10 }}
+                animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0 }}
+                exit={reduce ? { opacity: 0 } : { opacity: 0, y: -6 }}
+                transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
+              >
               <div>
                 <h2 id="draft-title" className="subheading">
                   Review and seal
@@ -592,10 +628,12 @@ export function NewCall() {
                   {previewing ? 'Preparing confirmation…' : 'Seal prediction'}
                 </button>
               </div>
-            </form>
-          )}
-        </div>
-      )}
+              </motion.form>
+            )}
+          </AnimatePresence>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </main>
   )
 }
