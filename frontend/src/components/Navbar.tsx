@@ -6,6 +6,7 @@ import { useWallet } from '../context/WalletContext'
 import { shortAddress } from '../lib/format'
 import { Brand } from './Brand'
 import { WalletButton } from './WalletButton'
+import { Appearance } from './Appearance'
 
 const navItems = [
   { to: '/', label: 'Leaderboard', icon: LayoutList },
@@ -20,7 +21,7 @@ export function Navbar() {
 
   return (
     <header className="site-header">
-      <div className="container-wide nav-layout liquid-glass" data-glass>
+      <div className="nav-layout liquid-glass">
         <Brand />
         <nav aria-label="Main navigation" className="main-nav">
           {navItems.map(({ to, label, icon: Icon }) => (
@@ -71,6 +72,7 @@ export function Navbar() {
           )}
         </div>
       </div>
+      <Appearance />
     </header>
   )
 }

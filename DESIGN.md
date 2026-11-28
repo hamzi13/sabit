@@ -9,17 +9,18 @@ updated direction is implemented as an interactive preview, not a pixel copy.
 
 Cool grey #E8EBF0 canvas with soft blue and white light pools, #F5F5F7 solid
 surfaces, #FBFBFD grouped surfaces, #1D1D1F ink, #5C6069 secondary text,
-#0071E3 actions and #0077ED hover. Dark appearance uses a #101219 canvas,
-#1C1C1E solid surfaces, #2C2C2E controls and #F5F5F7 ink. Semantic status
-colors have darker text variants for contrast on light backgrounds.
+#0071E3 actions and #0077ED hover. Dark appearance uses a true-black #000000
+canvas, neutral charcoal surfaces, #FAFAFA ink and light-gray actions. Neutral
+white and gray reflections define the glass edges. Semantic status colors adapt
+to each appearance for contrast.
 
 Floating navigation, dropdown menus, and sheets use denser glass. The landing
 panels, simulation panels, call cards, and form panels use quieter frosted glass.
 Broad surfaces use diffuse reflections. Narrow controls retain a sharper rim.
 Smoked glass ink is reserved for the landing display titles, ticker and metrics.
 Provide solid materials for reduced transparency and increased contrast. Use system
-typography, 8pt spacing, 16–20px content radii, 44px interactive targets and visible
-blue keyboard focus.
+typography, 8pt spacing, 16–20px content radii, 44px interactive targets and
+high-contrast keyboard focus.
 
 ## Motion thesis
 

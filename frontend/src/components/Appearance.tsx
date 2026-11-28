@@ -1,52 +1,93 @@
-import { Monitor, Moon, Sun } from 'lucide-react'
-import { useEffect, useState } from 'react'
-import { GlassSelect } from './GlassSelect'
+import { Moon, Sun } from 'lucide-react'
+import { Toggle } from 'radix-ui'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
+import { Tooltip } from './ui'
 
-type Theme = 'light' | 'dark' | 'system'
-const themes = [
-  { value: 'light', label: 'Light' },
-  { value: 'dark', label: 'Dark' },
-  { value: 'system', label: 'System' },
-] as const
+const storageKey = 'sabit:appearance'
+const darkScheme = '(prefers-color-scheme: dark)'
+
+function savedAppearance() {
+  try {
+    const value = localStorage.getItem(storageKey)
+    if (value === 'dark' || value === 'system') return value
+  } catch {
+    // The toggle still works for the current session.
+  }
+  return 'light'
+}
 
 export function Appearance() {
-  const [theme, setTheme] = useState<Theme>(() => {
-    try {
-      const value = localStorage.getItem('sabit:appearance')
-      return value === 'dark' || value === 'system' ? value : 'light'
-    } catch {
-      return 'light'
-    }
-  })
+  const [theme, setTheme] = useState(savedAppearance)
+  const [systemDark, setSystemDark] = useState(() => matchMedia(darkScheme).matches)
+  const activeTransition = useRef<ViewTransition | null>(null)
+  const dark = theme === 'dark' || (theme === 'system' && systemDark)
+
   useEffect(() => {
-    const media = matchMedia('(prefers-color-scheme: dark)')
-    const update = () => {
-      const resolvedTheme =
-        theme === 'system' ? (media.matches ? 'dark' : 'light') : theme
-      document.documentElement.dataset.theme = resolvedTheme
-      document.querySelector('meta[name="theme-color"]')?.setAttribute(
-        'content',
-        resolvedTheme === 'dark' ? '#101219' : '#e8ebf0',
-      )
-    }
-    update()
-    try {
-      localStorage.setItem('sabit:appearance', theme)
-    } catch {
-      /* Session setting remains usable. */
-    }
+    if (theme !== 'system') return
+    const media = matchMedia(darkScheme)
+    const update = () => setSystemDark(media.matches)
     media.addEventListener('change', update)
+    update()
     return () => media.removeEventListener('change', update)
   }, [theme])
-  const Icon = theme === 'light' ? Sun : theme === 'dark' ? Moon : Monitor
+
+  useLayoutEffect(() => {
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+    document.querySelector('meta[name="theme-color"]')?.setAttribute(
+      'content',
+      dark ? '#000000' : '#e8ebf0',
+    )
+  }, [dark])
+
+  function changeAppearance(pressed: boolean) {
+    const next = pressed ? 'dark' : 'light'
+    try {
+      localStorage.setItem(storageKey, next)
+    } catch {
+      // The toggle still works for the current session.
+    }
+
+    const current = activeTransition.current
+    if (current) {
+      activeTransition.current = null
+      current.skipTransition()
+    }
+    if (
+      current ||
+      !document.startViewTransition ||
+      matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      setTheme(next)
+      return
+    }
+
+    const transition = document.startViewTransition(() => {
+      // Commit the palette and icon before the browser captures the new view.
+      if (activeTransition.current === transition) flushSync(() => setTheme(next))
+    })
+    activeTransition.current = transition
+
+    const clearTransition = () => {
+      if (activeTransition.current === transition) activeTransition.current = null
+    }
+    void transition.finished.then(clearTransition, clearTransition)
+  }
+
   return (
-    <GlassSelect
-      label="Appearance"
-      value={theme}
-      options={themes}
-      onValueChange={setTheme}
-      compact
-      icon={<Icon size={17} aria-hidden="true" />}
-    />
+    <Tooltip label={dark ? 'Switch to light mode' : 'Switch to dark mode'}>
+      <Toggle.Root
+        type="button"
+        className="appearance-toggle liquid-glass"
+        aria-label="Dark mode"
+        pressed={dark}
+        onPressedChange={changeAppearance}
+      >
+        <span className="appearance-lens" aria-hidden="true">
+          <Sun className="appearance-sun" size={21} />
+          <Moon className="appearance-moon" size={21} />
+        </span>
+      </Toggle.Root>
+    </Tooltip>
   )
 }

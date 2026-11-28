@@ -9,24 +9,31 @@ export function useGlassLight() {
   useEffect(() => {
     const pointer = matchMedia(finePointer)
     const accessibility = matchMedia(staticMaterial)
-    const active = new Set<HTMLElement>()
+    let active: HTMLElement | undefined
+    let tilting = false
     let frame = 0
     let latest: PointerEvent | undefined
 
-    function release(surface: HTMLElement) {
-      // Keep the last light position while its opacity fades.
-      surface.style.removeProperty('--glow-opacity')
+    function releaseTilt(surface: HTMLElement) {
       surface.style.removeProperty('--tilt-x')
       surface.style.removeProperty('--tilt-y')
       surface.removeAttribute('data-tilting')
+      tilting = false
+    }
+
+    function release() {
+      if (!active) return
+      // Keep the last light position while its opacity fades.
+      active.style.removeProperty('--glow-opacity')
+      if (tilting) releaseTilt(active)
+      active = undefined
     }
 
     function reset() {
       cancelAnimationFrame(frame)
       frame = 0
       latest = undefined
-      active.forEach(release)
-      active.clear()
+      release()
     }
 
     function paint() {
@@ -41,45 +48,43 @@ export function useGlassLight() {
         return
       }
 
-      const updates = []
-      for (
-        let hit = event.target.closest<HTMLElement>(glassTarget);
-        hit;
-        hit = hit.parentElement?.closest<HTMLElement>(glassTarget) ?? null
-      ) {
-        const tilts = hit.hasAttribute('data-glass-hit')
-        const surface = tilts ? hit.firstElementChild : hit
-        if (!(surface instanceof HTMLElement)) continue
-        const bounds = hit.getBoundingClientRect()
-        if (!bounds.width || !bounds.height) continue
-        const x = Math.max(0, Math.min(1, (event.clientX - bounds.left) / bounds.width))
-        const y = Math.max(0, Math.min(1, (event.clientY - bounds.top) / bounds.height))
-        const tilt =
-          tilts && !event.buttons && !event.target.closest('.chart-inspect')
-        updates.push({ surface, x, y, tilt })
+      const hit = event.target.closest<HTMLElement>(glassTarget)
+      const tilts = hit?.hasAttribute('data-glass-hit')
+      const surface = tilts ? hit?.firstElementChild : hit
+      if (!hit || !(surface instanceof HTMLElement)) {
+        release()
+        return
       }
 
-      for (const surface of active) {
-        if (updates.some((update) => update.surface === surface)) continue
-        release(surface)
-        active.delete(surface)
+      const bounds = hit.getBoundingClientRect()
+      if (!bounds.width || !bounds.height) {
+        release()
+        return
       }
+      const x = Math.max(0, Math.min(1, (event.clientX - bounds.left) / bounds.width))
+      const y = Math.max(0, Math.min(1, (event.clientY - bounds.top) / bounds.height))
 
-      for (const { surface, x, y, tilt } of updates) {
-        surface.style.setProperty('--mouse-x', `${(x * 100).toFixed(1)}%`)
-        surface.style.setProperty('--mouse-y', `${(y * 100).toFixed(1)}%`)
+      if (surface !== active) {
+        release()
+        active = surface
         surface.style.setProperty('--glow-opacity', '1')
-        if (tilt) {
-          surface.style.setProperty('--tilt-x', (x * 2 - 1).toFixed(3))
-          surface.style.setProperty('--tilt-y', (y * 2 - 1).toFixed(3))
-          surface.setAttribute('data-tilting', '')
-        }
-        active.add(surface)
+      }
+      surface.style.setProperty('--mouse-x', `${(x * 100).toFixed(1)}%`)
+      surface.style.setProperty('--mouse-y', `${(y * 100).toFixed(1)}%`)
+
+      if (tilts && !event.buttons && !event.target.closest('.chart-inspect')) {
+        surface.style.setProperty('--tilt-x', (x * 2 - 1).toFixed(3))
+        surface.style.setProperty('--tilt-y', (y * 2 - 1).toFixed(3))
+        if (!tilting) surface.setAttribute('data-tilting', '')
+        tilting = true
+      } else if (tilting) {
+        releaseTilt(surface)
       }
     }
 
     function track(event: PointerEvent) {
       if (event.pointerType !== 'mouse') return
+      if (!active && !frame && (!(event.target instanceof Element) || !event.target.closest(glassTarget))) return
       latest = event
       if (!frame) frame = requestAnimationFrame(paint)
     }
