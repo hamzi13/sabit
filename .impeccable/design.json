@@ -1,0 +1,1020 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-28T01:59:05Z",
+  "title": "Design System: Sabit",
+  "extensions": {
+    "colorMeta": {
+      "board-amber": {
+        "role": "primary",
+        "displayName": "Board Amber",
+        "canonical": "#ffb547",
+        "purpose": "The one action colour: primary fills, first rank, progress, brand mark, selection.",
+        "tonalRamp": [
+          "oklch(15% 0.068 73)",
+          "oklch(25% 0.088 73)",
+          "oklch(35% 0.108 73)",
+          "oklch(45% 0.128 73)",
+          "oklch(55% 0.149 73)",
+          "oklch(65% 0.128 73)",
+          "oklch(80% 0.098 73)",
+          "oklch(95% 0.068 73)"
+        ],
+        "oklch": "oklch(82.4% 0.149 73)"
+      },
+      "amber-signal": {
+        "role": "primary",
+        "displayName": "Amber Signal",
+        "canonical": "#ffc56b",
+        "purpose": "Night primary hover, amber state text (sealed, countdown, notices) and night focus ring.",
+        "tonalRamp": [
+          "oklch(15% 0.057 77)",
+          "oklch(25% 0.075 77)",
+          "oklch(35% 0.092 77)",
+          "oklch(45% 0.109 77)",
+          "oklch(55% 0.126 77)",
+          "oklch(65% 0.109 77)",
+          "oklch(80% 0.083 77)",
+          "oklch(95% 0.057 77)"
+        ],
+        "oklch": "oklch(85.8% 0.126 77)"
+      },
+      "amber-ink": {
+        "role": "primary",
+        "displayName": "Amber Ink",
+        "canonical": "#1b1204",
+        "purpose": "Text and glyphs on any amber fill, both modes.",
+        "tonalRamp": [
+          "oklch(15% 0.014 79)",
+          "oklch(25% 0.018 79)",
+          "oklch(35% 0.022 79)",
+          "oklch(45% 0.026 79)",
+          "oklch(55% 0.030 79)",
+          "oklch(65% 0.026 79)",
+          "oklch(80% 0.020 79)",
+          "oklch(95% 0.014 79)"
+        ],
+        "oklch": "oklch(19.0% 0.030 79)"
+      },
+      "board-amber-day": {
+        "role": "primary",
+        "displayName": "Day Amber",
+        "canonical": "#f5a623",
+        "purpose": "Day-mode primary fill; hover lifts to Board Amber.",
+        "tonalRamp": [
+          "oklch(15% 0.072 73)",
+          "oklch(25% 0.094 73)",
+          "oklch(35% 0.115 73)",
+          "oklch(45% 0.137 73)",
+          "oklch(55% 0.159 73)",
+          "oklch(65% 0.137 73)",
+          "oklch(80% 0.105 73)",
+          "oklch(95% 0.072 73)"
+        ],
+        "oklch": "oklch(78.4% 0.159 73)"
+      },
+      "amber-signal-day": {
+        "role": "primary",
+        "displayName": "Day Amber Signal",
+        "canonical": "#8a5200",
+        "purpose": "Day-mode amber text and state colour.",
+        "tonalRamp": [
+          "oklch(15% 0.050 66)",
+          "oklch(25% 0.065 66)",
+          "oklch(35% 0.080 66)",
+          "oklch(45% 0.095 66)",
+          "oklch(55% 0.110 66)",
+          "oklch(65% 0.095 66)",
+          "oklch(80% 0.072 66)",
+          "oklch(95% 0.050 66)"
+        ],
+        "oklch": "oklch(49.2% 0.110 66)"
+      },
+      "focus-day": {
+        "role": "primary",
+        "displayName": "Day Focus Amber",
+        "canonical": "#9a5c00",
+        "purpose": "Day-mode focus outline.",
+        "tonalRamp": [
+          "oklch(15% 0.054 66)",
+          "oklch(25% 0.070 66)",
+          "oklch(35% 0.086 66)",
+          "oklch(45% 0.103 66)",
+          "oklch(55% 0.119 66)",
+          "oklch(65% 0.103 66)",
+          "oklch(80% 0.078 66)",
+          "oklch(95% 0.054 66)"
+        ],
+        "oklch": "oklch(53.3% 0.119 66)"
+      },
+      "night-ground": {
+        "role": "neutral",
+        "displayName": "Hall Night",
+        "canonical": "#050d0a",
+        "purpose": "Night canvas under the fixed board glow; browser theme colour.",
+        "tonalRamp": [
+          "oklch(15% 0.007 171)",
+          "oklch(25% 0.009 171)",
+          "oklch(35% 0.011 171)",
+          "oklch(45% 0.013 171)",
+          "oklch(55% 0.015 171)",
+          "oklch(65% 0.013 171)",
+          "oklch(80% 0.010 171)",
+          "oklch(95% 0.007 171)"
+        ],
+        "oklch": "oklch(14.9% 0.015 171)"
+      },
+      "night-surface": {
+        "role": "neutral",
+        "displayName": "Night Glass Solid",
+        "canonical": "#0f1d17",
+        "purpose": "Opaque fallback for every glass surface at night.",
+        "tonalRamp": [
+          "oklch(15% 0.010 166)",
+          "oklch(25% 0.014 166)",
+          "oklch(35% 0.017 166)",
+          "oklch(45% 0.020 166)",
+          "oklch(55% 0.023 166)",
+          "oklch(65% 0.020 166)",
+          "oklch(80% 0.015 166)",
+          "oklch(95% 0.010 166)"
+        ],
+        "oklch": "oklch(21.6% 0.023 166)"
+      },
+      "night-ink": {
+        "role": "neutral",
+        "displayName": "Night Ink",
+        "canonical": "#e8f1ec",
+        "purpose": "Primary text and predicted-direction ink.",
+        "tonalRamp": [
+          "oklch(15% 0.005 162)",
+          "oklch(25% 0.007 162)",
+          "oklch(35% 0.008 162)",
+          "oklch(45% 0.010 162)",
+          "oklch(55% 0.012 162)",
+          "oklch(65% 0.010 162)",
+          "oklch(80% 0.008 162)",
+          "oklch(95% 0.005 162)"
+        ],
+        "oklch": "oklch(95.0% 0.012 162)"
+      },
+      "night-muted": {
+        "role": "neutral",
+        "displayName": "Night Muted",
+        "canonical": "#9fb5a9",
+        "purpose": "Secondary text, labels, inactive nav.",
+        "tonalRamp": [
+          "oklch(15% 0.013 162)",
+          "oklch(25% 0.018 162)",
+          "oklch(35% 0.022 162)",
+          "oklch(45% 0.026 162)",
+          "oklch(55% 0.030 162)",
+          "oklch(65% 0.026 162)",
+          "oklch(80% 0.020 162)",
+          "oklch(95% 0.013 162)"
+        ],
+        "oklch": "oklch(75.3% 0.030 162)"
+      },
+      "night-line": {
+        "role": "neutral",
+        "displayName": "Night Line",
+        "canonical": "rgb(214 245 228 / 10%)",
+        "purpose": "Hairline dividers.",
+        "tonalRamp": [
+          "rgb(214 245 228 / 4%)",
+          "rgb(214 245 228 / 6%)",
+          "rgb(214 245 228 / 9%)",
+          "rgb(214 245 228 / 11%)",
+          "rgb(214 245 228 / 13%)",
+          "rgb(214 245 228 / 16%)",
+          "rgb(214 245 228 / 24%)",
+          "rgb(214 245 228 / 32%)"
+        ]
+      },
+      "night-glass": {
+        "role": "neutral",
+        "displayName": "Night Glass",
+        "canonical": "rgb(17 33 26 / 56%)",
+        "purpose": "Resting glass panels.",
+        "tonalRamp": [
+          "rgb(17 33 26 / 4%)",
+          "rgb(17 33 26 / 6%)",
+          "rgb(17 33 26 / 9%)",
+          "rgb(17 33 26 / 11%)",
+          "rgb(17 33 26 / 13%)",
+          "rgb(17 33 26 / 16%)",
+          "rgb(17 33 26 / 24%)",
+          "rgb(17 33 26 / 32%)"
+        ]
+      },
+      "night-glass-strong": {
+        "role": "neutral",
+        "displayName": "Night Glass Strong",
+        "canonical": "rgb(13 27 21 / 86%)",
+        "purpose": "Scrolled nav, sheets, dialogs, menus, tooltips, tab bar.",
+        "tonalRamp": [
+          "rgb(13 27 21 / 4%)",
+          "rgb(13 27 21 / 6%)",
+          "rgb(13 27 21 / 9%)",
+          "rgb(13 27 21 / 11%)",
+          "rgb(13 27 21 / 13%)",
+          "rgb(13 27 21 / 16%)",
+          "rgb(13 27 21 / 24%)",
+          "rgb(13 27 21 / 32%)"
+        ]
+      },
+      "night-control": {
+        "role": "neutral",
+        "displayName": "Night Control",
+        "canonical": "rgb(220 255 236 / 6%)",
+        "purpose": "Control rest wash.",
+        "tonalRamp": [
+          "rgb(220 255 236 / 4%)",
+          "rgb(220 255 236 / 6%)",
+          "rgb(220 255 236 / 9%)",
+          "rgb(220 255 236 / 11%)",
+          "rgb(220 255 236 / 13%)",
+          "rgb(220 255 236 / 16%)",
+          "rgb(220 255 236 / 24%)",
+          "rgb(220 255 236 / 32%)"
+        ]
+      },
+      "night-control-hover": {
+        "role": "neutral",
+        "displayName": "Night Control Hover",
+        "canonical": "rgb(220 255 236 / 11%)",
+        "purpose": "Control hover wash.",
+        "tonalRamp": [
+          "rgb(220 255 236 / 4%)",
+          "rgb(220 255 236 / 6%)",
+          "rgb(220 255 236 / 9%)",
+          "rgb(220 255 236 / 11%)",
+          "rgb(220 255 236 / 13%)",
+          "rgb(220 255 236 / 16%)",
+          "rgb(220 255 236 / 24%)",
+          "rgb(220 255 236 / 32%)"
+        ]
+      },
+      "night-control-strong": {
+        "role": "neutral",
+        "displayName": "Night Control Strong",
+        "canonical": "rgb(220 255 236 / 16%)",
+        "purpose": "Selected highlight, tracks, disabled primary.",
+        "tonalRamp": [
+          "rgb(220 255 236 / 4%)",
+          "rgb(220 255 236 / 6%)",
+          "rgb(220 255 236 / 9%)",
+          "rgb(220 255 236 / 11%)",
+          "rgb(220 255 236 / 13%)",
+          "rgb(220 255 236 / 16%)",
+          "rgb(220 255 236 / 24%)",
+          "rgb(220 255 236 / 32%)"
+        ]
+      },
+      "sage-ground": {
+        "role": "neutral",
+        "displayName": "Sage Ground",
+        "canonical": "#e6ede7",
+        "purpose": "Day canvas; browser theme colour by day.",
+        "tonalRamp": [
+          "oklch(15% 0.005 150)",
+          "oklch(25% 0.006 150)",
+          "oklch(35% 0.008 150)",
+          "oklch(45% 0.009 150)",
+          "oklch(55% 0.011 150)",
+          "oklch(65% 0.009 150)",
+          "oklch(80% 0.007 150)",
+          "oklch(95% 0.005 150)"
+        ],
+        "oklch": "oklch(93.9% 0.011 150)"
+      },
+      "sage-surface": {
+        "role": "neutral",
+        "displayName": "Sage Glass Solid",
+        "canonical": "#f7faf7",
+        "purpose": "Opaque fallback for glass by day.",
+        "tonalRamp": [
+          "oklch(15% 0.002 146)",
+          "oklch(25% 0.003 146)",
+          "oklch(35% 0.004 146)",
+          "oklch(45% 0.004 146)",
+          "oklch(55% 0.005 146)",
+          "oklch(65% 0.004 146)",
+          "oklch(80% 0.003 146)",
+          "oklch(95% 0.002 146)"
+        ],
+        "oklch": "oklch(98.2% 0.005 146)"
+      },
+      "sage-ink": {
+        "role": "neutral",
+        "displayName": "Sage Ink",
+        "canonical": "#0b1a13",
+        "purpose": "Day primary text.",
+        "tonalRamp": [
+          "oklch(15% 0.011 163)",
+          "oklch(25% 0.015 163)",
+          "oklch(35% 0.018 163)",
+          "oklch(45% 0.022 163)",
+          "oklch(55% 0.025 163)",
+          "oklch(65% 0.022 163)",
+          "oklch(80% 0.017 163)",
+          "oklch(95% 0.011 163)"
+        ],
+        "oklch": "oklch(20.2% 0.025 163)"
+      },
+      "sage-muted": {
+        "role": "neutral",
+        "displayName": "Sage Muted",
+        "canonical": "#4a5d52",
+        "purpose": "Day secondary text.",
+        "tonalRamp": [
+          "oklch(15% 0.013 160)",
+          "oklch(25% 0.017 160)",
+          "oklch(35% 0.021 160)",
+          "oklch(45% 0.025 160)",
+          "oklch(55% 0.029 160)",
+          "oklch(65% 0.025 160)",
+          "oklch(80% 0.019 160)",
+          "oklch(95% 0.013 160)"
+        ],
+        "oklch": "oklch(45.9% 0.029 160)"
+      },
+      "sage-line": {
+        "role": "neutral",
+        "displayName": "Sage Line",
+        "canonical": "rgb(11 40 26 / 11%)",
+        "purpose": "Day hairline dividers.",
+        "tonalRamp": [
+          "rgb(11 40 26 / 4%)",
+          "rgb(11 40 26 / 6%)",
+          "rgb(11 40 26 / 9%)",
+          "rgb(11 40 26 / 11%)",
+          "rgb(11 40 26 / 13%)",
+          "rgb(11 40 26 / 16%)",
+          "rgb(11 40 26 / 24%)",
+          "rgb(11 40 26 / 32%)"
+        ]
+      },
+      "sage-glass": {
+        "role": "neutral",
+        "displayName": "Sage Glass",
+        "canonical": "rgb(255 255 255 / 56%)",
+        "purpose": "Day resting glass.",
+        "tonalRamp": [
+          "rgb(255 255 255 / 4%)",
+          "rgb(255 255 255 / 6%)",
+          "rgb(255 255 255 / 9%)",
+          "rgb(255 255 255 / 11%)",
+          "rgb(255 255 255 / 13%)",
+          "rgb(255 255 255 / 16%)",
+          "rgb(255 255 255 / 24%)",
+          "rgb(255 255 255 / 32%)"
+        ]
+      },
+      "sage-glass-strong": {
+        "role": "neutral",
+        "displayName": "Sage Glass Strong",
+        "canonical": "rgb(250 252 250 / 88%)",
+        "purpose": "Day dense glass.",
+        "tonalRamp": [
+          "rgb(250 252 250 / 4%)",
+          "rgb(250 252 250 / 6%)",
+          "rgb(250 252 250 / 9%)",
+          "rgb(250 252 250 / 11%)",
+          "rgb(250 252 250 / 13%)",
+          "rgb(250 252 250 / 16%)",
+          "rgb(250 252 250 / 24%)",
+          "rgb(250 252 250 / 32%)"
+        ]
+      },
+      "sage-control": {
+        "role": "neutral",
+        "displayName": "Sage Control",
+        "canonical": "rgb(12 40 26 / 5%)",
+        "purpose": "Day control rest wash.",
+        "tonalRamp": [
+          "rgb(12 40 26 / 4%)",
+          "rgb(12 40 26 / 6%)",
+          "rgb(12 40 26 / 9%)",
+          "rgb(12 40 26 / 11%)",
+          "rgb(12 40 26 / 13%)",
+          "rgb(12 40 26 / 16%)",
+          "rgb(12 40 26 / 24%)",
+          "rgb(12 40 26 / 32%)"
+        ]
+      },
+      "sage-control-hover": {
+        "role": "neutral",
+        "displayName": "Sage Control Hover",
+        "canonical": "rgb(12 40 26 / 9%)",
+        "purpose": "Day control hover wash.",
+        "tonalRamp": [
+          "rgb(12 40 26 / 4%)",
+          "rgb(12 40 26 / 6%)",
+          "rgb(12 40 26 / 9%)",
+          "rgb(12 40 26 / 11%)",
+          "rgb(12 40 26 / 13%)",
+          "rgb(12 40 26 / 16%)",
+          "rgb(12 40 26 / 24%)",
+          "rgb(12 40 26 / 32%)"
+        ]
+      },
+      "sage-control-strong": {
+        "role": "neutral",
+        "displayName": "Sage Control Strong",
+        "canonical": "rgb(12 40 26 / 13%)",
+        "purpose": "Day selected highlight.",
+        "tonalRamp": [
+          "rgb(12 40 26 / 4%)",
+          "rgb(12 40 26 / 6%)",
+          "rgb(12 40 26 / 9%)",
+          "rgb(12 40 26 / 11%)",
+          "rgb(12 40 26 / 13%)",
+          "rgb(12 40 26 / 16%)",
+          "rgb(12 40 26 / 24%)",
+          "rgb(12 40 26 / 32%)"
+        ]
+      },
+      "verdict-green": {
+        "role": "secondary",
+        "displayName": "Verdict Green",
+        "canonical": "#4ade8f",
+        "purpose": "Correct, wins, realised up-move, verified, success.",
+        "tonalRamp": [
+          "oklch(15% 0.077 156)",
+          "oklch(25% 0.100 156)",
+          "oklch(35% 0.123 156)",
+          "oklch(45% 0.146 156)",
+          "oklch(55% 0.169 156)",
+          "oklch(65% 0.146 156)",
+          "oklch(80% 0.111 156)",
+          "oklch(95% 0.077 156)"
+        ],
+        "oklch": "oklch(80.3% 0.169 156)"
+      },
+      "verdict-green-day": {
+        "role": "secondary",
+        "displayName": "Day Verdict Green",
+        "canonical": "#11713f",
+        "purpose": "Day-mode verdict green.",
+        "tonalRamp": [
+          "oklch(15% 0.053 154)",
+          "oklch(25% 0.068 154)",
+          "oklch(35% 0.084 154)",
+          "oklch(45% 0.100 154)",
+          "oklch(55% 0.116 154)",
+          "oklch(65% 0.100 154)",
+          "oklch(80% 0.076 154)",
+          "oklch(95% 0.053 154)"
+        ],
+        "oklch": "oklch(48.4% 0.116 154)"
+      },
+      "verdict-red": {
+        "role": "secondary",
+        "displayName": "Verdict Red",
+        "canonical": "#ff8a80",
+        "purpose": "Wrong, expired, losses, realised down-move, mismatch, error.",
+        "tonalRamp": [
+          "oklch(15% 0.065 26)",
+          "oklch(25% 0.085 26)",
+          "oklch(35% 0.104 26)",
+          "oklch(45% 0.124 26)",
+          "oklch(55% 0.144 26)",
+          "oklch(65% 0.124 26)",
+          "oklch(80% 0.095 26)",
+          "oklch(95% 0.065 26)"
+        ],
+        "oklch": "oklch(75.9% 0.144 26)"
+      },
+      "verdict-red-day": {
+        "role": "secondary",
+        "displayName": "Day Verdict Red",
+        "canonical": "#b4231a",
+        "purpose": "Day-mode verdict red.",
+        "tonalRamp": [
+          "oklch(15% 0.083 29)",
+          "oklch(25% 0.107 29)",
+          "oklch(35% 0.132 29)",
+          "oklch(45% 0.157 29)",
+          "oklch(55% 0.182 29)",
+          "oklch(65% 0.157 29)",
+          "oklch(80% 0.120 29)",
+          "oklch(95% 0.083 29)"
+        ],
+        "oklch": "oklch(50.0% 0.182 29)"
+      },
+      "info-blue": {
+        "role": "tertiary",
+        "displayName": "Ticker Blue",
+        "canonical": "#8cc8ff",
+        "purpose": "AI badges and the neutral price-chart line; never an action.",
+        "tonalRamp": [
+          "oklch(15% 0.045 247)",
+          "oklch(25% 0.059 247)",
+          "oklch(35% 0.073 247)",
+          "oklch(45% 0.086 247)",
+          "oklch(55% 0.100 247)",
+          "oklch(65% 0.086 247)",
+          "oklch(80% 0.066 247)",
+          "oklch(95% 0.045 247)"
+        ],
+        "oklch": "oklch(81.2% 0.100 247)"
+      },
+      "info-blue-day": {
+        "role": "tertiary",
+        "displayName": "Day Ticker Blue",
+        "canonical": "#1d5fa8",
+        "purpose": "Day-mode ticker blue.",
+        "tonalRamp": [
+          "oklch(15% 0.061 254)",
+          "oklch(25% 0.079 254)",
+          "oklch(35% 0.097 254)",
+          "oklch(45% 0.116 254)",
+          "oklch(55% 0.134 254)",
+          "oklch(65% 0.116 254)",
+          "oklch(80% 0.088 254)",
+          "oklch(95% 0.061 254)"
+        ],
+        "oklch": "oklch(48.5% 0.134 254)"
+      },
+      "green-wash": {
+        "role": "secondary",
+        "displayName": "Green Wash",
+        "canonical": "rgb(74 222 143 / 12%)",
+        "purpose": "Background of green chips and tiles.",
+        "tonalRamp": [
+          "rgb(74 222 143 / 4%)",
+          "rgb(74 222 143 / 6%)",
+          "rgb(74 222 143 / 9%)",
+          "rgb(74 222 143 / 11%)",
+          "rgb(74 222 143 / 13%)",
+          "rgb(74 222 143 / 16%)",
+          "rgb(74 222 143 / 24%)",
+          "rgb(74 222 143 / 32%)"
+        ]
+      },
+      "red-wash": {
+        "role": "secondary",
+        "displayName": "Red Wash",
+        "canonical": "rgb(255 138 128 / 12%)",
+        "purpose": "Background of red chips, tiles and danger notices.",
+        "tonalRamp": [
+          "rgb(255 138 128 / 4%)",
+          "rgb(255 138 128 / 6%)",
+          "rgb(255 138 128 / 9%)",
+          "rgb(255 138 128 / 11%)",
+          "rgb(255 138 128 / 13%)",
+          "rgb(255 138 128 / 16%)",
+          "rgb(255 138 128 / 24%)",
+          "rgb(255 138 128 / 32%)"
+        ]
+      },
+      "amber-wash": {
+        "role": "primary",
+        "displayName": "Amber Wash",
+        "canonical": "rgb(255 197 107 / 12%)",
+        "purpose": "Background of amber state chips, notices, countdowns, field focus halo.",
+        "tonalRamp": [
+          "rgb(255 197 107 / 4%)",
+          "rgb(255 197 107 / 6%)",
+          "rgb(255 197 107 / 9%)",
+          "rgb(255 197 107 / 11%)",
+          "rgb(255 197 107 / 13%)",
+          "rgb(255 197 107 / 16%)",
+          "rgb(255 197 107 / 24%)",
+          "rgb(255 197 107 / 32%)"
+        ]
+      },
+      "blue-wash": {
+        "role": "tertiary",
+        "displayName": "Blue Wash",
+        "canonical": "rgb(140 200 255 / 12%)",
+        "purpose": "Background of AI badges.",
+        "tonalRamp": [
+          "rgb(140 200 255 / 4%)",
+          "rgb(140 200 255 / 6%)",
+          "rgb(140 200 255 / 9%)",
+          "rgb(140 200 255 / 11%)",
+          "rgb(140 200 255 / 13%)",
+          "rgb(140 200 255 / 16%)",
+          "rgb(140 200 255 / 24%)",
+          "rgb(140 200 255 / 32%)"
+        ]
+      },
+      "green-wash-day": {
+        "role": "secondary",
+        "displayName": "Day Green Wash",
+        "canonical": "rgb(17 113 63 / 10%)",
+        "purpose": "Day green chip background.",
+        "tonalRamp": [
+          "rgb(17 113 63 / 4%)",
+          "rgb(17 113 63 / 6%)",
+          "rgb(17 113 63 / 9%)",
+          "rgb(17 113 63 / 11%)",
+          "rgb(17 113 63 / 13%)",
+          "rgb(17 113 63 / 16%)",
+          "rgb(17 113 63 / 24%)",
+          "rgb(17 113 63 / 32%)"
+        ]
+      },
+      "red-wash-day": {
+        "role": "secondary",
+        "displayName": "Day Red Wash",
+        "canonical": "rgb(180 35 26 / 9%)",
+        "purpose": "Day red chip background.",
+        "tonalRamp": [
+          "rgb(180 35 26 / 4%)",
+          "rgb(180 35 26 / 6%)",
+          "rgb(180 35 26 / 9%)",
+          "rgb(180 35 26 / 11%)",
+          "rgb(180 35 26 / 13%)",
+          "rgb(180 35 26 / 16%)",
+          "rgb(180 35 26 / 24%)",
+          "rgb(180 35 26 / 32%)"
+        ]
+      },
+      "amber-wash-day": {
+        "role": "primary",
+        "displayName": "Day Amber Wash",
+        "canonical": "rgb(245 166 35 / 18%)",
+        "purpose": "Day amber state background.",
+        "tonalRamp": [
+          "rgb(245 166 35 / 4%)",
+          "rgb(245 166 35 / 6%)",
+          "rgb(245 166 35 / 9%)",
+          "rgb(245 166 35 / 11%)",
+          "rgb(245 166 35 / 13%)",
+          "rgb(245 166 35 / 16%)",
+          "rgb(245 166 35 / 24%)",
+          "rgb(245 166 35 / 32%)"
+        ]
+      },
+      "blue-wash-day": {
+        "role": "tertiary",
+        "displayName": "Day Blue Wash",
+        "canonical": "rgb(29 95 168 / 10%)",
+        "purpose": "Day AI badge background.",
+        "tonalRamp": [
+          "rgb(29 95 168 / 4%)",
+          "rgb(29 95 168 / 6%)",
+          "rgb(29 95 168 / 9%)",
+          "rgb(29 95 168 / 11%)",
+          "rgb(29 95 168 / 13%)",
+          "rgb(29 95 168 / 16%)",
+          "rgb(29 95 168 / 24%)",
+          "rgb(29 95 168 / 32%)"
+        ]
+      },
+      "avatar-hues": {
+        "role": "neutral",
+        "displayName": "Avatar Hues (non-state)",
+        "canonical": "linear-gradient(145deg, #5b7fa6, #2e4766)",
+        "purpose": "Five muted identity gradients picked from the tipster address; never green, red or amber.",
+        "tonalRamp": [
+          "#2e4766",
+          "#5b7fa6",
+          "#345858",
+          "#6f9a9a",
+          "#5e4f3c",
+          "#a38f73",
+          "#4a3d69",
+          "#8a78ad"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Home headline only; second line in muted ink."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Inner page titles."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Section, proof and receipt headings (23px on phones)."
+      },
+      "subheading": {
+        "displayName": "Subheading",
+        "purpose": "Panel and sheet headings."
+      },
+      "numeral": {
+        "displayName": "Board Numeral",
+        "purpose": "Stat and profile values; tabular, slashed zero, rolls into value."
+      },
+      "lead": {
+        "displayName": "Lead",
+        "purpose": "Hero description (19px) and page intros (17px)."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Running text; tables 15px, fields 15.5px, hints 14px."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Field, stat and table labels; sentence case, never uppercased."
+      },
+      "mono": {
+        "displayName": "Mono",
+        "purpose": "Hashes, addresses and secrets inside proof disclosures."
+      }
+    },
+    "shadows": [
+      {
+        "name": "glass-rim",
+        "value": "inset 0 1px 0 var(--glass-rim), inset 0 0 0 1px var(--glass-edge)",
+        "purpose": "Edge of every glass surface, selected highlight and outline button; replaces borders."
+      },
+      {
+        "name": "elev-night",
+        "value": "0 20px 44px -22px rgb(0 0 0 / 80%), 0 2px 8px -3px rgb(0 0 0 / 45%)",
+        "purpose": "Resting panels, cards, nav bar (night)."
+      },
+      {
+        "name": "elev-day",
+        "value": "0 20px 44px -24px rgb(16 48 32 / 30%), 0 2px 8px -3px rgb(16 48 32 / 12%)",
+        "purpose": "Resting panels, cards, nav bar (day)."
+      },
+      {
+        "name": "elev-high-night",
+        "value": "0 30px 70px -24px rgb(0 0 0 / 85%), 0 4px 14px -4px rgb(0 0 0 / 50%)",
+        "purpose": "Sealed-call board, sheets, dialogs, account menu, phone tab bar (night)."
+      },
+      {
+        "name": "elev-high-day",
+        "value": "0 30px 70px -26px rgb(16 48 32 / 36%), 0 4px 14px -4px rgb(16 48 32 / 14%)",
+        "purpose": "Floating surfaces (day)."
+      },
+      {
+        "name": "amber-glow",
+        "value": "inset 0 1px 0 rgb(255 255 255 / 45%), inset 0 -1px 0 rgb(0 0 0 / 12%), 0 10px 24px -12px rgb(255 170 40 / 70%)",
+        "purpose": "Primary button at rest."
+      },
+      {
+        "name": "amber-glow-hover",
+        "value": "inset 0 1px 0 rgb(255 255 255 / 55%), inset 0 -1px 0 rgb(0 0 0 / 12%), 0 14px 30px -12px rgb(255 170 40 / 80%)",
+        "purpose": "Primary button hover."
+      },
+      {
+        "name": "field-focus",
+        "value": "inset 0 0 0 1.5px var(--color-accent), 0 0 0 4px var(--tone-amber-bg)",
+        "purpose": "Focused text field ring and halo."
+      },
+      {
+        "name": "focus-outline",
+        "value": "outline: 2px solid var(--focus); outline-offset: 3px",
+        "purpose": "Global :focus-visible ring on links, buttons, summaries and tabbable elements."
+      },
+      {
+        "name": "glass-backdrop",
+        "value": "backdrop-filter: blur(22px) saturate(160%)",
+        "purpose": "Panels; nav 24px/170%, board demo 26px, menus and tab bar 28px, sheets and dialogs 32px."
+      },
+      {
+        "name": "board-glow",
+        "value": "radial-gradient(70rem 42rem at 8% -10%, var(--glow-green), transparent 62%), radial-gradient(52rem 34rem at 100% 0%, var(--glow-amber), transparent 60%), radial-gradient(60rem 40rem at 50% 115%, var(--glow-green), transparent 65%), var(--color-canvas)",
+        "purpose": "Fixed, static canvas glow that the glass refracts."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Every arrival and CSS state transition (0.2-0.45s)."
+      },
+      {
+        "name": "ease-in-out",
+        "value": "cubic-bezier(0.65, 0, 0.35, 1)",
+        "purpose": "Looping pulse (tape dot, 2.4s) and skeleton shimmer (1.6s) only."
+      },
+      {
+        "name": "spring-glide",
+        "value": "spring(stiffness 380, damping 36, mass 0.9)",
+        "purpose": "Shared selection highlights (layoutId), chart dot, status chips, sheets, pointer light. Near-critical, no bounce."
+      },
+      {
+        "name": "spring-roll",
+        "value": "spring(stiffness 120, damping 20, mass 0.9)",
+        "purpose": "Board numerals; 35ms per-digit stagger capped at 6 digits."
+      },
+      {
+        "name": "press",
+        "value": "scale(0.965) over 80ms",
+        "purpose": "Button press; icon buttons 0.9, ticker choices 0.95. Removed under reduced motion."
+      },
+      {
+        "name": "list-entrance",
+        "value": "stagger 45ms; opacity 0, y 10px, blur 4px -> rest over 0.5s ease-out",
+        "purpose": "Lists, table rows, hero copy, how-it-works steps."
+      },
+      {
+        "name": "panel-swap",
+        "value": "enter y 14px blur 6px over 0.42s; exit y -8px blur 4px over 0.16s",
+        "purpose": "Wizard steps and in-flow view changes."
+      },
+      {
+        "name": "route",
+        "value": "y 12px blur 8px over 0.5s ease-out; reduced motion: fade 0.2s",
+        "purpose": "Page changes."
+      },
+      {
+        "name": "sheet",
+        "value": "enter x 40px (dialog scale 0.96) blur 8px on glide; exit 0.18s ease-out",
+        "purpose": "Side sheets and dialogs; reduced motion fades only."
+      },
+      {
+        "name": "meter-fill",
+        "value": "scaleX 0 -> value over 0.9-1.1s ease-out, 80ms stagger, once in view",
+        "purpose": "Trust meters, accuracy tracks, how-it-works rail."
+      },
+      {
+        "name": "tape-run",
+        "value": "linear translateX(-50%), ~6s per row, min 24s",
+        "purpose": "Board tape; paused on hover and off-screen, stopped under reduced motion."
+      },
+      {
+        "name": "board-tilt",
+        "value": "rotateX +/-1.4deg, rotateY +/-1.8deg via glide springs",
+        "purpose": "Sealed-call board under a fine pointer only."
+      },
+      {
+        "name": "board-autoplay",
+        "value": "2.6s ease-out after 0.35s delay, once in view",
+        "purpose": "Sealed-call board seal-reveal-score story; stops on first user input."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "stack",
+        "value": "max-width: 1050px",
+        "purpose": "Hero to one column; how-it-works to two columns."
+      },
+      {
+        "name": "phone",
+        "value": "max-width: 760px",
+        "purpose": "Gutter 16px; nav becomes fixed bottom tab bar; stat grid stacks."
+      },
+      {
+        "name": "compact",
+        "value": "max-width: 600px",
+        "purpose": "Leaderboard rows become labelled grid cards; sheets become bottom sheets."
+      },
+      {
+        "name": "narrow",
+        "value": "max-width: 400px",
+        "purpose": "Hero buttons go full width; tab labels 10.5px."
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one amber action per region: Make a call, Seal, Reveal.",
+      "html": "<div class=\"ds-stage\"><button class=\"ds-btn-primary\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path d=\"M12 5v14\"/></svg> Make a call</button></div>",
+      "css": ".ds-stage { --color-accent:#ffb547;--accent-hover:#ffc56b;--accent-ink:#1b1204;--color-ink:#e8f1ec;--color-muted:#9fb5a9;--color-canvas:#050d0a;--glass:rgb(17 33 26 / 56%);--glass-strong:rgb(13 27 21 / 86%);--glass-rim:rgb(232 255 242 / 15%);--glass-edge:rgb(214 255 232 / 9%);--control:rgb(220 255 236 / 6%);--control-hover:rgb(220 255 236 / 11%);--control-strong:rgb(220 255 236 / 16%);--color-line:rgb(214 245 228 / 10%);--color-success:#4ade8f;--color-danger:#ff8a80;--color-amber:#ffc56b;--tone-green-bg:rgb(74 222 143 / 12%);--tone-red-bg:rgb(255 138 128 / 12%);--tone-amber-bg:rgb(255 197 107 / 12%);--focus:#ffc56b;--elev:0 20px 44px -22px rgb(0 0 0 / 80%), 0 2px 8px -3px rgb(0 0 0 / 45%); font-family: 'Inter Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; } .ds-stage { padding: 24px; background: var(--color-canvas); } .ds-btn-primary { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 20px; border: 0; border-radius: 999px; color: var(--accent-ink); background: var(--color-accent); font: inherit; font-size: 15px; font-weight: 600; letter-spacing: -0.005em; cursor: pointer; box-shadow: inset 0 1px 0 rgb(255 255 255 / 45%), inset 0 -1px 0 rgb(0 0 0 / 12%), 0 10px 24px -12px rgb(255 170 40 / 70%); transition: transform 0.16s cubic-bezier(0.16,1,0.3,1), background-color 0.25s cubic-bezier(0.16,1,0.3,1), box-shadow 0.25s cubic-bezier(0.16,1,0.3,1); } .ds-btn-primary:hover { background: var(--accent-hover); box-shadow: inset 0 1px 0 rgb(255 255 255 / 55%), inset 0 -1px 0 rgb(0 0 0 / 12%), 0 14px 30px -12px rgb(255 170 40 / 80%); } .ds-btn-primary:active { transform: scale(0.965); transition-duration: 0.08s; } .ds-btn-primary:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }"
+    },
+    {
+      "name": "Outline Glass Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Secondary action on glass: Try simulation, How trust is scored.",
+      "html": "<div class=\"ds-stage2\"><button class=\"ds-btn-outline\"><svg width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M10 2v7.31\"/><path d=\"M14 9.3V1.99\"/><path d=\"M8.5 2h7\"/><path d=\"M14 9.3a6.5 6.5 0 1 1-4 0\"/><path d=\"M5.52 16h12.96\"/></svg> Try simulation</button></div>",
+      "css": ".ds-stage2 { --color-accent:#ffb547;--accent-hover:#ffc56b;--accent-ink:#1b1204;--color-ink:#e8f1ec;--color-muted:#9fb5a9;--color-canvas:#050d0a;--glass:rgb(17 33 26 / 56%);--glass-strong:rgb(13 27 21 / 86%);--glass-rim:rgb(232 255 242 / 15%);--glass-edge:rgb(214 255 232 / 9%);--control:rgb(220 255 236 / 6%);--control-hover:rgb(220 255 236 / 11%);--control-strong:rgb(220 255 236 / 16%);--color-line:rgb(214 245 228 / 10%);--color-success:#4ade8f;--color-danger:#ff8a80;--color-amber:#ffc56b;--tone-green-bg:rgb(74 222 143 / 12%);--tone-red-bg:rgb(255 138 128 / 12%);--tone-amber-bg:rgb(255 197 107 / 12%);--focus:#ffc56b;--elev:0 20px 44px -22px rgb(0 0 0 / 80%), 0 2px 8px -3px rgb(0 0 0 / 45%); font-family: 'Inter Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; } .ds-stage2 { padding: 24px; background: var(--color-canvas); } .ds-btn-outline { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 20px; border: 0; border-radius: 999px; color: var(--color-ink); background: var(--control); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; box-shadow: inset 0 1px 0 var(--glass-rim), inset 0 0 0 1px var(--glass-edge); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); transition: transform 0.16s cubic-bezier(0.16,1,0.3,1), background-color 0.25s cubic-bezier(0.16,1,0.3,1); } .ds-btn-outline:hover { background: var(--control-hover); } .ds-btn-outline:active { transform: scale(0.965); transition-duration: 0.08s; } .ds-btn-outline:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }"
+    },
+    {
+      "name": "Search Field",
+      "kind": "input",
+      "refersTo": "field-search",
+      "description": "Pill text field on the control wash with amber focus ring and halo.",
+      "html": "<div class=\"ds-stage3\"><label class=\"ds-search\"><svg width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/></svg><input class=\"ds-field\" type=\"search\" placeholder=\"Search tipster name or address\"></label></div>",
+      "css": ".ds-stage3 { --color-accent:#ffb547;--accent-hover:#ffc56b;--accent-ink:#1b1204;--color-ink:#e8f1ec;--color-muted:#9fb5a9;--color-canvas:#050d0a;--glass:rgb(17 33 26 / 56%);--glass-strong:rgb(13 27 21 / 86%);--glass-rim:rgb(232 255 242 / 15%);--glass-edge:rgb(214 255 232 / 9%);--control:rgb(220 255 236 / 6%);--control-hover:rgb(220 255 236 / 11%);--control-strong:rgb(220 255 236 / 16%);--color-line:rgb(214 245 228 / 10%);--color-success:#4ade8f;--color-danger:#ff8a80;--color-amber:#ffc56b;--tone-green-bg:rgb(74 222 143 / 12%);--tone-red-bg:rgb(255 138 128 / 12%);--tone-amber-bg:rgb(255 197 107 / 12%);--focus:#ffc56b;--elev:0 20px 44px -22px rgb(0 0 0 / 80%), 0 2px 8px -3px rgb(0 0 0 / 45%); font-family: 'Inter Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; } .ds-stage3 { padding: 24px; background: var(--color-canvas); } .ds-search { position: relative; display: block; max-width: 420px; } .ds-search > svg { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: var(--color-muted); pointer-events: none; } .ds-field { width: 100%; min-height: 46px; padding: 11px 14px 11px 42px; border: 0; border-radius: 999px; color: var(--color-ink); background: var(--control); box-shadow: inset 0 0 0 1px var(--glass-edge); font: inherit; font-size: 15.5px; caret-color: var(--color-accent); transition: box-shadow 0.25s cubic-bezier(0.16,1,0.3,1), background-color 0.25s cubic-bezier(0.16,1,0.3,1); } .ds-field::placeholder { color: var(--color-muted); opacity: 0.85; } .ds-field:hover { background: var(--control-hover); } .ds-field:focus { outline: none; background: var(--control-hover); box-shadow: inset 0 0 0 1.5px var(--color-accent), 0 0 0 4px var(--tone-amber-bg); }"
+    },
+    {
+      "name": "Segmented Filter",
+      "kind": "chip",
+      "refersTo": "segmented",
+      "description": "Pill group with one glass highlight that slides between options (glide spring).",
+      "html": "<div class=\"ds-stage4\"><div class=\"ds-segmented\" role=\"group\" aria-label=\"Filter tipsters\"><button aria-pressed=\"true\">All</button><button aria-pressed=\"false\">Humans</button><button aria-pressed=\"false\">AI</button></div></div>",
+      "css": ".ds-stage4 { --color-accent:#ffb547;--accent-hover:#ffc56b;--accent-ink:#1b1204;--color-ink:#e8f1ec;--color-muted:#9fb5a9;--color-canvas:#050d0a;--glass:rgb(17 33 26 / 56%);--glass-strong:rgb(13 27 21 / 86%);--glass-rim:rgb(232 255 242 / 15%);--glass-edge:rgb(214 255 232 / 9%);--control:rgb(220 255 236 / 6%);--control-hover:rgb(220 255 236 / 11%);--control-strong:rgb(220 255 236 / 16%);--color-line:rgb(214 245 228 / 10%);--color-success:#4ade8f;--color-danger:#ff8a80;--color-amber:#ffc56b;--tone-green-bg:rgb(74 222 143 / 12%);--tone-red-bg:rgb(255 138 128 / 12%);--tone-amber-bg:rgb(255 197 107 / 12%);--focus:#ffc56b;--elev:0 20px 44px -22px rgb(0 0 0 / 80%), 0 2px 8px -3px rgb(0 0 0 / 45%); font-family: 'Inter Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; } .ds-stage4 { padding: 24px; background: var(--color-canvas); } .ds-segmented { display: inline-flex; gap: 2px; padding: 4px; border-radius: 999px; background: var(--control); box-shadow: inset 0 0 0 1px var(--glass-edge); } .ds-segmented > button { min-width: 64px; min-height: 36px; padding: 0 16px; border: 0; border-radius: 999px; background: none; color: var(--color-muted); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; transition: color 0.25s cubic-bezier(0.16,1,0.3,1), background-color 0.3s cubic-bezier(0.16,1,0.3,1); } .ds-segmented > button:hover { color: var(--color-ink); } .ds-segmented > button[aria-pressed='true'] { color: var(--color-ink); background: var(--control-strong); box-shadow: inset 0 1px 0 var(--glass-rim), inset 0 0 0 1px var(--glass-edge), 0 6px 14px -8px rgb(0 0 0 / 50%); } .ds-segmented > button:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }"
+    },
+    {
+      "name": "Status Chips",
+      "kind": "chip",
+      "refersTo": "status-sealed",
+      "description": "Amber wash for pending (Sealed), green for Correct, red for Wrong/Expired. Verdict colours only.",
+      "html": "<div class=\"ds-stage5\"><span class=\"ds-chip ds-chip-sealed\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"16\" r=\"1\"/><rect x=\"3\" y=\"10\" width=\"18\" height=\"12\" rx=\"2\"/><path d=\"M7 10V7a5 5 0 0 1 10 0v3\"/></svg> Sealed</span><span class=\"ds-chip ds-chip-correct\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"/></svg> Correct</span><span class=\"ds-chip ds-chip-wrong\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/></svg> Wrong</span></div>",
+      "css": ".ds-stage5 { --color-accent:#ffb547;--accent-hover:#ffc56b;--accent-ink:#1b1204;--color-ink:#e8f1ec;--color-muted:#9fb5a9;--color-canvas:#050d0a;--glass:rgb(17 33 26 / 56%);--glass-strong:rgb(13 27 21 / 86%);--glass-rim:rgb(232 255 242 / 15%);--glass-edge:rgb(214 255 232 / 9%);--control:rgb(220 255 236 / 6%);--control-hover:rgb(220 255 236 / 11%);--control-strong:rgb(220 255 236 / 16%);--color-line:rgb(214 245 228 / 10%);--color-success:#4ade8f;--color-danger:#ff8a80;--color-amber:#ffc56b;--tone-green-bg:rgb(74 222 143 / 12%);--tone-red-bg:rgb(255 138 128 / 12%);--tone-amber-bg:rgb(255 197 107 / 12%);--focus:#ffc56b;--elev:0 20px 44px -22px rgb(0 0 0 / 80%), 0 2px 8px -3px rgb(0 0 0 / 45%); font-family: 'Inter Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; } .ds-stage5 { display: flex; flex-wrap: wrap; gap: 10px; padding: 24px; background: var(--color-canvas); } .ds-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 0 11px; border-radius: 999px; font-size: 13px; font-weight: 650; white-space: nowrap; } .ds-chip-sealed { background: var(--tone-amber-bg); color: var(--color-amber); } .ds-chip-correct { background: var(--tone-green-bg); color: var(--color-success); } .ds-chip-wrong { background: var(--tone-red-bg); color: var(--color-danger); }"
+    },
+    {
+      "name": "Glass Call Card",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "Revealed call on a Liquid Glass panel: ink direction tile, signed target, verdict chip.",
+      "html": "<div class=\"ds-stage6\"><article class=\"ds-card\"><span class=\"ds-tile\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M7 7h10v10\"/><path d=\"M7 17 17 7\"/></svg></span><div class=\"ds-details\"><p class=\"ds-pred\"><strong>OGDC</strong><span>+5%</span></p><p class=\"ds-date\">Scored 28 Nov 2026 · 3:30 PM</p></div><span class=\"ds-chip-c\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"/></svg> Correct</span></article></div>",
+      "css": ".ds-stage6 { --color-accent:#ffb547;--accent-hover:#ffc56b;--accent-ink:#1b1204;--color-ink:#e8f1ec;--color-muted:#9fb5a9;--color-canvas:#050d0a;--glass:rgb(17 33 26 / 56%);--glass-strong:rgb(13 27 21 / 86%);--glass-rim:rgb(232 255 242 / 15%);--glass-edge:rgb(214 255 232 / 9%);--control:rgb(220 255 236 / 6%);--control-hover:rgb(220 255 236 / 11%);--control-strong:rgb(220 255 236 / 16%);--color-line:rgb(214 245 228 / 10%);--color-success:#4ade8f;--color-danger:#ff8a80;--color-amber:#ffc56b;--tone-green-bg:rgb(74 222 143 / 12%);--tone-red-bg:rgb(255 138 128 / 12%);--tone-amber-bg:rgb(255 197 107 / 12%);--focus:#ffc56b;--elev:0 20px 44px -22px rgb(0 0 0 / 80%), 0 2px 8px -3px rgb(0 0 0 / 45%); font-family: 'Inter Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; } .ds-stage6 { padding: 32px 24px; background: radial-gradient(40rem 20rem at 10% 0%, rgb(34 150 98 / 24%), transparent 62%), var(--color-canvas); } .ds-card { display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: start; gap: 18px; padding: 20px 22px; border-radius: 16px; color: var(--color-ink); background: var(--glass); box-shadow: inset 0 1px 0 var(--glass-rim), inset 0 0 0 1px var(--glass-edge), var(--elev); backdrop-filter: blur(22px) saturate(160%); -webkit-backdrop-filter: blur(22px) saturate(160%); } .ds-tile { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 14px; color: var(--color-ink); background: var(--control-strong); box-shadow: inset 0 1px 0 var(--glass-rim); } .ds-details { display: grid; gap: 4px; } .ds-pred { display: flex; gap: 10px; align-items: baseline; margin: 0; font-size: 18px; letter-spacing: -0.015em; } .ds-pred span { font-weight: 650; font-variant-numeric: tabular-nums; } .ds-date { margin: 0; color: var(--color-muted); font-size: 14px; } .ds-chip-c { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 0 11px; border-radius: 999px; background: var(--tone-green-bg); color: var(--color-success); font-size: 13px; font-weight: 650; } @media (prefers-reduced-transparency: reduce) { .ds-card { background: #0f1d17; backdrop-filter: none; -webkit-backdrop-filter: none; } }"
+    },
+    {
+      "name": "Glass Navigation",
+      "kind": "nav",
+      "refersTo": "nav-bar",
+      "description": "Floating glass bar: amber brand tile, centred link pill with sliding highlight, Demo data badge.",
+      "html": "<div class=\"ds-stage7\"><header class=\"ds-nav\"><a class=\"ds-brand\" href=\"#\"><span class=\"ds-mark\"><svg width=\"19\" height=\"19\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\"/><path d=\"m9 12 2 2 4-4\"/></svg></span>Sabit</a><nav class=\"ds-links\"><a href=\"#\" aria-current=\"page\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 5h18\"/><path d=\"M3 12h18\"/><path d=\"M3 19h18\"/></svg> Leaderboard</a><a href=\"#\">New Call</a><a href=\"#\">My Calls</a></nav><span class=\"ds-net\"><span></span>Demo data</span></header></div>",
+      "css": ".ds-stage7 { --color-accent:#ffb547;--accent-hover:#ffc56b;--accent-ink:#1b1204;--color-ink:#e8f1ec;--color-muted:#9fb5a9;--color-canvas:#050d0a;--glass:rgb(17 33 26 / 56%);--glass-strong:rgb(13 27 21 / 86%);--glass-rim:rgb(232 255 242 / 15%);--glass-edge:rgb(214 255 232 / 9%);--control:rgb(220 255 236 / 6%);--control-hover:rgb(220 255 236 / 11%);--control-strong:rgb(220 255 236 / 16%);--color-line:rgb(214 245 228 / 10%);--color-success:#4ade8f;--color-danger:#ff8a80;--color-amber:#ffc56b;--tone-green-bg:rgb(74 222 143 / 12%);--tone-red-bg:rgb(255 138 128 / 12%);--tone-amber-bg:rgb(255 197 107 / 12%);--focus:#ffc56b;--elev:0 20px 44px -22px rgb(0 0 0 / 80%), 0 2px 8px -3px rgb(0 0 0 / 45%); font-family: 'Inter Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; } .ds-stage7 { padding: 20px 12px; background: radial-gradient(40rem 20rem at 10% 0%, rgb(34 150 98 / 24%), transparent 62%), var(--color-canvas); } .ds-nav { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; min-height: 60px; padding: 8px 8px 8px 18px; border-radius: 22px; background: var(--glass); box-shadow: inset 0 1px 0 var(--glass-rim), inset 0 0 0 1px var(--glass-edge), var(--elev); backdrop-filter: blur(24px) saturate(170%); -webkit-backdrop-filter: blur(24px) saturate(170%); color: var(--color-ink); } .ds-brand { display: inline-flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; font-size: 19px; font-weight: 700; letter-spacing: -0.02em; } .ds-mark { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; color: var(--accent-ink); background: var(--color-accent); box-shadow: inset 0 1px 0 rgb(255 255 255 / 45%), 0 6px 16px -6px rgb(255 181 71 / 60%); transition: transform 0.5s cubic-bezier(0.16,1,0.3,1); } .ds-brand:hover .ds-mark { transform: rotate(-8deg) scale(1.05); } .ds-links { display: flex; gap: 2px; padding: 4px; border-radius: 999px; background: var(--control); } .ds-links a { display: inline-flex; align-items: center; gap: 7px; min-height: 38px; padding: 0 14px; border-radius: 999px; color: var(--color-muted); text-decoration: none; font-size: 14px; font-weight: 550; transition: color 0.25s cubic-bezier(0.16,1,0.3,1); } .ds-links a:hover { color: var(--color-ink); } .ds-links a[aria-current='page'] { color: var(--color-ink); background: var(--control-strong); box-shadow: inset 0 1px 0 var(--glass-rim), inset 0 0 0 1px var(--glass-edge), 0 6px 16px -8px rgb(0 0 0 / 45%); } .ds-links a:focus-visible, .ds-brand:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; } .ds-net { justify-self: end; display: inline-flex; align-items: center; gap: 7px; min-height: 30px; padding: 0 12px; border-radius: 999px; background: var(--control); color: var(--color-muted); font-size: 12.5px; font-weight: 550; } .ds-net > span { width: 7px; height: 7px; border-radius: 50%; background: var(--color-amber); box-shadow: 0 0 0 3px var(--tone-amber-bg); }"
+    },
+    {
+      "name": "Board Tape",
+      "kind": "custom",
+      "refersTo": "board-tape",
+      "description": "Signature ticker of the public leaderboard rows under the header; labelled Demo data, pauses on hover.",
+      "html": "<div class=\"ds-stage8\"><div class=\"ds-tape\" aria-hidden=\"true\"><span class=\"ds-tape-label\"><span></span>Demo data</span><div class=\"ds-tape-window\"><div class=\"ds-tape-track\"><a class=\"ds-tape-item\"><strong>Bull Run Bhai</strong><span>66.7%</span></a><a class=\"ds-tape-item\"><strong>Karachi Trader</strong><span>66.7%</span></a><a class=\"ds-tape-item\"><strong>PSX Guru 786</strong><span>50%</span></a><a class=\"ds-tape-item\"><strong>Lahore Charts</strong><span>33.3%</span></a><a class=\"ds-tape-item\"><strong>Bull Run Bhai</strong><span>66.7%</span></a><a class=\"ds-tape-item\"><strong>Karachi Trader</strong><span>66.7%</span></a><a class=\"ds-tape-item\"><strong>PSX Guru 786</strong><span>50%</span></a><a class=\"ds-tape-item\"><strong>Lahore Charts</strong><span>33.3%</span></a></div></div></div></div>",
+      "css": ".ds-stage8 { --color-accent:#ffb547;--accent-hover:#ffc56b;--accent-ink:#1b1204;--color-ink:#e8f1ec;--color-muted:#9fb5a9;--color-canvas:#050d0a;--glass:rgb(17 33 26 / 56%);--glass-strong:rgb(13 27 21 / 86%);--glass-rim:rgb(232 255 242 / 15%);--glass-edge:rgb(214 255 232 / 9%);--control:rgb(220 255 236 / 6%);--control-hover:rgb(220 255 236 / 11%);--control-strong:rgb(220 255 236 / 16%);--color-line:rgb(214 245 228 / 10%);--color-success:#4ade8f;--color-danger:#ff8a80;--color-amber:#ffc56b;--tone-green-bg:rgb(74 222 143 / 12%);--tone-red-bg:rgb(255 138 128 / 12%);--tone-amber-bg:rgb(255 197 107 / 12%);--focus:#ffc56b;--elev:0 20px 44px -22px rgb(0 0 0 / 80%), 0 2px 8px -3px rgb(0 0 0 / 45%); font-family: 'Inter Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; } .ds-stage8 { padding: 24px; background: var(--color-canvas); } .ds-tape { display: flex; align-items: center; height: 40px; border-radius: 12px; overflow: hidden; background: var(--control); box-shadow: inset 0 0 0 1px var(--glass-edge); font-size: 13px; } .ds-tape-label { position: relative; z-index: 2; display: inline-flex; align-items: center; gap: 8px; height: 100%; padding: 0 14px; background: var(--glass-strong); box-shadow: 1px 0 0 var(--glass-edge); color: var(--color-ink); font-weight: 650; white-space: nowrap; } .ds-tape-label > span { width: 7px; height: 7px; border-radius: 50%; background: var(--color-accent); animation: ds-pulse 2.4s cubic-bezier(0.65,0,0.35,1) infinite; } .ds-tape-window { flex: 1; min-width: 0; height: 100%; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 40px), transparent); } .ds-tape-track { display: flex; width: max-content; height: 100%; animation: ds-run 24s linear infinite; } .ds-tape:hover .ds-tape-track { animation-play-state: paused; } .ds-tape-item { display: inline-flex; align-items: center; gap: 10px; height: 100%; padding: 0 22px; color: var(--color-muted); border-right: 1px solid var(--color-line); white-space: nowrap; font-variant-numeric: tabular-nums; } .ds-tape-item strong { color: var(--color-ink); font-weight: 600; } @keyframes ds-run { to { transform: translateX(-50%); } } @keyframes ds-pulse { 50% { opacity: 0.35; } } @media (prefers-reduced-motion: reduce) { .ds-tape-track, .ds-tape-label > span { animation: none; } .ds-tape-window { overflow-x: auto; } }"
+    },
+    {
+      "name": "Leaderboard Rank",
+      "kind": "custom",
+      "refersTo": "rank-first",
+      "description": "Rank badges: first place lit in board amber, the rest a neutral well; numerals tabular.",
+      "html": "<div class=\"ds-stage9\"><span class=\"ds-rank ds-rank-first\">1</span><span class=\"ds-rank\">2</span><span class=\"ds-rank\">3</span><span class=\"ds-trust\">82</span></div>",
+      "css": ".ds-stage9 { --color-accent:#ffb547;--accent-hover:#ffc56b;--accent-ink:#1b1204;--color-ink:#e8f1ec;--color-muted:#9fb5a9;--color-canvas:#050d0a;--glass:rgb(17 33 26 / 56%);--glass-strong:rgb(13 27 21 / 86%);--glass-rim:rgb(232 255 242 / 15%);--glass-edge:rgb(214 255 232 / 9%);--control:rgb(220 255 236 / 6%);--control-hover:rgb(220 255 236 / 11%);--control-strong:rgb(220 255 236 / 16%);--color-line:rgb(214 245 228 / 10%);--color-success:#4ade8f;--color-danger:#ff8a80;--color-amber:#ffc56b;--tone-green-bg:rgb(74 222 143 / 12%);--tone-red-bg:rgb(255 138 128 / 12%);--tone-amber-bg:rgb(255 197 107 / 12%);--focus:#ffc56b;--elev:0 20px 44px -22px rgb(0 0 0 / 80%), 0 2px 8px -3px rgb(0 0 0 / 45%); font-family: 'Inter Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; } .ds-stage9 { display: flex; gap: 10px; align-items: center; padding: 24px; background: var(--color-canvas); } .ds-rank { display: inline-grid; place-items: center; min-width: 30px; height: 30px; padding: 0 6px; border-radius: 9px; background: var(--control); color: var(--color-muted); font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; font-feature-settings: 'tnum' 1, 'zero' 1; } .ds-rank-first { background: var(--color-accent); color: var(--accent-ink); box-shadow: inset 0 1px 0 rgb(255 255 255 / 45%), 0 6px 14px -6px rgb(255 181 71 / 70%); } .ds-trust { display: inline-grid; place-items: center; min-width: 40px; height: 28px; padding: 0 8px; border-radius: 9px; background: var(--control); color: var(--color-ink); font-weight: 700; font-variant-numeric: tabular-nums; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Settlement Board",
+    "overview": "Sabit is the board in a PSX trading hall where tips settle. The home page is the board itself, not a landing page about it. Ranked tipsters read like a live market board, a slow tape of the same public rows runs under the header, and every number that ranks or counts sits in tabular figures and rolls into value. The hall is a deep ink-green night (pale sage by day) lit by a soft, static board glow, and every floating surface is the hall's glazing: Liquid Glass with a bright top rim, a hairline inner edge, a soft drop shadow and a blurred, saturated view of the glow behind it.\n\nOne lamp burns in the hall: board amber. It fills the primary action, the first-place rank, progress bars and the keyboard focus ring. Everything else is ink on glass. Green and red appear only when something has been decided (a verdict, a realised price move, a verified or mismatched proof, a success or an error), and amber in its quieter wash form marks things that are still pending: sealed calls, countdowns, notices and demo data. Motion is physical and quiet: near-critically damped springs, a single shared highlight that slides between selections, numerals that roll like a mechanical board, and specular light that follows a fine pointer across the glass.\n\nThis world replaces the earlier white Apple-glass canvas and refuses the white fintech landing with feature cards. Night is the default appearance; day (sage) has full parity and uses the same glass grammar. Every glass surface has a solid fallback, and every motion has a reduced-motion alternative.",
+    "keyCharacteristics": [
+      "Deep ink-green ground (pale sage in day mode) with a fixed radial board glow behind translucent glass.",
+      "One action colour, board amber, always a solid fill with dark amber ink on top.",
+      "Green and red mean verdicts only. A predicted direction is ink with an arrow.",
+      "Tabular, slashed-zero numerals that roll into value wherever numbers rank or count.",
+      "Pill-shaped controls with one travelling glass highlight per selection group.",
+      "Pointer-tracked specular light on fine pointers only; solid materials when transparency or motion is unwelcome.",
+      "Demo, mock and illustrative data are labelled where they appear."
+    ],
+    "rules": [
+      {
+        "name": "The One Lamp Rule",
+        "body": "Board amber is the hall's only lamp. It fills the primary action, first rank, progress and focus, and nothing else. It never tints a large surface, a card background or a decorative illustration.",
+        "section": "colors"
+      },
+      {
+        "name": "The Verdicts Only Rule",
+        "body": "Green and red report what has happened: a verdict, a realised move, a verified proof, a success or an error. A predicted direction is ink with an up or down arrow, trust meters are ink at 70%, and identity colours (avatars) avoid state hues entirely.",
+        "section": "colors"
+      },
+      {
+        "name": "The Fill-or-Wash Rule",
+        "body": "Amber as action is a solid fill with Amber Ink on top. Amber as state is Amber Signal text on a 12% wash (18% by day). A solid amber chip never means \"pending\".",
+        "section": "colors"
+      },
+      {
+        "name": "The Board Numerals Rule",
+        "body": "Any number that ranks, counts or scores uses tabular figures with a slashed zero ('tnum', 'zero'). Accuracy, trust, totals and prices roll digit by digit into value. Screen readers get the plain value, and reduced motion shows it static.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tighten-As-It-Grows Rule",
+        "body": "Headings tighten as they grow: -0.02em at 21px, -0.03em at 26 to 30px, -0.035em at 32 to 48px and -0.04em at display size. Body text is never tracked. Headings use balanced wrapping and paragraphs use pretty wrapping.",
+        "section": "typography"
+      },
+      {
+        "name": "The Glazing Rule",
+        "body": "Glass is translucent fill, backdrop blur, rim highlight, hairline edge and soft shadow, always together. A panel with only some of these is not glass.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Solid Fallback Rule",
+        "body": "Every glass surface becomes Night or Sage Glass Solid with no backdrop filter under reduced transparency, increased contrast, or a browser without backdrop-filter. Specular light and reflections are removed in the same cases. Increased contrast also raises lines and edges to the muted ink colour, and forced colours draws real borders on buttons, fields, chips and selection highlights.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Fine-Pointer Light Rule",
+        "body": "Specular light follows the pointer only for a fine mouse pointer that can hover, and never under reduced motion, reduced transparency, increased contrast or forced colours. One delegated listener writes CSS variables, so React state never updates per pointer frame.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** keep light and dark parity: every night token has a sage day partner, the theme resolves before first paint, and the browser theme colour follows the ground.",
+      "**Do** give every glass surface its solid fallback (Glass Solid, no backdrop filter, no specular light) under reduced transparency, increased contrast and missing backdrop-filter support.",
+      "**Do** give every motion a reduced-motion alternative: static numerals, a stopped and scrollable tape, no tilt, no press scale, highlights that jump, fade-only routes and sheets, and a static green ring instead of the reveal sweep.",
+      "**Do** size interactive targets at 44px or more (primary and outline buttons, phone tabs, fields at 46px).",
+      "**Do** keep focus visible: a 2px amber outline at a 3px offset everywhere (Day Focus Amber by day), and an amber inset ring with an amber halo on fields.",
+      "**Do** label mock and illustrative data where it appears: \"Demo data\" with an amber dot in the nav, footer and tape, and \"Illustrative example · not live market data\" on the sealed-call board.",
+      "**Do** wait for the promise: show \"Transaction pending\" while a seal or reveal is in flight, and show a receipt, a success tone or a green verdict only after the blockchain call resolves.",
+      "**Do** set numbers that rank or count in tabular, slashed-zero figures, and let them roll into value.",
+      "**Do** show a predicted direction in ink with an up or down arrow and a signed target.",
+      "**Do** keep technical hashes, addresses and explorer links inside proof disclosures, in the mono stack."
+    ],
+    "donts": [
+      "**Don't** return to a white canvas, Apple-glass-on-white panels or a feature-card fintech landing. Home is the board.",
+      "**Don't** colour a prediction, a trust meter or an avatar green or red. Those hues mean an outcome has happened.",
+      "**Don't** use Board Amber as a surface tint, a decorative fill or a second accent. It is the one lamp: action, first rank, progress and focus.",
+      "**Don't** draw CSS borders on glass. Edges are inset rim and hairline shadows (forced colours is the one exception).",
+      "**Don't** track the pointer on touch, coarse pointers or under accessibility preferences, and don't push pointer coordinates through React state.",
+      "**Don't** add perpetual motion beyond the board tape, its label dot and loading shimmer, and keep the tape paused on hover and off-screen.",
+      "**Don't** use bouncy springs. Selection and layout travel use the near-critical glide spring.",
+      "**Don't** uppercase or widely track labels. Labels are sentence case at 12.5 to 13px, weight 600."
+    ]
+  }
+}

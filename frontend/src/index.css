@@ -3147,6 +3147,29 @@ fieldset:disabled .direction-toggle button {
   }
 }
 
+/* Touch targets: every control reaches 44px where fingers are the pointer. */
+@media (pointer: coarse) {
+  .icon-button {
+    width: 44px;
+    height: 44px;
+  }
+  .button-compact,
+  .ticker-choice,
+  .segmented > button,
+  .direction-toggle button,
+  .account-action,
+  .connected-wallet {
+    min-height: 44px;
+  }
+  .segmented-icons > button {
+    min-width: 44px;
+    width: 44px;
+  }
+  .nav-link {
+    min-height: 44px;
+  }
+}
+
 /* ───────────────────────── Accessibility preferences ───────────────────────── */
 @media (prefers-reduced-motion: reduce) {
   *,
