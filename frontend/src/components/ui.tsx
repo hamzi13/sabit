@@ -12,8 +12,9 @@ import {
   type ReactElement,
   type ReactNode,
 } from 'react'
+import { easeOut, glide } from './motion'
 
-export const spring = { type: 'spring' as const, stiffness: 380, damping: 39 }
+export const spring = glide
 
 export function Button({
   asChild,
@@ -46,7 +47,7 @@ export function Tooltip({
   children: ReactElement
 }) {
   return (
-    <TooltipPrimitive.Provider delayDuration={350}>
+    <TooltipPrimitive.Provider delayDuration={300}>
       <TooltipPrimitive.Root>
         <TooltipPrimitive.Trigger asChild>{children}</TooltipPrimitive.Trigger>
         <TooltipPrimitive.Portal>
@@ -78,6 +79,8 @@ export function Sheet({
   const [internalOpen, setInternalOpen] = useState(false)
   const open = controlledOpen ?? internalOpen
   const reduce = useReducedMotion()
+  const offset = reduce ? 0 : modal ? 0 : 40
+  const scale = modal && !reduce ? 0.96 : 1
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange ?? setInternalOpen}>
       {trigger && <DialogPrimitive.Trigger asChild>{trigger}</DialogPrimitive.Trigger>}
@@ -88,25 +91,22 @@ export function Sheet({
               <motion.div
                 className="sheet-overlay"
                 initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
+                animate={{ opacity: 1, transition: { duration: 0.3, ease: easeOut } }}
+                exit={{ opacity: 0, transition: { duration: 0.2, ease: easeOut } }}
               />
             </DialogPrimitive.Overlay>
             <DialogPrimitive.Content forceMount asChild>
               <motion.section
                 className={modal ? 'dialog-content' : 'sheet-content'}
-                initial={{
-                  opacity: 0,
-                  x: reduce || modal ? 0 : 32,
-                  scale: modal && !reduce ? 0.98 : 1,
-                }}
-                animate={{ opacity: 1, x: 0, scale: 1 }}
+                initial={{ opacity: 0, x: offset, scale, filter: reduce ? 'none' : 'blur(8px)' }}
+                animate={{ opacity: 1, x: 0, scale: 1, filter: reduce ? 'none' : 'blur(0px)', transitionEnd: { filter: 'none' } }}
                 exit={{
                   opacity: 0,
-                  x: reduce || modal ? 0 : 32,
+                  x: offset * 0.6,
                   scale: modal && !reduce ? 0.98 : 1,
+                  transition: { duration: 0.18, ease: easeOut },
                 }}
-                transition={spring}
+                transition={glide}
               >
                 <div className="sheet-heading">
                   <DialogPrimitive.Title>{title}</DialogPrimitive.Title>

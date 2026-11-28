@@ -12,12 +12,14 @@ import {
   useState,
   type FormEvent,
 } from 'react'
+import { motion } from 'framer-motion'
 import { Link } from 'react-router-dom'
 import { BackupImport } from '../components/BackupImport'
 import { MissingRevealBackups, RevealAll, useRevealBatch } from '../components/BatchReveal'
 import { useChainGuard } from '../components/ChainGuard'
 import { CallCard } from '../components/CallCard'
 import { LoadingState } from '../components/LoadingState'
+import { listMotion, RollingNumber } from '../components/motion'
 import { WalletButton } from '../components/WalletButton'
 import { useWallet } from '../context/WalletContext'
 import { getMyCalls, getReadyCalls, getRevealTiming, subscribeToCallChanges } from '../lib/api'
@@ -110,10 +112,10 @@ export function MyCalls() {
 
       {!address && (
         <section
-          className="surface empty-state"
+          className="surface glass-light empty-state"
           aria-labelledby="connect-title"
         >
-          <span className="large-icon tone-red">
+          <span className="large-icon tone-amber">
             <Wallet size={25} aria-hidden="true" />
           </span>
           <h2 id="connect-title">Sign in to see your calls</h2>
@@ -144,7 +146,7 @@ export function MyCalls() {
         {revealedCall && 'Reveal confirmed.'}
       </div>
       {address && calls && calls.length > 0 && (
-        <section className="call-list" aria-label="Your calls">
+        <motion.section className="call-list" aria-label="Your calls" variants={listMotion} initial="hidden" animate="show">
           {calls.map(({ call, revealBy, hasSavedSecret }) => {
             const justRevealed = revealedCall?.id === call.id
             if (justRevealed || call.status !== 'SEALED') {
@@ -183,7 +185,7 @@ export function MyCalls() {
                       <span className="countdown">
                         <Clock3 size={16} aria-hidden="true" />
                         <span>Reveal opens in</span>
-                        <strong>{formatCountdown(remainingMs)}</strong>
+                        <strong><RollingNumber value={formatCountdown(remainingMs)} /></strong>
                       </span>
                     )}
                     {windowClosed ? (
@@ -213,7 +215,7 @@ export function MyCalls() {
               />
             )
           })}
-        </section>
+        </motion.section>
       )}
     </main>
   )

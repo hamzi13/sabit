@@ -16,7 +16,7 @@ export function formatPriceDay(day: string) {
 export function ScoreVerdict({ result, stock }: { result: Score['result']; stock: string }) {
   if (result === 'CORRECT' || result === 'WRONG') {
     const Icon = result === 'CORRECT' ? Check : X
-    return <span className={`status-chip score-verdict status-${result.toLowerCase()}`}><Icon size={16} aria-hidden="true" />{result}</span>
+    return <span className={`status-chip score-verdict status-${result.toLowerCase()}`}><Icon size={16} aria-hidden="true" />{result === 'CORRECT' ? 'Correct' : 'Wrong'}</span>
   }
   if (result === 'DEMO') return <span className="status-chip status-revealed_pending_score">Demo: not scored</span>
   if (result === 'PENDING') return <span className="status-chip status-revealed_pending_score">Waiting for PSX close</span>

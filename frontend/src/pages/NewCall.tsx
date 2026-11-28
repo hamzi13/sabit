@@ -6,8 +6,10 @@ import {
   LoaderCircle,
   LockKeyhole,
 } from 'lucide-react'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { useChainGuard } from '../components/ChainGuard'
+import { easeOut, glide, panelMotion } from '../components/motion'
 import { SealConfirmation } from '../components/SealConfirmation'
 import { SealReceiptPanel } from '../components/SealReceiptPanel'
 import { ProofDetails } from '../components/ProofDetails'
@@ -62,6 +64,7 @@ const quickDeadlines = [
 ]
 
 export function NewCall() {
+  const reduce = useReducedMotion()
   const { address } = useWallet()
   const blockedReason = useChainGuard()
   const loadRegistration = useCallback(
@@ -247,27 +250,42 @@ export function NewCall() {
             }
             aria-current={index === currentStep ? 'step' : undefined}
           >
-            <span>
-              {index < currentStep ? (
-                <Check size={15} aria-hidden="true" />
-              ) : (
-                index + 1
-              )}
+            <span className="wizard-bar" aria-hidden="true">
+              <motion.span
+                initial={false}
+                animate={{ scaleX: index <= currentStep ? 1 : 0 }}
+                transition={{ duration: 0.6, ease: easeOut }}
+              />
             </span>
-            {step}
+            <span className="wizard-label">
+              <span>
+                {index < currentStep ? (
+                  <Check size={13} strokeWidth={2.8} aria-hidden="true" />
+                ) : (
+                  index + 1
+                )}
+              </span>
+              {step}
+            </span>
           </li>
         ))}
       </ol>
 
+      <AnimatePresence mode="wait" initial={false}>
       {receipt ? (
-        <SealReceiptPanel key={receipt.callId} receipt={receipt} onReady={setBackupReady} onReset={reset} />
+        <motion.div key={`receipt-${receipt.callId}`} {...panelMotion}>
+          <SealReceiptPanel receipt={receipt} onReady={setBackupReady} onReset={reset} />
+        </motion.div>
       ) : confirmation ? (
-        <SealConfirmation {...confirmation} sealing={sealing} error={sealError} blockedReason={blockedReason}
-          onBack={() => { setConfirmation(null); setSealError('') }} onSeal={handleSeal} />
+        <motion.div key="confirmation" {...panelMotion}>
+          <SealConfirmation {...confirmation} sealing={sealing} error={sealError} blockedReason={blockedReason}
+            onBack={() => { setConfirmation(null); setSealError('') }} onSeal={handleSeal} />
+        </motion.div>
       ) : needsRegistration ? (
-        <form
-          key={address}
-          className="surface form-panel draft-form"
+        <motion.form
+          key={`register-${address}`}
+          {...panelMotion}
+          className="surface glass-light form-panel draft-form"
           onSubmit={handleRegister}
         >
           <h2 className="subheading">Pick your tipster name</h2>
@@ -314,9 +332,9 @@ export function NewCall() {
               </span>
             )}
           </div>
-        </form>
+        </motion.form>
       ) : (
-        <div className="form-flow">
+        <motion.div key="draft" className="form-flow" {...panelMotion}>
           {justRegistered && registrationTx && (
             <div className="surface panel-message" role="status">
               <p>Registration confirmed</p>
@@ -344,7 +362,7 @@ export function NewCall() {
               </button>
             </p>
           )}
-          <section className="surface form-panel" aria-label="Draft your tip">
+          <section className="surface glass-light form-panel" aria-label="Draft your tip">
             {mode === 'paste' && (
               <WhatsAppTip disabled={!options || previewing} parsing={parsing}
                 onParsing={setParsing} onParsed={applyTip} onManual={toggleManual} />
@@ -370,10 +388,13 @@ export function NewCall() {
           </section>
 
           {showDraft && draft && options && (
-            <form
-              className="surface form-panel draft-review"
+            <motion.form
+              className="surface glass-light form-panel draft-review"
               onSubmit={reviewSeal}
               aria-labelledby="draft-title"
+              initial={{ opacity: 0, y: 16, filter: 'blur(6px)' }}
+              animate={{ opacity: 1, y: 0, filter: 'blur(0px)', transitionEnd: { filter: 'none' } }}
+              transition={{ duration: 0.45, ease: easeOut }}
             >
               <div>
                 <h2 id="draft-title" className="subheading">
@@ -420,20 +441,28 @@ export function NewCall() {
                     role="group"
                     aria-labelledby="direction-label"
                   >
-                    <button
-                      type="button"
-                      aria-pressed={draft.direction === 'UP'}
-                      onClick={() => setDraft({ ...draft, direction: 'UP' })}
-                    >
-                      <ArrowUpRight size={19} aria-hidden="true" /> Up
-                    </button>
-                    <button
-                      type="button"
-                      aria-pressed={draft.direction === 'DOWN'}
-                      onClick={() => setDraft({ ...draft, direction: 'DOWN' })}
-                    >
-                      <ArrowDownRight size={19} aria-hidden="true" /> Down
-                    </button>
+                    {(['UP', 'DOWN'] as const).map((direction) => (
+                      <button
+                        key={direction}
+                        type="button"
+                        data-direction={direction}
+                        aria-pressed={draft.direction === direction}
+                        onClick={() => setDraft({ ...draft, direction })}
+                      >
+                        {draft.direction === direction && (
+                          <motion.span
+                            className="direction-highlight"
+                            data-direction={direction}
+                            layoutId={reduce ? undefined : 'direction-selection'}
+                            transition={glide}
+                            aria-hidden="true"
+                          />
+                        )}
+                        {direction === 'UP'
+                          ? <><ArrowUpRight size={19} aria-hidden="true" /> Up</>
+                          : <><ArrowDownRight size={19} aria-hidden="true" /> Down</>}
+                      </button>
+                    ))}
                   </div>
                 </div>
                 <label>
@@ -451,7 +480,6 @@ export function NewCall() {
                     required
                     aria-invalid={missingTarget}
                     aria-describedby={missingTarget ? 'tip-missing-target' : undefined}
-                    style={missingTarget ? { borderColor: 'var(--color-danger)' } : undefined}
                   />
                   {missingTarget && (
                     <span id="tip-missing-target" className="field-error">No target in the tip. Add one.</span>
@@ -540,10 +568,11 @@ export function NewCall() {
                   {previewing ? 'Preparing confirmation…' : 'Seal prediction'}
                 </button>
               </div>
-            </form>
+            </motion.form>
           )}
-        </div>
+        </motion.div>
       )}
+      </AnimatePresence>
     </main>
   )
 }

@@ -1,11 +1,13 @@
 import { FlaskConical, LayoutList, Plus, Wallet } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
-import { motion, useReducedMotion } from 'framer-motion'
-import { spring } from './ui'
+import { motion, useMotionValueEvent, useReducedMotion, useScroll } from 'framer-motion'
+import { useRef } from 'react'
 import { useWallet } from '../context/WalletContext'
+import { isChainMode } from '../lib/chain'
 import { AccountMenu } from './AccountMenu'
 import { Brand } from './Brand'
 import { GlassReflection, useGlassLight } from './GlassReflection'
+import { glide } from './motion'
 import { WalletButton } from './WalletButton'
 
 const navItems = [
@@ -20,14 +22,21 @@ export function Navbar() {
   const toolbarLight = useGlassLight()
   const selectionLight = useGlassLight()
   const { address, networkName } = useWallet()
+  const header = useRef<HTMLElement>(null)
+  const { scrollY } = useScroll()
+
+  // Strengthen the glass once content scrolls beneath it; no React state per frame.
+  useMotionValueEvent(scrollY, 'change', (y) => {
+    const element = header.current
+    if (!element) return
+    if (y > 8) element.dataset.scrolled = ''
+    else delete element.dataset.scrolled
+  })
 
   return (
-    <header className="site-header">
-      <div
-        className="container-wide nav-layout"
-        {...toolbarLight.pointerHandlers}
-      >
-        <GlassReflection light={toolbarLight} horizontal={96} vertical={8} />
+    <header ref={header} className="site-header">
+      <div className="nav-layout" {...toolbarLight.pointerHandlers}>
+        <GlassReflection light={toolbarLight} horizontal={120} vertical={10} />
         <Brand />
         <nav aria-label="Main navigation" className="main-nav">
           {navItems.map(({ to, label, icon: Icon }) => (
@@ -44,7 +53,7 @@ export function Navbar() {
                     <motion.span
                       className="nav-highlight"
                       layoutId={reduce ? undefined : 'navigation-selection'}
-                      transition={spring}
+                      transition={glide}
                       aria-hidden="true"
                     >
                       <GlassReflection light={selectionLight} />
@@ -60,9 +69,9 @@ export function Navbar() {
         <div className="nav-wallet">
           {address ? (
             <>
-              <span className="network-badge">
+              <span className="network-badge" data-demo={isChainMode ? undefined : ''}>
                 <span aria-hidden="true" />
-                {networkName}
+                {isChainMode ? networkName : 'Demo data'}
               </span>
               <AccountMenu key={address} address={address} />
             </>

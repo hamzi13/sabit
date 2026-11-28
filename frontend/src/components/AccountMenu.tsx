@@ -1,5 +1,5 @@
 import { ChevronDown, ExternalLink, LogOut } from 'lucide-react'
-import { motion } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { formatUnits, type Address } from 'viem'
@@ -11,7 +11,7 @@ import { shortAddress } from '../lib/format'
 import { useRequest } from '../lib/useRequest'
 import { AIBadge } from './AIBadge'
 import { CopyButton } from './CopyButton'
-import { spring } from './ui'
+import { easeOut, glide } from './motion'
 const balanceFormatter = new Intl.NumberFormat('en', { maximumFractionDigits: 4 })
 
 function WalletBalance({ address }: { address: Address }) {
@@ -58,9 +58,13 @@ export function AccountMenu({ address }: { address: string }) {
         aria-controls={open ? panelId : undefined} aria-expanded={open} onClick={() => setOpen(!open)}>
         {avatar}<code>{shortAddress(address)}</code><ChevronDown size={15} aria-hidden="true" />
       </button>
+      <AnimatePresence>
       {open && (
         <motion.div id={panelId} className="account-panel"
-          initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} transition={spring}>
+          initial={{ opacity: 0, y: -6, scale: 0.96, filter: 'blur(6px)' }}
+          animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)', transitionEnd: { filter: 'none' } }}
+          exit={{ opacity: 0, y: -4, scale: 0.98, transition: { duration: 0.15, ease: easeOut } }}
+          transition={glide}>
           <div className="account-summary">
             <div className="account-identity">
               {avatar}
@@ -72,7 +76,7 @@ export function AccountMenu({ address }: { address: string }) {
               <code title={address}>{shortAddress(address)}</code><CopyButton value={address} label="Copy wallet address" />
             </div>
             {isChainMode && <WalletBalance address={address as Address} />}
-            <span className="account-network"><span aria-hidden="true" />{isChainMode ? networkName : 'Mock data'}</span>
+            <span className="account-network" data-demo={isChainMode ? undefined : ''}><span aria-hidden="true" />{isChainMode ? networkName : 'Demo data'}</span>
           </div>
           <div className="account-actions">
             <Link to={`/tipster/${address}`} className="account-action" onClick={() => setOpen(false)}>My profile</Link>
@@ -90,6 +94,7 @@ export function AccountMenu({ address }: { address: string }) {
           </div>
         </motion.div>
       )}
+      </AnimatePresence>
     </div>
   )
 }

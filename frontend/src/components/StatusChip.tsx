@@ -1,5 +1,7 @@
 import { Check, LockKeyhole, TimerOff, UnlockKeyhole, X } from 'lucide-react'
+import { motion } from 'framer-motion'
 import type { Call } from '../types'
+import { glide } from './motion'
 
 const names = {
   SEALED: { label: 'Sealed', icon: LockKeyhole },
@@ -13,9 +15,15 @@ export function StatusChip({ status }: { status: Call['status'] }) {
   const { label, icon: Icon } = names[status]
 
   return (
-    <span className={`status-chip status-${status.toLowerCase()}`}>
+    <motion.span
+      key={status}
+      className={`status-chip status-${status.toLowerCase()}`}
+      initial={{ opacity: 0, scale: 0.85 }}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={glide}
+    >
       <Icon size={14} strokeWidth={2.4} aria-hidden="true" />
       {label}
-    </span>
+    </motion.span>
   )
 }

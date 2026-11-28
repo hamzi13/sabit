@@ -1,5 +1,6 @@
-import { useEffect } from 'react'
+import { useEffect, type ReactNode } from 'react'
 import { Link, Route, Routes, useLocation } from 'react-router-dom'
+import { MotionConfig, motion, useReducedMotion } from 'framer-motion'
 import { Navbar } from './components/Navbar'
 import { RevealProvider } from './components/BatchReveal'
 import { ChainGuard } from './components/ChainGuard'
@@ -12,11 +13,30 @@ import { NewCall } from './pages/NewCall'
 import { SimulationReplay } from './components/SimulationReplay'
 import { TipsterProfile } from './pages/TipsterProfile'
 import { Appearance } from './components/Appearance'
-import { MotionConfig, motion } from 'framer-motion'
-import { spring } from './components/ui'
+import { Brand } from './components/Brand'
+import { easeOut, useGlassSpotlight } from './components/motion'
+
+function RouteStage({ children }: { children: ReactNode }) {
+  const { pathname } = useLocation()
+  const reduce = useReducedMotion()
+  return (
+    <motion.div
+      className="route-stage"
+      key={pathname}
+      initial={reduce ? { opacity: 0 } : { opacity: 0, y: 12, filter: 'blur(8px)' }}
+      animate={reduce
+        ? { opacity: 1 }
+        : { opacity: 1, y: 0, filter: 'blur(0px)', transitionEnd: { filter: 'none' } }}
+      transition={{ duration: reduce ? 0.2 : 0.5, ease: easeOut }}
+    >
+      {children}
+    </motion.div>
+  )
+}
 
 export function App() {
   const { pathname } = useLocation()
+  useGlassSpotlight()
 
   useEffect(() => {
     window.scrollTo(0, 0)
@@ -31,45 +51,39 @@ export function App() {
         <Navbar />
         <ChainGuard>
           <RevealProvider>
-          <RevealBanner />
-          <motion.div
-            className="route-stage"
-            key={pathname}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={spring}
-          >
-            <Routes>
-              <Route path="/" element={<Leaderboard />} />
-              <Route path="/tipster/:address" element={<TipsterProfile />} />
-              <Route path="/call/:id" element={<CallProof />} />
-              <Route path="/new" element={<NewCall />} />
-              <Route path="/my-calls" element={<MyCalls />} />
-              <Route path="/simulate" element={<SimulationReplay />} />
-              <Route
-                path="*"
-                element={
-                  <main id="main" className="container-narrow inner-main">
-                    <div className="surface empty-state">
-                      <h1 className="subheading">Page not found</h1>
-                      <Link to="/" className="button button-primary">
-                        Back to leaderboard
-                      </Link>
-                    </div>
-                  </main>
-                }
-              />
-            </Routes>
-          </motion.div>
+            <RevealBanner />
+            <RouteStage>
+              <Routes>
+                <Route path="/" element={<Leaderboard />} />
+                <Route path="/tipster/:address" element={<TipsterProfile />} />
+                <Route path="/call/:id" element={<CallProof />} />
+                <Route path="/new" element={<NewCall />} />
+                <Route path="/my-calls" element={<MyCalls />} />
+                <Route path="/simulate" element={<SimulationReplay />} />
+                <Route
+                  path="*"
+                  element={
+                    <main id="main" className="container-narrow inner-main">
+                      <div className="surface empty-state">
+                        <h1>Page not found</h1>
+                        <p>That page is not on the board.</p>
+                        <Link to="/" className="button button-primary">
+                          Back to leaderboard
+                        </Link>
+                      </div>
+                    </main>
+                  }
+                />
+              </Routes>
+            </RouteStage>
           </RevealProvider>
         </ChainGuard>
         <footer className="site-footer">
           <div className="container-wide footer-content">
-            <span>
-              <strong>Sabit</strong> · Prediction accountability
-            </span>
+            <Brand compact />
             <div className="footer-tools">
-              <span>
+              <span className="mode-pill">
+                <span aria-hidden="true" />
                 {!isChainMode
                   ? 'Demo data'
                   : isLocalChain

@@ -1,3 +1,5 @@
+import { ArrowLeft } from 'lucide-react'
+import { motion } from 'framer-motion'
 import { useCallback } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { AIBadge } from '../components/AIBadge'
@@ -5,6 +7,7 @@ import { CallCard } from '../components/CallCard'
 import { CopyButton } from '../components/CopyButton'
 import { Button, Sheet } from '../components/ui'
 import { LoadingState } from '../components/LoadingState'
+import { glide, listMotion, RollingNumber } from '../components/motion'
 import { TipsterAvatar } from '../components/TipsterAvatar'
 import { TrustSummary } from '../components/TrustScore'
 import { getCallsByTipster, getTipster } from '../lib/api'
@@ -23,7 +26,7 @@ export function TipsterProfile() {
   return (
     <main id="main" className="container-narrow inner-main">
       <Link to="/" className="back-link">
-        Back to leaderboard
+        <ArrowLeft size={16} aria-hidden="true" /> Back to leaderboard
       </Link>
       {loading && (
         <div className="surface">
@@ -36,18 +39,26 @@ export function TipsterProfile() {
         </p>
       )}
       {data && !tipster && (
-        <div className="surface panel-message">
-          <h1 className="subheading">Tipster not found</h1>
+        <div className="surface empty-state">
+          <h1>Tipster not found</h1>
+          <p>No tipster is registered at this address.</p>
         </div>
       )}
       {tipster && calls && (
         <>
           <section
-            className="surface profile-summary"
+            className="surface glass-light profile-summary"
             aria-label="Tipster summary"
           >
             <div className="profile-identity">
-              <TipsterAvatar tipster={tipster} size="large" />
+              <motion.span
+                initial={{ scale: 0.6, rotate: -8, opacity: 0 }}
+                animate={{ scale: 1, rotate: 0, opacity: 1 }}
+                transition={{ ...glide, delay: 0.05 }}
+                style={{ display: 'inline-flex' }}
+              >
+                <TipsterAvatar tipster={tipster} size="large" />
+              </motion.span>
               <div className="min-w-0">
                 <h1 className="profile-name">
                   {tipster.name}
@@ -83,18 +94,18 @@ export function TipsterProfile() {
               <div>
                 <dt>Accuracy</dt>
                 <dd>
-                  {tipster.chainStats ? '—' : formatAccuracy(tipster.accuracy)}
+                  <RollingNumber value={tipster.chainStats ? '—' : formatAccuracy(tipster.accuracy)} />
                 </dd>
               </div>
               <div>
                 <dt>{tipster.chainStats ? 'Revealed' : 'Wins'}</dt>
                 <dd className={tipster.chainStats ? undefined : 'text-success'}>
-                  {tipster.chainStats?.revealed ?? tipster.wins}
+                  <RollingNumber value={tipster.chainStats?.revealed ?? tipster.wins} />
                 </dd>
               </div>
               <div>
                 <dt>{tipster.chainStats ? 'Expired' : 'Losses'}</dt>
-                <dd className="text-danger">{tipster.chainStats?.expired ?? tipster.losses}</dd>
+                <dd className="text-danger"><RollingNumber value={tipster.chainStats?.expired ?? tipster.losses} /></dd>
               </div>
             </dl>
           </section>
@@ -105,11 +116,11 @@ export function TipsterProfile() {
               <span className="text-sm text-muted">Newest first</span>
             </div>
             {calls.length ? (
-              <div className="call-list">
+              <motion.div className="call-list" variants={listMotion} initial="hidden" animate="show">
                 {calls.map((call) => (
                   <CallCard key={call.id} call={call} />
                 ))}
-              </div>
+              </motion.div>
             ) : (
               <p className="surface panel-message">
                 This tipster hasn’t sealed a call yet.

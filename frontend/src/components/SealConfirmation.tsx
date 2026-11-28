@@ -23,7 +23,7 @@ export function SealConfirmation({ input, revealBy, sealing, error, blockedReaso
   }, [])
 
   return (
-    <section className="surface form-panel draft-form" aria-labelledby="confirm-seal-title">
+    <section className="surface glass-light form-panel draft-form" aria-labelledby="confirm-seal-title">
       <h2 ref={heading} tabIndex={-1} id="confirm-seal-title" className="subheading">Confirm your seal</h2>
       <dl className="proof-meta">
         <div><dt className="field-label">Stock</dt><dd>{input.stock}</dd></div>
@@ -40,7 +40,7 @@ export function SealConfirmation({ input, revealBy, sealing, error, blockedReaso
         <time dateTime={revealBy}>{formatMarketDate(revealBy, true)}</time>
       </p>
       <p>Public now: the stock and a hash. Hidden until you reveal: direction and target.</p>
-      <p className="field-error">If you don't reveal in that window, this call counts as a LOSS. It can't be edited or deleted.</p>
+      <p className="notice notice-danger">If you don't reveal in that window, this call counts as a LOSS. It can't be edited or deleted.</p>
       {error && <p className="field-error" role="alert">{error}</p>}
       <div className="form-actions">
         <Button type="button" variant="outline" onClick={onBack} disabled={sealing}>Back to edit</Button>

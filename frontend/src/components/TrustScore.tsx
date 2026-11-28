@@ -1,4 +1,6 @@
+import { motion } from 'framer-motion'
 import type { Trust } from '../lib/trust'
+import { easeOut, RollingNumber } from './motion'
 import { Button, Sheet } from './ui'
 
 const pointFormat = new Intl.NumberFormat('en', { maximumFractionDigits: 1 })
@@ -7,7 +9,10 @@ export function TrustCell({ trust }: { trust: Trust }) {
   return (
     <td className="table-trust">
       <span className="mobile-table-label">Trust</span>
-      <span className="trust-value" aria-label={`${Math.round(trust.score)} out of 100`}>{Math.round(trust.score)}</span>
+      <span className="trust-value">
+        <RollingNumber value={Math.round(trust.score)} />
+        <span className="sr-only"> out of 100</span>
+      </span>
     </td>
   )
 }
@@ -52,13 +57,27 @@ export function TrustSummary({ trust }: { trust: Trust }) {
   ]
 
   return (
-    <section className="surface form-panel trust-summary" aria-labelledby="trust-title">
+    <section className="surface glass-light form-panel trust-summary" aria-labelledby="trust-title">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <h2 className="subheading" id="trust-title">Trust score <strong className="trust-value">{Math.round(trust.score)}/100</strong></h2>
+        <h2 className="subheading" id="trust-title">
+          Trust score{' '}
+          <strong className="trust-value"><RollingNumber value={`${Math.round(trust.score)}/100`} /></strong>
+        </h2>
         <TrustGuide />
       </div>
-      <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
-        {pieces.map(({ label, points, max }) => <div key={label}><dt className="text-muted">{label}</dt><dd>{pointFormat.format(points)}/{max}</dd></div>)}
+      <dl className="trust-bars">
+        {pieces.map(({ label, points, max }, index) => (
+          <div key={label} className="trust-bar">
+            <dt>{label}</dt>
+            <dd>{pointFormat.format(points)}<span>/{max}</span></dd>
+            <motion.span className="trust-meter" aria-hidden="true" initial="empty" whileInView="filled" viewport={{ once: true }}>
+              <motion.span
+                variants={{ empty: { scaleX: 0 }, filled: { scaleX: Math.max(0, Math.min(1, points / max)) } }}
+                transition={{ duration: 0.9, ease: easeOut, delay: 0.1 + index * 0.08 }}
+              />
+            </motion.span>
+          </div>
+        ))}
       </dl>
       <TrustBadges trust={trust} />
     </section>

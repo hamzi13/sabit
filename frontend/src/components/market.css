@@ -2,8 +2,9 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.4rem 0.6rem;
-  margin: 0.5rem 0;
+  gap: 6px 10px;
+  margin: 6px 0;
+  font-size: 14px;
 }
 
 .price-source {
@@ -11,50 +12,47 @@
 }
 
 .score-verdict {
-  font-size: 0.85rem;
+  font-size: 13px;
 }
 
 .price-chart {
   min-width: 0;
-  margin: 0.75rem 0;
+  margin: 4px 0 0;
 }
 
 .price-chart figcaption {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 0.35rem 0.65rem;
+  gap: 6px 10px;
+  font-size: 15px;
 }
 
 .price-chart svg {
-  --price-line: #5d88eb;
+  --price-line: var(--chart-line);
   display: block;
   width: 100%;
   height: auto;
-  margin-top: 0.5rem;
+  margin-top: 10px;
+  overflow: visible;
+  color: var(--color-muted);
 }
 
-.price-chart svg.price-chart-up { --price-line: #14885d; }
-.price-chart svg.price-chart-down { --price-line: #e84142; }
-.price-chart text { fill: currentColor; font-size: 16px; }
-.price-gridline { stroke: currentColor; opacity: 0.16; }
-.price-marker { stroke: currentColor; opacity: 0.42; }
-.price-target { stroke: currentColor; stroke-width: 1.5; stroke-dasharray: 5 4; opacity: 0.66; }
-.price-path { fill: none; stroke: var(--price-line); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
-.price-point { fill: var(--price-line); stroke: currentColor; stroke-width: 1.5; }
+.price-chart svg.price-chart-up { --price-line: var(--color-success); }
+.price-chart svg.price-chart-down { --price-line: var(--color-danger); }
+.price-chart text { fill: currentColor; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.price-gridline { stroke: currentColor; opacity: 0.18; }
+.price-marker { stroke: currentColor; opacity: 0.45; stroke-dasharray: 2 4; }
+.price-target { stroke: var(--color-amber); stroke-width: 1.5; stroke-dasharray: 6 5; opacity: 0.85; }
+.price-area { fill: var(--price-line); fill-opacity: 0.12; }
+.price-path { fill: none; stroke: var(--price-line); stroke-width: 2.75; stroke-linejoin: round; stroke-linecap: round; }
+.price-point { fill: var(--price-line); stroke: var(--color-surface); stroke-width: 2.5; }
 
-.replay-day {
+.field.replay-day {
   width: auto;
   max-width: 100%;
+  min-height: 36px;
   margin-left: auto;
+  padding-block: 6px;
+  font-size: 14px;
 }
-
-.replay-event {
-  display: block;
-  width: 100%;
-  padding: 0.25rem;
-  text-align: start;
-  border-radius: 0.5rem;
-}
-
-.replay-event:hover { background: var(--hover); }

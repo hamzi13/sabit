@@ -1,21 +1,32 @@
 import { Monitor, Moon, Sun } from 'lucide-react'
+import { motion, useReducedMotion } from 'framer-motion'
 import { useEffect, useState } from 'react'
+import { glide } from './motion'
 
 type Theme = 'light' | 'dark' | 'system'
+const choices = [
+  { value: 'light', label: 'Light', icon: Sun },
+  { value: 'dark', label: 'Dark', icon: Moon },
+  { value: 'system', label: 'System', icon: Monitor },
+] as const
+
 export function Appearance() {
+  const reduce = useReducedMotion()
   const [theme, setTheme] = useState<Theme>(() => {
     try {
       const value = localStorage.getItem('sabit:appearance')
-      return value === 'dark' || value === 'system' ? value : 'light'
+      return value === 'light' || value === 'system' ? value : 'dark'
     } catch {
-      return 'light'
+      return 'dark'
     }
   })
   useEffect(() => {
     const media = matchMedia('(prefers-color-scheme: dark)')
     const update = () => {
-      document.documentElement.dataset.theme =
-        theme === 'system' ? (media.matches ? 'dark' : 'light') : theme
+      const resolved = theme === 'system' ? (media.matches ? 'dark' : 'light') : theme
+      document.documentElement.dataset.theme = resolved
+      document.querySelector('meta[name="theme-color"]')
+        ?.setAttribute('content', resolved === 'dark' ? '#050d0a' : '#e6ede7')
     }
     update()
     try {
@@ -26,20 +37,29 @@ export function Appearance() {
     media.addEventListener('change', update)
     return () => media.removeEventListener('change', update)
   }, [theme])
-  const Icon = theme === 'light' ? Sun : theme === 'dark' ? Moon : Monitor
+
   return (
-    <label className="appearance-control">
-      <Icon size={17} aria-hidden="true" />
-      <span className="sr-only">Appearance</span>
-      <select
-        value={theme}
-        onChange={(e) => setTheme(e.target.value as Theme)}
-        aria-label="Appearance"
-      >
-        <option value="light">Light</option>
-        <option value="dark">Dark</option>
-        <option value="system">System</option>
-      </select>
-    </label>
+    <div className="segmented segmented-icons" role="group" aria-label="Appearance">
+      {choices.map(({ value, label, icon: Icon }) => (
+        <button
+          key={value}
+          type="button"
+          aria-pressed={theme === value}
+          aria-label={label}
+          title={label}
+          onClick={() => setTheme(value)}
+        >
+          {theme === value && (
+            <motion.span
+              className="segment-highlight"
+              layoutId={reduce ? undefined : 'appearance-selection'}
+              transition={glide}
+              aria-hidden="true"
+            />
+          )}
+          <Icon size={16} aria-hidden="true" />
+        </button>
+      ))}
+    </div>
   )
 }

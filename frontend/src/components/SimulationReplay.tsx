@@ -1,4 +1,5 @@
 import { Activity, ChevronDown, CircleCheck, Pause, Play, RotateCcw, Trophy } from 'lucide-react'
+import { LayoutGroup, motion } from 'framer-motion'
 import { useEffect, useRef, useState } from 'react'
 import { getSimulationCallChart, getSimulationOptions, startSimulation, type SimulationEvent, type SimulationRun } from '../lib/api'
 import { errorMessage, formatAccuracy } from '../lib/format'
@@ -6,6 +7,7 @@ import { useRequest } from '../lib/useRequest'
 import { CallPriceSummary, formatPriceDay, ScoreVerdict } from './CallScore'
 import { PriceChart } from './PriceChart'
 import { StatusChip } from './StatusChip'
+import { glide, itemMotion, listMotion, RollingNumber } from './motion'
 import { Button, Sheet } from './ui'
 
 const speeds = [{ label: 'Slow', delay: 1400 }, { label: 'Normal', delay: 550 }, { label: 'Instant', delay: 0 }]
@@ -74,7 +76,7 @@ export function SimulationReplay() {
         <h1>Simulation</h1>
         <p>Simulation replays past PSX days off-chain to show how scoring works. Live calls are sealed on Avalanche.</p>
       </header>
-      <section className="surface simulation-controls" aria-label="Simulation controls">
+      <section className="surface glass-light simulation-controls" aria-label="Simulation controls">
         {options && <div className="form-actions"><span className="badge price-source">{options.source}</span>
           <span className="text-sm text-muted">{options.days} trading days</span></div>}
         <fieldset disabled={running}>
@@ -114,13 +116,16 @@ export function SimulationReplay() {
           <span>{played ? formatPriceDay(played.date) : 'Replay progress'}</span>
           <div>
             {complete && <span className="simulation-complete" role="status"><CircleCheck size={15} aria-hidden="true" /> Complete</span>}
-            <strong className="tabular-nums">Day {day}/{total}</strong>
+            <strong className="tabular-nums">Day <RollingNumber value={day} />/{total}</strong>
           </div>
         </div>
-        <progress max={Math.max(1, total)} value={day} aria-label="Trading days replayed" />
+        <progress className="sr-only" max={Math.max(1, total)} value={day} aria-label="Trading days replayed" />
+        <span className="sim-bar" aria-hidden="true">
+          <motion.span initial={false} animate={{ scaleX: total ? day / total : 0 }} transition={glide} />
+        </span>
       </section>
       <div className="simulation-panels">
-        <section className="surface simulation-panel" aria-labelledby="feed-title">
+        <section className="surface glass-light simulation-panel" aria-labelledby="feed-title">
           <div className="simulation-panel-head flex-wrap">
             <Activity size={19} aria-hidden="true" /><h2 id="feed-title">Live feed</h2>
             {day > 0 && <select className="field replay-day" aria-label="Feed day" value={feedDay} onChange={(event) => setFeedDay(Number(event.target.value))}>
@@ -129,9 +134,9 @@ export function SimulationReplay() {
             </select>}
           </div>
           {feed?.events.length ? (
-            <ol className="simulation-feed" key={feed.date}>
+            <motion.ol className="simulation-feed" key={feed.date} variants={listMotion} initial="hidden" animate="show">
               {feed.events.map((event) => (
-                <li className="feed-event" key={event.id}>
+                <motion.li className="feed-event" key={event.id} variants={itemMotion}>
                   <button className="replay-event" type="button" onClick={(click) => inspect(event, click.currentTarget)}>
                     <span className="feed-event-top"><span>{event.tipsterName}</span><span>{eventNames[event.type]}</span></span>
                     <span className="feed-event-details">
@@ -140,24 +145,26 @@ export function SimulationReplay() {
                       {event.type === 'SCORED' && <ScoreVerdict result={event.result ?? null} stock={event.stock} />}
                     </span>
                   </button>
-                </li>
+                </motion.li>
               ))}
-            </ol>
+            </motion.ol>
           ) : <p className="sim-empty">Calls and results appear here as the replay runs.</p>}
         </section>
-        <section className="surface simulation-panel" aria-labelledby="live-board-title">
+        <section className="surface glass-light simulation-panel" aria-labelledby="live-board-title">
           <div className="simulation-panel-head"><Trophy size={19} aria-hidden="true" /><h2 id="live-board-title">Simulation leaderboard</h2></div>
           {played ? (
+            <LayoutGroup>
             <ol className="simulation-ranking">
               {played.leaderboard.map((row, index) => (
-                <li className="simulation-score" key={row.tipsterId}>
+                <motion.li className="simulation-score" key={row.tipsterId} layout="position" transition={glide}>
                   <span className="sim-rank">{index + 1}</span>
                   <div className="min-w-0"><p className="sim-score-name">{row.tipsterName}</p>
                     <p className="sim-score-calls">{row.calls} calls · {row.correct} correct</p></div>
-                  <strong className="tabular-nums">{row.correct + row.wrong ? formatAccuracy(row.accuracy) : '—'}</strong>
-                </li>
+                  <strong className="tabular-nums"><RollingNumber value={row.correct + row.wrong ? formatAccuracy(row.accuracy) : '—'} /></strong>
+                </motion.li>
               ))}
             </ol>
+            </LayoutGroup>
           ) : <p className="sim-empty">Rankings update after each trading day.</p>}
         </section>
       </div>

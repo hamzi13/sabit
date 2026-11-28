@@ -4,6 +4,7 @@ import {
   LockKeyhole,
   TimerOff,
 } from 'lucide-react'
+import { motion } from 'framer-motion'
 import type { ReactNode } from 'react'
 import { getCallScore } from '../lib/api'
 import { isChainMode } from '../lib/chain'
@@ -11,6 +12,7 @@ import { formatMarketDate } from '../lib/time'
 import type { PublicCall } from '../types'
 import { CallProofLink } from './CallProofLink'
 import { CallPriceSummary, ScoreVerdict } from './CallScore'
+import { itemMotion } from './motion'
 import { ProofDetails } from './ProofDetails'
 import { StatusChip } from './StatusChip'
 
@@ -26,7 +28,7 @@ export function CallCard({
   const score = getCallScore(call)
   if (call.status === 'SEALED') {
     return (
-      <article className="surface call-card">
+      <motion.article variants={itemMotion} className="surface glass-light call-card">
         <span className="call-icon tone-amber">
           <LockKeyhole size={21} aria-label="Sealed call" />
         </span>
@@ -45,13 +47,13 @@ export function CallCard({
           </div>
         </div>
         {actions && <div className="call-actions">{actions}</div>}
-      </article>
+      </motion.article>
     )
   }
 
   if (call.status === 'EXPIRED') {
     return (
-      <article className="surface call-card">
+      <motion.article variants={itemMotion} className="surface glass-light call-card">
         <span className="call-icon tone-red">
           <TimerOff size={21} aria-hidden="true" />
         </span>
@@ -71,17 +73,18 @@ export function CallCard({
           <StatusChip status={call.status} />
           {actions}
         </div>
-      </article>
+      </motion.article>
     )
   }
 
   const up = call.direction === 'UP'
   const Icon = up ? ArrowUpRight : ArrowDownRight
   return (
-    <article
-      className={`surface call-card${justRevealed ? ' call-card-revealed' : ''}`}
+    <motion.article
+      variants={itemMotion}
+      className={`surface glass-light call-card${justRevealed ? ' call-card-revealed' : ''}`}
     >
-      <span className="call-icon">
+      <span className="call-icon" data-direction={call.direction}>
         <Icon size={22} aria-label={up ? 'Up' : 'Down'} />
       </span>
       <div className="call-details">
@@ -104,6 +107,6 @@ export function CallCard({
           <CallProofLink id={call.id} />
         </div>
       </div>
-    </article>
+    </motion.article>
   )
 }

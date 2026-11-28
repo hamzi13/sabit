@@ -1,4 +1,5 @@
 import { AlertTriangle, CircleCheck, Download } from 'lucide-react'
+import { motion } from 'framer-motion'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { encryptBackup, MIN_BACKUP_PASSWORD_LENGTH } from '../lib/backupCrypto'
@@ -9,6 +10,7 @@ import type { SealReceipt } from '../types'
 import { CallProofLink } from './CallProofLink'
 import { CopyButton } from './CopyButton'
 import { ProofDetails } from './ProofDetails'
+import { glide } from './motion'
 import { Button } from './ui'
 
 function downloadBackup(name: string, content: string) {
@@ -64,9 +66,16 @@ export function SealReceiptPanel({ receipt, onReady, onReset }: {
   }
 
   return (
-    <section className="surface form-panel receipt" aria-labelledby="receipt-title">
+    <section className="surface glass-light form-panel receipt" aria-labelledby="receipt-title">
       <div className="receipt-heading">
-        <span className="large-icon tone-green"><CircleCheck size={26} aria-hidden="true" /></span>
+        <motion.span
+          className="large-icon tone-green"
+          initial={{ scale: 0.4, rotate: -25, opacity: 0 }}
+          animate={{ scale: 1, rotate: 0, opacity: 1 }}
+          transition={{ ...glide, stiffness: 300, damping: 18, delay: 0.1 }}
+        >
+          <CircleCheck size={26} aria-hidden="true" />
+        </motion.span>
         <div>
           <h2 ref={heading} tabIndex={-1} id="receipt-title">Call sealed</h2>
           {isChainMode && <p role="status">Transaction confirmed</p>}
