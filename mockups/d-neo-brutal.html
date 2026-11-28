@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sabit, neo brutalism</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Noto+Nastaliq+Urdu:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EAE6DA; --card:#FFFFFF; --ink:#000000; --ink-2:#3B3B3B; --line:#000000;
+  --yellow:#FFC93C; --purple:#8B6BFF; --green:#2FCB6E; --red:#FF5A43; --wa:#D6F5C3; --sh:#000000;
+  --b:3px; --s:6px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#000000; --card:#1C1C1C; --ink:#F5F3EC; --ink-2:#BDBAB0; --line:#F5F3EC;
+    --yellow:#E9B21F; --purple:#7A5BF0; --green:#25B35F; --red:#F0503A; --wa:#1F3A1A; --sh:#F5F3EC;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#000000; --card:#1C1C1C; --ink:#F5F3EC; --ink-2:#BDBAB0; --line:#F5F3EC;
+  --yellow:#E9B21F; --purple:#7A5BF0; --green:#25B35F; --red:#F0503A; --wa:#1F3A1A; --sh:#F5F3EC;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.5 "Bricolage Grotesque",system-ui,sans-serif;font-optical-sizing:auto;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+:focus-visible{outline:4px solid var(--purple);outline-offset:3px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+.box{background:var(--card);border:var(--b) solid var(--line);box-shadow:var(--s) var(--s) 0 var(--sh);border-radius:10px}
+.on-color{color:#000}
+
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 22px;border:var(--b) solid var(--line);border-radius:10px;
+  background:var(--yellow);color:#000;font:800 16px/1 "Bricolage Grotesque";text-decoration:none;cursor:pointer;
+  box-shadow:4px 4px 0 var(--sh);transition:transform .08s,box-shadow .08s}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--sh)}
+.btn:active{transform:translate(4px,4px);box-shadow:0 0 0 var(--sh)}
+.btn.white{background:var(--card);color:var(--ink)}
+
+header{border-bottom:var(--b) solid var(--line);background:var(--card)}
+header .wrap{display:flex;align-items:center;gap:24px;height:76px}
+.mark{display:flex;align-items:center;gap:10px;text-decoration:none;font:800 28px/1 "Bricolage Grotesque";font-stretch:88%}
+.mark span{font:700 16px/1 "Noto Nastaliq Urdu";background:var(--purple);color:#fff;border:var(--b) solid var(--line);border-radius:8px;padding:6px 8px 12px}
+nav{display:flex;gap:6px;margin-left:auto}
+nav a{text-decoration:none;font-weight:700;font-size:15px;padding:10px 14px;border:var(--b) solid transparent;border-radius:8px}
+nav a:hover{border-color:var(--line)}
+nav a[aria-current]{background:var(--ink);color:var(--bg)}
+
+.hero{display:grid;grid-template-columns:1.15fr 1fr;gap:48px;align-items:center;padding-block:64px 72px}
+h1{font:800 clamp(56px,9vw,124px)/.9 "Bricolage Grotesque";font-stretch:88%;letter-spacing:-.02em;margin:0 0 28px;text-wrap:balance}
+h1 .line{display:block}
+h1 .strike{position:relative;display:inline-block}
+.lede{font-size:20px;line-height:1.45;max-width:29em;margin:0 0 32px;color:var(--ink-2)}
+.actions{display:flex;gap:14px;flex-wrap:wrap}
+
+.stack{position:relative;padding:8px 8px 0}
+.tip{display:inline-block;background:var(--wa);border:var(--b) solid var(--line);border-radius:14px 14px 14px 4px;padding:10px 14px;
+  font-size:18px;font-weight:600;transform:rotate(-3deg);box-shadow:4px 4px 0 var(--sh);margin:0 0 -6px 12px;position:relative;z-index:1}
+.tip small{display:block;font-size:13px;font-weight:500;color:var(--ink-2)}
+.ticket{padding:0;overflow:hidden}
+.t-top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;border-bottom:var(--b) solid var(--line);background:var(--purple);color:#000;font-weight:800}
+.t-top small{font-weight:600;opacity:.9}
+.t-body{padding:20px 18px}
+.t-body dl{display:grid;grid-template-columns:6.5em 1fr;gap:10px 14px;margin:0}
+.t-body dt{color:var(--ink-2);font-weight:600}
+.t-body dd{margin:0;font-weight:800;font-size:19px}
+.hatch{display:inline-block;height:1.15em;vertical-align:-3px;border:2px solid var(--line);border-radius:4px;
+  background:repeating-linear-gradient(-45deg,var(--ink) 0 3px,transparent 3px 8px)}
+.v{display:none}
+.ticket[data-open] .hatch{display:none}
+.ticket[data-open] .v{display:inline}
+.ticket[data-open] .t-top{background:var(--red);color:#000}
+.t-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;border-top:var(--b) dashed var(--line);font-size:14px;color:var(--ink-2)}
+.t-foot code{font:600 13px ui-monospace,Consolas,monospace}
+.verdict{display:inline-block;background:var(--red);color:#000;border:2px solid var(--line);border-radius:6px;padding:0 8px;font-size:16px}
+
+.now{border-block:var(--b) solid var(--line);background:var(--yellow);color:#000}
+.now .wrap{display:flex;align-items:center;gap:28px;min-height:64px;flex-wrap:wrap;padding-block:10px}
+.now b{font-weight:800}
+.now .pill{display:inline-flex;align-items:center;gap:8px;background:#fff;border:var(--b) solid #000;border-radius:999px;padding:4px 14px;font-weight:700;font-size:15px}
+.lock{width:12px;height:10px;border:2.5px solid #000;border-radius:2px;position:relative;margin-top:4px}
+.lock::before{content:"";position:absolute;left:1px;top:-8px;width:5px;height:6px;border:2.5px solid #000;border-bottom:0;border-radius:5px 5px 0 0}
+
+.totals{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin:72px 0 0}
+.totals .box{padding:20px 22px}
+.totals b{display:block;font:800 60px/1 "Bricolage Grotesque";font-stretch:88%;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.totals span{font-weight:700}
+.t1{background:var(--green)} .t2{background:var(--card)} .t3{background:var(--purple)}
+
+section.board{padding:88px 0 0}
+.head{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin-bottom:24px}
+h2{font:800 clamp(40px,5vw,60px)/.95 "Bricolage Grotesque";font-stretch:88%;letter-spacing:-.015em;margin:0 0 8px}
+.sub{margin:0;color:var(--ink-2)}
+.seg{display:flex;border:var(--b) solid var(--line);border-radius:10px;overflow:hidden;box-shadow:4px 4px 0 var(--sh)}
+.seg button{min-height:46px;padding:0 18px;border:0;background:var(--card);color:var(--ink);font:800 15px "Bricolage Grotesque";cursor:pointer}
+.seg button+button{border-left:var(--b) solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.rows{padding:0;overflow:hidden}
+.r{display:grid;grid-template-columns:64px 1.5fr 1.2fr 1fr;align-items:center;gap:16px;padding:16px 20px 16px 0;text-decoration:none}
+.r+.r{border-top:var(--b) solid var(--line)}
+.r:hover{background:color-mix(in srgb,var(--yellow) 30%,var(--card))}
+.rank{align-self:stretch;display:grid;place-items:center;font:800 28px "Bricolage Grotesque";font-stretch:75%;border-right:var(--b) solid var(--line);margin:-16px 0}
+.r:first-child .rank{background:var(--yellow);color:#000}
+.who b{font-size:19px;font-weight:800}
+.tag{display:inline-block;font-size:12px;font-weight:800;border:2px solid var(--line);border-radius:6px;padding:0 6px;margin-left:8px;vertical-align:3px;background:var(--purple);color:#fff}
+.who small{display:block;color:var(--ink-2);font-size:14px;font-weight:600}
+.sticker{display:inline-block;background:var(--red);color:#000;border:2px solid var(--line);border-radius:6px;padding:1px 8px;font-size:13px;font-weight:800;transform:rotate(-2deg);margin-top:4px}
+.trail{display:flex;gap:6px}
+.trail i{width:20px;height:20px;border:2.5px solid var(--line);border-radius:4px}
+.trail .W{background:var(--green)} .trail .L{background:var(--red)}
+.trail .X{background:repeating-linear-gradient(-45deg,var(--red) 0 3px,var(--card) 3px 6px)}
+.trail .P{background:var(--card)}
+.acc{display:flex;align-items:center;gap:12px}
+.acc b{font:800 24px "Bricolage Grotesque";font-stretch:75%;min-width:3.2em;font-variant-numeric:tabular-nums}
+.acc i{flex:1;height:18px;border:2.5px solid var(--line);border-radius:4px;background:var(--card);overflow:hidden}
+.acc i::after{content:"";display:block;height:100%;width:var(--w);background:var(--ink);border-right:2.5px solid var(--line)}
+.legend{display:flex;gap:20px;flex-wrap:wrap;margin-top:18px;font-weight:600;font-size:14px}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.legend .trail i{width:16px;height:16px}
+
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;list-style:none;padding:0;margin:24px 0 0;counter-reset:s}
+.steps li{counter-increment:s;padding:20px}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:44px;height:44px;border:var(--b) solid var(--line);border-radius:8px;background:var(--ink);color:var(--bg);font:800 22px "Bricolage Grotesque";margin-bottom:16px}
+.steps b{display:block;font-size:21px;font-weight:800;margin-bottom:4px}
+.steps span{color:var(--ink-2);font-weight:500}
+.steps li:nth-child(1){background:var(--yellow);color:#000} .steps li:nth-child(1) span{color:#000}
+.steps li:nth-child(2){background:var(--purple);color:#000} .steps li:nth-child(2) span{color:#000}
+.steps li:nth-child(3){background:var(--card)}
+.steps li:nth-child(4){background:var(--green);color:#000} .steps li:nth-child(4) span{color:#000}
+footer{margin-top:96px;border-top:var(--b) solid var(--line);background:var(--card);padding:24px 0 40px;font-weight:600;font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+@media (max-width:860px){
+  nav{display:none} header .wrap{justify-content:space-between}
+  .hero{grid-template-columns:1fr;padding-block:40px 56px}
+  .totals{grid-template-columns:1fr;gap:14px;margin-top:48px}
+  .r{grid-template-columns:48px 1fr 80px;gap:12px;padding:14px 14px 14px 0}
+  .r .trail{grid-column:2/4;grid-row:2}
+  .acc i{display:none} .acc b{font-size:20px;min-width:0}
+  .rank{grid-row:1/3;margin:-14px 0}
+  .steps{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="mark" href="#">Sabit<span lang="ur">ثابت</span></a>
+  <nav aria-label="Main"><a href="#" aria-current="page">Leaderboard</a><a href="#">New call</a><a href="#">My calls</a><a href="#">Simulation</a></nav>
+  <a class="btn" href="#">Make a call</a>
+</div></header>
+
+<main>
+  <section class="wrap hero">
+    <div>
+      <h1><span class="line">Prove it</span><span class="line">or lose it.</span></h1>
+      <p class="lede">Seal your PSX call before the market opens. Nobody can read it or change it until the cutoff. Then it opens and goes on your record, hit or miss.</p>
+      <div class="actions"><a class="btn" href="#">Make a call</a><a class="btn white" href="#">Try the simulation</a><a class="btn white" href="#board">Check a tipster</a></div>
+    </div>
+    <div class="stack" aria-label="Illustrative example, not live market data">
+      <div class="tip">OGDC kal 5% upar jayega<small>Bull Run Bhai on WhatsApp, 09:12</small></div>
+      <article class="box ticket" id="ticket">
+        <div class="t-top"><span id="t-state">Sealed until 15:30</span><small>Example call</small></div>
+        <div class="t-body">
+          <dl>
+            <dt>Tipster</dt><dd>Bull Run Bhai</dd>
+            <dt>Stock</dt><dd><span class="hatch" style="width:4.2em"></span><span class="v">OGDC</span></dd>
+            <dt>Call</dt><dd><span class="hatch" style="width:7em"></span><span class="v">Up 5% by close</span></dd>
+            <dt>Close</dt><dd><span class="hatch" style="width:8.5em"></span><span class="v">Up 1.2% <span class="verdict">Missed</span></span></dd>
+          </dl>
+        </div>
+        <div class="t-foot"><code>0x7c1e9a40…b3d2f018</code><button class="btn white" id="open" style="min-height:42px">Open after cutoff</button></div>
+      </article>
+    </div>
+  </section>
+
+  <div class="now"><div class="wrap">
+    <b>Sealed right now</b>
+    <span class="pill"><i class="lock" aria-hidden="true"></i>Sabit AI, opens in 3 h</span>
+    <span class="pill"><i class="lock" aria-hidden="true"></i>PSX Guru 786, opens in 4 h</span>
+  </div></div>
+
+  <div class="wrap">
+    <div class="totals" aria-label="Totals">
+      <div class="box t1 on-color"><b>22</b><span>calls sealed</span></div>
+      <div class="box t2"><b>6</b><span>tipsters</span></div>
+      <div class="box t3 on-color"><b>52.8%</b><span>average accuracy</span></div>
+    </div>
+
+    <section class="board" id="board">
+      <div class="head">
+        <div><h2>The track record</h2><p class="sub">Ranked by accuracy on scored calls. Each square is one call, oldest first.</p></div>
+        <div class="seg" role="group" aria-label="Filter"><button aria-pressed="true">All</button><button aria-pressed="false">Humans</button><button aria-pressed="false">AI</button></div>
+      </div>
+      <div class="box rows" id="rows"></div>
+      <div class="legend">
+        <span><span class="trail"><i class="W"></i></span>Hit</span>
+        <span><span class="trail"><i class="L"></i></span>Missed</span>
+        <span><span class="trail"><i class="X"></i></span>Never opened, counts as a loss</span>
+        <span><span class="trail"><i class="P"></i></span>Still sealed</span>
+      </div>
+    </section>
+
+    <section>
+      <h2 style="margin-top:88px">How a call works</h2>
+      <ol class="steps">
+        <li class="box"><b>Write the call</b><span>Pick a stock, a direction and a target.</span></li>
+        <li class="box"><b>Seal it</b><span>The call goes on Avalanche as a hash. Nobody can read it yet.</span></li>
+        <li class="box"><b>Open it</b><span>After the cutoff, reveal it with your secret.</span></li>
+        <li class="box"><b>Get scored</b><span>The close decides it. A skipped reveal is a loss.</span></li>
+      </ol>
+    </section>
+  </div>
+</main>
+<footer><div class="wrap"><span>Sabit, prediction accountability for PSX</span><span>Demo data</span></div></footer>
+
+<script>
+const rows=[
+ ["Sabit AI",true,"LWWP",66.7,""],
+ ["Bull Run Bhai",false,"WLW",66.7,""],
+ ["Karachi Trader",false,"WLW",66.7,""],
+ ["PSX Guru 786",false,"WLXWPP",50,"Hides losses"],
+ ["Sasta Warren Buffett",false,"LLW",33.3,""],
+ ["Lahore Charts",false,"WLL",33.3,""]];
+const word={W:'hit',L:'missed',X:'never opened',P:'still sealed'};
+document.getElementById('rows').innerHTML=rows.map((r,i)=>`<a class="r" href="#">
+ <span class="rank">${i+1}</span>
+ <span class="who"><b>${r[0]}</b>${r[1]?'<span class="tag">AI</span>':''}${r[4]?`<br><span class="sticker">${r[4]}</span>`:'<small>Never skipped a reveal</small>'}</span>
+ <span class="trail" aria-label="${[...r[2]].map(c=>word[c]).join(', ')}">${[...r[2]].map(c=>`<i class="${c}"></i>`).join('')}</span>
+ <span class="acc"><b>${r[3]}%</b><i style="--w:${r[3]}%"></i></span></a>`).join('');
+const t=document.getElementById('ticket'),o=document.getElementById('open'),s=document.getElementById('t-state');
+o.onclick=()=>{const open=t.toggleAttribute('data-open');o.textContent=open?'Seal again':'Open after cutoff';s.textContent=open?'Opened at 15:30':'Sealed until 15:30'};
+document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b)));
+</script>
+</body>
+</html>
