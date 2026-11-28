@@ -1,12 +1,11 @@
 import { FlaskConical, LayoutList, Plus, Wallet } from 'lucide-react'
-import { NavLink } from 'react-router-dom'
-import { motion, useReducedMotion } from 'framer-motion'
-import { spring } from './ui'
+import { NavLink, useLocation } from 'react-router-dom'
 import { useWallet } from '../context/WalletContext'
 import { AccountMenu } from './AccountMenu'
 import { Brand } from './Brand'
 import { WalletButton } from './WalletButton'
 import { Appearance } from './Appearance'
+import { SelectionPill } from './SelectionPill'
 
 const navItems = [
   { to: '/', label: 'Leaderboard', icon: LayoutList },
@@ -16,7 +15,7 @@ const navItems = [
 ]
 
 export function Navbar() {
-  const reduce = useReducedMotion()
+  const { pathname } = useLocation()
   const { address, networkName } = useWallet()
 
   return (
@@ -32,22 +31,16 @@ export function Navbar() {
               className="nav-link glass-rimmed"
               data-glass
             >
-              {({ isActive }) => (
-                <>
-                  {isActive && (
-                    <motion.span
-                      className="nav-highlight"
-                      layoutId={reduce ? undefined : 'navigation-selection'}
-                      transition={spring}
-                      aria-hidden="true"
-                    />
-                  )}
-                  <Icon size={16} aria-hidden="true" />
-                  {label}
-                </>
-              )}
+              <span className="nav-label">
+                <Icon size={16} aria-hidden="true" />
+                {label}
+              </span>
             </NavLink>
           ))}
+          <SelectionPill
+            value={pathname}
+            activeSelector=".nav-link[aria-current='page']"
+          />
         </nav>
         <div className="nav-wallet">
           {address ? (

@@ -43,15 +43,15 @@
 }
 
 .price-chart svg {
-  --price-line: #5d88eb;
+  --price-line: var(--chart-line);
   display: block;
   width: 100%;
   height: auto;
   margin-top: 0.5rem;
 }
 
-.price-chart svg.price-chart-up { --price-line: #14885d; }
-.price-chart svg.price-chart-down { --price-line: #e84142; }
+.price-chart svg.price-chart-up { --price-line: var(--color-success); }
+.price-chart svg.price-chart-down { --price-line: var(--color-danger); }
 .price-chart text { fill: currentColor; font-size: 16px; }
 .price-gridline { stroke: currentColor; opacity: 0.16; }
 .price-marker { stroke: currentColor; opacity: 0.42; }

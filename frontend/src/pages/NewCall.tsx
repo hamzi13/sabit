@@ -10,6 +10,7 @@ import { useChainGuard } from '../components/ChainGuard'
 import { SealConfirmation } from '../components/SealConfirmation'
 import { SealReceiptPanel } from '../components/SealReceiptPanel'
 import { GlassSelect } from '../components/GlassSelect'
+import { MarketCutoffPicker } from '../components/MarketCutoffPicker'
 import { ProofDetails } from '../components/ProofDetails'
 import { ScoringExplainer } from '../components/ScoringExplainer'
 import { WalletButton } from '../components/WalletButton'
@@ -50,6 +51,7 @@ interface Draft {
 }
 
 const steps = ['Draft tip', 'Review & seal', 'Save secret']
+const cutoffError = 'Choose a future market cutoff in Pakistan Standard Time.'
 const quickDeadlines = [
   {
     label: 'Demo: +2 min',
@@ -86,6 +88,8 @@ export function NewCall() {
   const [sealError, setSealError] = useState('')
   const [name, setName] = useState('')
   const [checkedName, setCheckedName] = useState<{ name: string; available: boolean } | null>(null)
+  const [targetError, setTargetError] = useState('')
+  const [tickerInvalid, setTickerInvalid] = useState(false)
   const [registering, setRegistering] = useState(false)
   const [registrationError, setRegistrationError] = useState('')
   const [registrationTx, setRegistrationTx] = useState<{
@@ -106,6 +110,7 @@ export function NewCall() {
   const stockError = stock && !isValidStock(stock) ? callRuleMessages.BadStock
     : stock && options && !options.tickers.includes(stock) ? 'Choose a listed PSX ticker.' : ''
   const missingTarget = appliedTip?.targetPct === null && !draft?.target
+  const targetMessage = targetError || (missingTarget ? 'No target in the tip. Add one.' : '')
   const cutoff = fromMarketInput(draft?.cutoff ?? '')
   const deadlineError = cutoff - Date.now() > MAX_DEADLINE_AHEAD_MS ? callRuleMessages.BadDeadline : ''
 
@@ -157,6 +162,8 @@ export function NewCall() {
     setAppliedTip({ ...tip, stock })
     setOriginalText(original)
     setSealError('')
+    setTargetError('')
+    setTickerInvalid(false)
   }
 
   function toggleManual() {
@@ -180,7 +187,7 @@ export function NewCall() {
     if (!address || !draft || previewing || parsing || blockedReason || (isChainMode && !registration.data && !justRegistered)) return
     if (!stock || stockError || deadlineError) return
     if (!Number.isFinite(cutoff) || cutoff <= Date.now()) {
-      setSealError('Choose a future market cutoff in Pakistan Standard Time.')
+      setSealError(cutoffError)
       return
     }
     if (isChainMode && cutoff - Date.now() < 60_000) {
@@ -231,6 +238,8 @@ export function NewCall() {
     setAppliedTip(undefined)
     setOriginalText(undefined)
     setMode('paste')
+    setTargetError('')
+    setTickerInvalid(false)
   }
 
   return (
@@ -282,8 +291,13 @@ export function NewCall() {
               value={name}
               required
               disabled={registering}
-              aria-invalid={Boolean(nameError)}
+              aria-invalid={Boolean(nameError) || undefined}
               aria-describedby={nameError ? 'tipster-name-error' : undefined}
+              onInvalid={(event) => {
+                event.preventDefault()
+                setRegistrationError(event.currentTarget.validationMessage)
+                event.currentTarget.focus()
+              }}
               onChange={(event) => {
                 setName(event.target.value)
                 setCheckedName(null)
@@ -392,7 +406,14 @@ export function NewCall() {
               </div>
               {appliedTip && <TipParserFeedback tip={appliedTip} />}
               <fieldset className="input-grid" disabled={previewing || parsing}>
-                <div>
+                <div
+                  className="call-ticker-control"
+                  onInvalid={(event) => {
+                    event.preventDefault()
+                    setTickerInvalid(true)
+                    event.currentTarget.querySelector('button')?.focus()
+                  }}
+                >
                   <label className="field-label" htmlFor="call-ticker">
                     PSX ticker
                   </label>
@@ -403,14 +424,31 @@ export function NewCall() {
                       value: ticker,
                       label: ticker,
                     }))}
-                    onValueChange={(stock) => setDraft({ ...draft, stock })}
+                    onValueChange={(stock) => {
+                      setDraft({ ...draft, stock })
+                      setTickerInvalid(false)
+                    }}
                     placeholder="Choose a ticker"
                     disabled={previewing || parsing}
                     required
-                    invalid={Boolean(stockError)}
-                    describedBy={stockError ? 'stock-error' : undefined}
+                    invalid={Boolean(stockError) || tickerInvalid}
+                    describedBy={
+                      stockError
+                        ? 'stock-error'
+                        : tickerInvalid
+                          ? 'ticker-error'
+                          : undefined
+                    }
                   />
-                  {stockError && <span id="stock-error" className="field-error" role="alert">{stockError}</span>}
+                  {stockError ? (
+                    <p id="stock-error" className="field-error field-error-inline" role="alert">
+                      {stockError}
+                    </p>
+                  ) : tickerInvalid ? (
+                    <p className="field-error field-error-inline" id="ticker-error" role="alert">
+                      Choose a PSX ticker.
+                    </p>
+                  ) : null}
                 </div>
                 <div>
                   <p id="direction-label" className="field-label">
@@ -437,46 +475,58 @@ export function NewCall() {
                     </button>
                   </div>
                 </div>
-                <label>
-                  <span className="field-label">Target (%)</span>
+                <div>
+                  <label className="field-label" htmlFor="call-target">Target (%)</label>
                   <input
-                    className="field"
+                    id="call-target"
+                    className="field call-target-control"
                     type="number"
+                    inputMode="decimal"
                     step="any"
                     min="0"
                     placeholder="5"
                     value={draft.target}
-                    onChange={(event) =>
+                    aria-invalid={Boolean(targetMessage) || undefined}
+                    aria-describedby={targetMessage ? 'target-error' : undefined}
+                    onInvalid={(event) => {
+                      event.preventDefault()
+                      setTargetError(event.currentTarget.validationMessage)
+                      event.currentTarget.focus()
+                    }}
+                    onChange={(event) => {
                       setDraft({ ...draft, target: event.target.value })
-                    }
+                      setTargetError('')
+                    }}
                     required
-                    aria-invalid={missingTarget}
-                    aria-describedby={missingTarget ? 'tip-missing-target' : undefined}
-                    style={missingTarget ? { borderColor: 'var(--color-danger)' } : undefined}
                   />
-                  {missingTarget && (
-                    <span id="tip-missing-target" className="field-error">No target in the tip. Add one.</span>
+                  {targetMessage && (
+                    <span
+                      className="field-error field-error-inline"
+                      id="target-error"
+                      role={targetError ? 'alert' : undefined}
+                    >
+                      {targetMessage}
+                    </span>
                   )}
-                </label>
-                <label>
-                  <span className="field-label">
-                    Market cutoff <span>(PKT)</span>
-                  </span>
-                  <input
-                    className="field date-field"
-                    type="datetime-local"
-                    step={isChainMode ? 1 : undefined}
-                    max={toMarketInput(new Date(Date.now() + MAX_DEADLINE_AHEAD_MS).toISOString(), isChainMode)}
+                </div>
+                <div className="cutoff-field">
+                  <MarketCutoffPicker
                     value={draft.cutoff}
-                    onChange={(event) =>
-                      setDraft({ ...draft, cutoff: event.target.value })
-                    }
-                    required
-                    aria-invalid={Boolean(deadlineError)}
-                    aria-describedby={deadlineError ? 'deadline-error' : undefined}
+                    withSeconds={isChainMode}
+                    disabled={previewing || parsing}
+                    invalid={Boolean(deadlineError) || sealError === cutoffError}
+                    errorId={deadlineError ? 'deadline-error' : 'seal-error'}
+                    onChange={(cutoff) => {
+                      setDraft({ ...draft, cutoff })
+                      if (sealError === cutoffError) setSealError('')
+                    }}
                   />
-                  {deadlineError && <span id="deadline-error" className="field-error" role="alert">{deadlineError}</span>}
-                </label>
+                  {deadlineError && (
+                    <span id="deadline-error" className="field-error field-error-inline" role="alert">
+                      {deadlineError}
+                    </span>
+                  )}
+                </div>
               </fieldset>
               <ScoringExplainer />
               {isChainMode && (
@@ -500,7 +550,7 @@ export function NewCall() {
                 </div>
               )}
               {sealError && (
-                <p className="field-error" role="alert">
+                <p className="field-error" id="seal-error" role="alert">
                   {sealError}
                 </p>
               )}

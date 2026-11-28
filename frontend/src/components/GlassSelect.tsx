@@ -15,6 +15,7 @@ interface GlassSelectProps<Value extends string> {
   describedBy?: string
   compact?: boolean
   icon?: ReactNode
+  errorId?: string
 }
 
 export function GlassSelect<Value extends string>({
@@ -30,6 +31,7 @@ export function GlassSelect<Value extends string>({
   describedBy,
   compact = false,
   icon,
+  errorId,
 }: GlassSelectProps<Value>) {
   return (
     <Select.Root
@@ -41,8 +43,8 @@ export function GlassSelect<Value extends string>({
       <Select.Trigger
         id={id}
         aria-label={label}
-        aria-invalid={invalid}
-        aria-describedby={describedBy}
+        aria-invalid={invalid || Boolean(errorId) || undefined}
+        aria-describedby={describedBy ?? errorId}
         className={`glass-select-trigger liquid-glass${compact ? ' glass-select-compact' : ''}`}
         data-glass
       >

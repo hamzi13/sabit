@@ -4,7 +4,7 @@ interface StatCardProps {
   label: string
   value: string | number
   icon: LucideIcon
-  tone?: 'red' | 'blue' | 'green'
+  tone?: 'red' | 'neutral' | 'green'
 }
 
 export function StatCard({ label, value, icon: Icon, tone = 'red' }: StatCardProps) {
@@ -13,7 +13,7 @@ export function StatCard({ label, value, icon: Icon, tone = 'red' }: StatCardPro
       <span className={`stat-icon tone-${tone}`}><Icon size={21} aria-hidden="true" /></span>
       <div className="min-w-0">
         <p className="stat-label">{label}</p>
-        <p className="stat-value tabular-nums glass-ink">{value}</p>
+        <p className="stat-value tabular-nums">{value}</p>
       </div>
     </div>
   )

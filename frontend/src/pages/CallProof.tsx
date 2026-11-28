@@ -77,7 +77,7 @@ function ProofDetails({ proof }: { proof: CallProofDetails }) {
   return (
     <article className="surface form-panel proof-page liquid-glass glass-wash" data-glass>
       <header className="proof-page-heading">
-        <span className="large-icon tone-blue"><Fingerprint size={26} aria-hidden="true" /></span>
+        <span className="large-icon tone-neutral"><Fingerprint size={26} aria-hidden="true" /></span>
         <div>
           <h1>{call.stock} call proof</h1>
           <div className="flex flex-wrap items-center gap-2">

@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#e8ebf0" />
+    <meta name="theme-color" content="#EDEDE9" />
     <script>
       try {
         const appearance = localStorage.getItem('sabit:appearance')
@@ -11,7 +11,7 @@
           appearance === 'system' && matchMedia('(prefers-color-scheme: dark)').matches
         )) {
           document.documentElement.dataset.theme = 'dark'
-          document.querySelector('meta[name="theme-color"]').content = '#000000'
+          document.querySelector('meta[name="theme-color"]').content = '#0E1411'
         }
       } catch {
         // The default appearance works when storage is unavailable.

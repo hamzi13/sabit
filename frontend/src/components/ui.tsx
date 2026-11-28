@@ -50,7 +50,11 @@ export function Tooltip({
       <TooltipPrimitive.Root>
         <TooltipPrimitive.Trigger asChild>{children}</TooltipPrimitive.Trigger>
         <TooltipPrimitive.Portal>
-          <TooltipPrimitive.Content className="tooltip" sideOffset={8}>
+          <TooltipPrimitive.Content
+            className="tooltip liquid-glass"
+            sideOffset={8}
+            collisionPadding={12}
+          >
             {label}
           </TooltipPrimitive.Content>
         </TooltipPrimitive.Portal>
