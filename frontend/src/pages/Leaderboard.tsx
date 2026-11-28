@@ -12,7 +12,6 @@ import {
 import { Tabs } from 'radix-ui'
 import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { GlassLens } from '../components/GlassLens'
 import { LoadingState } from '../components/LoadingState'
 import { MarketIllustration } from '../components/MarketIllustration'
 import { SelectionPill } from '../components/SelectionPill'
@@ -89,10 +88,7 @@ export function Leaderboard() {
               to="/new"
               className="hero-primary-action"
             >
-              <span className="button button-primary glass-rimmed hero-primary-face">
-                <span className="hero-action-glass" aria-hidden="true">
-                  <GlassLens variant="pill" />
-                </span>
+              <span className="button button-primary hero-primary-face">
                 <Plus size={18} aria-hidden="true" /> Make a call
               </span>
             </Link>

@@ -40,7 +40,7 @@ keyboard. No global cursor replacement, moving page background or perpetual anim
 Selection indicators share a glass surface and can change direction mid-flight.
 Each tilts as it travels and settles flat. Calendar dates use a square indicator.
 Pill-shaped actions rise and settle on hover as nearby actions in the same row
-shift slightly away. The landing action carries its glass layer as it rises.
+shift slightly away.
 Buttons respond immediately on press. Proof sheets enter and exit
 on the same axis with interruptible springs. Routes slide a short distance
 horizontally in navigation order using `transform` and `opacity`.
