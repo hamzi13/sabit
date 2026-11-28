@@ -19,16 +19,11 @@ import {
   TipsterProfile,
 } from './lib/routes'
 import { useGlassLight } from './lib/useGlassLight'
+import { useActionMotion } from './lib/useActionMotion'
 import { useRevealNotificationPreference } from './lib/revealNotifications'
 import { Leaderboard } from './pages/Leaderboard'
 
 const easeOut = [0.23, 1, 0.32, 1] as const
-const swipeTravelSpring = {
-  type: 'spring' as const,
-  stiffness: 420,
-  damping: 38,
-  mass: 0.85,
-}
 
 interface TransitionConfig {
   direction: number
@@ -51,7 +46,7 @@ const pageVariants = {
       ? { opacity: 0 }
       : {
           opacity: 0,
-          x: direction > 0 ? '8%' : '-8%',
+          transform: `translate3d(${direction * 32}px, 0, 0)`,
         },
   center: ({ reduce }: TransitionConfig) =>
     reduce
@@ -61,11 +56,12 @@ const pageVariants = {
         }
       : {
           opacity: 1,
-          x: '0%',
+          transform: 'translate3d(0px, 0, 0)',
           transition: {
-            x: swipeTravelSpring,
-            opacity: { duration: 0.16, ease: easeOut },
+            transform: { duration: 0.26, ease: easeOut },
+            opacity: { duration: 0.18, ease: easeOut },
           },
+          transitionEnd: { transform: 'none' },
         },
   exit: ({ direction, reduce }: TransitionConfig) =>
     reduce
@@ -75,9 +71,9 @@ const pageVariants = {
         }
       : {
           opacity: 0,
-          x: direction > 0 ? '-6%' : '6%',
+          transform: `translate3d(${-direction * 24}px, 0, 0)`,
           transition: {
-            x: { duration: 0.18, ease: easeOut },
+            transform: { duration: 0.18, ease: easeOut },
             opacity: { duration: 0.14, ease: easeOut },
           },
         },
@@ -138,6 +134,7 @@ export function App() {
   }
 
   useGlassLight()
+  useActionMotion()
 
   useLayoutEffect(() => {
     if (window.scrollY > 0) {

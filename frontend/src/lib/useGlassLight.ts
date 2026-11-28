@@ -81,6 +81,7 @@ export function useGlassLight() {
 
       const hit = event.target.closest<HTMLElement>(glassTarget)
       const tilts = hit?.hasAttribute('data-glass-hit')
+      const prediction = hit?.getAttribute('data-glass-hit') === 'prediction'
       const surface = tilts ? hit?.firstElementChild : hit
       if (!hit || !(surface instanceof HTMLElement)) {
         release()
@@ -89,6 +90,13 @@ export function useGlassLight() {
 
       const bounds = hit.getBoundingClientRect()
       if (!bounds.width || !bounds.height) {
+        release()
+        return
+      }
+      // Hold the presentation angle while the native slider has the pointer.
+      if (prediction && event.buttons && event.target.closest('.chart-inspect input')) return
+      if (prediction && (event.clientX < bounds.left || event.clientX > bounds.right ||
+        event.clientY < bounds.top || event.clientY > bounds.bottom)) {
         release()
         return
       }
@@ -113,7 +121,7 @@ export function useGlassLight() {
         surface.style.setProperty('--mouse-y', my)
       }
 
-      if (tilts && !event.buttons && !event.target.closest('.chart-inspect, .chart')) {
+      if (tilts && !event.buttons && (prediction || !event.target.closest('.chart-inspect, .chart'))) {
         const tx = (x * 2 - 1).toFixed(3)
         const ty = (y * 2 - 1).toFixed(3)
         if (tx !== lastTiltX) {
@@ -141,8 +149,10 @@ export function useGlassLight() {
     function sync() {
       if (pointer.matches && !accessibility.matches) {
         document.addEventListener('pointermove', track, { passive: true })
+        document.addEventListener('pointerup', track, { passive: true })
       } else {
         document.removeEventListener('pointermove', track)
+        document.removeEventListener('pointerup', track)
         reset()
       }
     }
@@ -158,6 +168,7 @@ export function useGlassLight() {
       pointer.removeEventListener('change', sync)
       accessibility.removeEventListener('change', sync)
       document.removeEventListener('pointermove', track)
+      document.removeEventListener('pointerup', track)
       document.documentElement.removeEventListener('pointerleave', reset)
       document.removeEventListener('pointercancel', reset)
       window.removeEventListener('scroll', reset, true)
