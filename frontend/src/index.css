@@ -9,6 +9,21 @@
   inherits: false;
   initial-value: 0;
 }
+@property --mouse-x {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 50%;
+}
+@property --mouse-y {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 50%;
+}
+@property --glow-opacity {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
 @theme {
   --font-sans:
     -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter Variable',
@@ -141,18 +156,26 @@ body {
   margin: 0;
   color: var(--color-ink);
   background: var(--color-canvas);
-  background-image:
-    radial-gradient(ellipse 50rem 31rem at 73% 23rem, var(--ambient-hero), transparent 75%),
-    radial-gradient(ellipse 56rem 46rem at 16% 11rem, var(--ambient-light), transparent 80%),
-    radial-gradient(ellipse 58rem 38rem at 21% 74rem, var(--ambient-lower), transparent 78%);
   font-family: var(--font-sans);
   font-size: 1rem;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   font-optical-sizing: auto;
 }
-:root[data-theme='dark'] body {
-  background-image: none;
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  contain: strict;
+  background-image:
+    radial-gradient(ellipse 50rem 31rem at 73% 23rem, var(--ambient-hero), transparent 75%),
+    radial-gradient(ellipse 56rem 46rem at 16% 11rem, var(--ambient-light), transparent 80%),
+    radial-gradient(ellipse 58rem 38rem at 21% 74rem, var(--ambient-lower), transparent 78%);
+}
+:root[data-theme='dark'] body::before {
+  display: none;
 }
 button,
 select,
@@ -232,7 +255,7 @@ ol {
 }
 .route-page-exiting {
   pointer-events: none;
-  will-change: transform, opacity, filter;
+  will-change: transform, opacity;
 }
 .container-wide,
 .container-narrow,
@@ -268,11 +291,9 @@ ol {
   background: var(--glass-solid);
   box-shadow:
     0 0 0 1px var(--glass-edge-shade),
-    0 16px 40px -16px var(--glass-shadow),
-    0 4px 12px -6px var(--glass-shadow),
-    inset 0 1.5px 1px var(--glass-top),
-    inset 0 -1px 1.5px var(--glass-base),
-    inset 0 0 16px var(--glass-wall);
+    0 12px 26px -14px var(--glass-shadow),
+    inset 0 1px 0 var(--glass-top),
+    inset 0 -1px 0 var(--glass-base);
 }
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .liquid-glass {
@@ -286,21 +307,21 @@ ol {
     .nav-layout, .appearance-toggle, .sheet-content, .dialog-content,
     .glass-select-menu, .cutoff-calendar, .wallet-choices, .account-panel, .tooltip
   ) {
-    -webkit-backdrop-filter: blur(var(--glass-blur, 12px)) saturate(140%);
-    backdrop-filter: blur(var(--glass-blur, 12px)) saturate(140%);
+    -webkit-backdrop-filter: blur(var(--glass-blur, 10px)) saturate(125%);
+    backdrop-filter: blur(var(--glass-blur, 10px)) saturate(125%);
   }
 }
-.liquid-glass::before,
-.liquid-glass::after,
-.glass-rimmed::before {
+.liquid-glass[data-glass-lit]::before,
+.liquid-glass[data-glass-lit]::after,
+.glass-rimmed[data-glass-lit]::before {
   content: '';
   position: absolute;
   border-radius: inherit;
   pointer-events: none;
   transition: opacity 190ms ease-out;
 }
-.liquid-glass::before,
-.glass-rimmed::before {
+.liquid-glass[data-glass-lit]::before,
+.glass-rimmed[data-glass-lit]::before {
   display: none;
   z-index: 1;
   inset: -1px;
@@ -312,8 +333,8 @@ ol {
   );
 }
 @supports ((mask-composite: exclude) or (-webkit-mask-composite: xor)) {
-  .liquid-glass::before,
-  .glass-rimmed::before {
+  .liquid-glass[data-glass-lit]::before,
+  .glass-rimmed[data-glass-lit]::before {
     display: block;
     -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
     -webkit-mask-composite: xor;
@@ -321,7 +342,7 @@ ol {
     mask-composite: exclude;
   }
 }
-.liquid-glass::after {
+.liquid-glass[data-glass-lit]::after {
   z-index: -1;
   inset: 0;
   opacity: calc(var(--glow-opacity, 0) * var(--caustic-strength, 0.12));
@@ -329,6 +350,13 @@ ol {
     ellipse 210px 135px at var(--mouse-x, 50%) var(--mouse-y, 50%),
     var(--glass-flash), var(--glass-halo) 48%, transparent
   );
+}
+@starting-style {
+  .liquid-glass[data-glass-lit]::before,
+  .liquid-glass[data-glass-lit]::after,
+  .glass-rimmed[data-glass-lit]::before {
+    opacity: 0;
+  }
 }
 .glass-wash::before {
   --rim-width: max(340px, 80%);
@@ -370,7 +398,6 @@ ol {
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
-    filter: drop-shadow(0 1px 0 var(--ink-highlight)) drop-shadow(0 6px 14px var(--glass-edge-shade));
   }
 }
 .skip-link {
@@ -381,8 +408,8 @@ ol {
   background: var(--glass-panel);
   border: 1px solid var(--glass-rim);
   box-shadow: var(--glass-highlight);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
   clip-path: inset(50%);
   border-radius: 8px;
 }
@@ -411,6 +438,7 @@ ol {
   align-items: center;
   gap: 32px;
   border-radius: 24px;
+  transform: translateZ(0);
 }
 .appearance-toggle {
   --material: var(--glass-toolbar);
@@ -422,6 +450,7 @@ ol {
   display: grid;
   place-items: center;
   border-radius: 50%;
+  transform: translateZ(0);
 }
 ::view-transition {
   pointer-events: none;
@@ -1127,13 +1156,6 @@ ol {
 .tipster-row:hover,
 .tipster-row:focus-within {
   background: var(--glass-hover);
-}
-.tipster-row:hover {
-  background-image: radial-gradient(
-    ellipse 90% 125% at var(--mouse-x, 50%) var(--mouse-y, 50%),
-    color-mix(in srgb, var(--glass-flash) calc(var(--glow-opacity) * 9%), transparent),
-    transparent 86%
-  );
   box-shadow: inset 0 1px var(--glass-base);
 }
 @media (min-width: 701px) {
@@ -2772,8 +2794,8 @@ progress::-moz-progress-bar {
     --glass-scroll-track: var(--color-surface);
     --peach-selection: var(--accent-tint);
   }
-  body {
-    background-image: none;
+  body::before {
+    display: none;
   }
   .liquid-glass,
   .hero-actions .button-outline,
@@ -2846,9 +2868,9 @@ progress::-moz-progress-bar {
 @media (hover: none), (pointer: coarse),
   (prefers-reduced-motion: reduce), (prefers-reduced-transparency: reduce),
   (prefers-contrast: more), (forced-colors: active) {
-  .liquid-glass::before,
-  .liquid-glass::after,
-  .glass-rimmed::before {
+  .liquid-glass[data-glass-lit]::before,
+  .liquid-glass[data-glass-lit]::after,
+  .glass-rimmed[data-glass-lit]::before {
     display: none;
   }
   .glass-tilt[data-tilting] {

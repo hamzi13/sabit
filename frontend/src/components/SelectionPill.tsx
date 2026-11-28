@@ -22,6 +22,7 @@ export function SelectionPill({
       return
     }
 
+    let revealFrame = 0
     const position = () => {
       let x: number
       let y: number
@@ -52,8 +53,11 @@ export function SelectionPill({
       pill.style.transform = `translate3d(${x}px, ${y}px, 0)`
       pill.hidden = false
       if (wasHidden) {
-        void pill.offsetWidth
-        pill.style.removeProperty('transition')
+        cancelAnimationFrame(revealFrame)
+        revealFrame = requestAnimationFrame(() => {
+          revealFrame = 0
+          pill.style.removeProperty('transition')
+        })
       }
     }
     position()
@@ -63,7 +67,10 @@ export function SelectionPill({
     for (const child of group.children) {
       if (child !== pill) observer.observe(child)
     }
-    return () => observer.disconnect()
+    return () => {
+      cancelAnimationFrame(revealFrame)
+      observer.disconnect()
+    }
   }, [value, activeSelector])
 
   return <span ref={ref} className="selection-pill" aria-hidden="true" hidden />

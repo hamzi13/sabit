@@ -1,7 +1,7 @@
 import { LoaderCircle, Wallet } from 'lucide-react'
 import { Popover } from 'radix-ui'
 import { useWallet } from '../context/WalletContext'
-import { isChainMode } from '../lib/chain'
+import { isChainMode } from '../lib/chainEnv'
 import { Button, Sheet } from './ui'
 
 export function WalletButton({

@@ -1,25 +1,20 @@
 import { ChevronDown, ExternalLink, LogOut } from 'lucide-react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import { useCallback, useEffect, useId, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useId, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { formatUnits, type Address } from 'viem'
 import { EXPLORER_ADDRESS_URL } from '../config'
 import { useWallet } from '../context/WalletContext'
-import { getRegistration, useWalletBalance } from '../lib/api'
-import { isChainMode, isLocalChain } from '../lib/chain'
+import { getRegistration } from '../lib/api'
+import { isChainMode, isLocalChain } from '../lib/chainEnv'
 import { shortAddress } from '../lib/format'
 import { useRequest } from '../lib/useRequest'
 import { AIBadge } from './AIBadge'
 import { CopyButton } from './CopyButton'
 
-const balanceFormatter = new Intl.NumberFormat('en', { maximumFractionDigits: 4 })
 const easeOut = [0.23, 1, 0.32, 1] as const
-
-function WalletBalance({ address }: { address: Address }) {
-  const { data, isPending } = useWalletBalance(address)
-  const balance = data ? `${balanceFormatter.format(Number(formatUnits(data.value, data.decimals)))} AVAX` : 'Unavailable'
-  return <p className="text-sm"><span className="text-muted">Balance</span> <strong>{isPending ? 'Loading…' : balance}</strong></p>
-}
+const LazyWalletBalance = lazy(() =>
+  import('./ChainWalletBalance').then((module) => ({ default: module.ChainWalletBalance })),
+)
 
 export function AccountMenu({ address }: { address: string }) {
   const { disconnect, networkName } = useWallet()
@@ -82,7 +77,11 @@ export function AccountMenu({ address }: { address: string }) {
               <div className="flex items-center gap-1 text-sm text-muted">
                 <code title={address}>{shortAddress(address)}</code><CopyButton value={address} label="Copy wallet address" />
               </div>
-              {isChainMode && <WalletBalance address={address as Address} />}
+              {isChainMode && (
+                <Suspense fallback={null}>
+                  <LazyWalletBalance address={address} />
+                </Suspense>
+              )}
               <span className="account-network"><span aria-hidden="true" />{isChainMode ? networkName : 'Mock data'}</span>
             </div>
             <div className="account-actions">

@@ -20,7 +20,7 @@ import { TipsterRow } from '../components/TipsterRow'
 import { matchesTipster, TipsterSearch } from '../components/TipsterSearch'
 import { TrustGuide } from '../components/TrustScore'
 import { getLeaderboard } from '../lib/api'
-import { isChainMode } from '../lib/chain'
+import { isChainMode } from '../lib/chainEnv'
 import { formatAccuracy } from '../lib/format'
 import { useRequest } from '../lib/useRequest'
 import type { TipsterFilter } from '../types'
@@ -188,7 +188,6 @@ export function Leaderboard() {
               value={filter}
               className="surface leaderboard-panel liquid-glass glass-wash"
               aria-busy={loading}
-              data-glass
             >
               {loading && <LoadingState>Loading leaderboard…</LoadingState>}
               {error && (
@@ -238,7 +237,7 @@ export function Leaderboard() {
           <h2 id="how-title" className="glass-ink">
             How it works
           </h2>
-          <ol className="surface how-steps liquid-glass glass-wash" data-glass>
+          <ol className="surface how-steps liquid-glass glass-wash">
             {steps.map(({ title, description, icon: Icon }, index) => (
               <li key={title} data-glass-hit>
                 <div className="how-step glass-rimmed glass-wash glass-tilt">

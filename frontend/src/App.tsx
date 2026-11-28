@@ -1,4 +1,4 @@
-import { useLayoutEffect, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useLayoutEffect, useState, type ReactNode } from 'react'
 import { Link, Route, Routes, useLocation } from 'react-router-dom'
 import {
   AnimatePresence,
@@ -8,34 +8,28 @@ import {
   useReducedMotion,
 } from 'framer-motion'
 import { BatchRevealProvider } from './AppProviders'
+import { LoadingState } from './components/LoadingState'
 import { Navbar } from './components/Navbar'
-import { SimulationReplay } from './components/SimulationReplay'
-import { isChainMode, isLocalChain } from './lib/chain'
+import { isChainMode, isLocalChain } from './lib/chainEnv'
 import { useGlassLight } from './lib/useGlassLight'
 import { useRevealNotificationPreference } from './lib/revealNotifications'
-import { CallProof } from './pages/CallProof'
 import { Leaderboard } from './pages/Leaderboard'
-import { MyCalls } from './pages/MyCalls'
-import { NewCall } from './pages/NewCall'
-import { TipsterProfile } from './pages/TipsterProfile'
+
+const CallProof = lazy(() => import('./pages/CallProof').then((m) => ({ default: m.CallProof })))
+const MyCalls = lazy(() => import('./pages/MyCalls').then((m) => ({ default: m.MyCalls })))
+const NewCall = lazy(() => import('./pages/NewCall').then((m) => ({ default: m.NewCall })))
+const SimulationReplay = lazy(() =>
+  import('./components/SimulationReplay').then((m) => ({ default: m.SimulationReplay })),
+)
+const TipsterProfile = lazy(() =>
+  import('./pages/TipsterProfile').then((m) => ({ default: m.TipsterProfile })),
+)
 
 const easeOut = [0.23, 1, 0.32, 1] as const
 const swipeTravelSpring = {
   type: 'spring' as const,
   stiffness: 420,
-  damping: 36,
-  mass: 0.88,
-}
-const stretchSpring = {
-  type: 'spring' as const,
-  stiffness: 380,
-  damping: 22,
-  mass: 0.85,
-}
-const shearSpring = {
-  type: 'spring' as const,
-  stiffness: 380,
-  damping: 28,
+  damping: 38,
   mass: 0.85,
 }
 
@@ -60,11 +54,8 @@ const pageVariants = {
       ? { opacity: 0 }
       : {
           opacity: 0,
-          x: direction > 0 ? '26%' : '-26%',
-          scaleX: 1.11,
-          scaleY: 0.96,
-          skewX: direction > 0 ? 2.6 : -2.6,
-          filter: 'blur(4px)',
+          x: direction > 0 ? '8%' : '-8%',
+          scale: 0.992,
         },
   center: ({ reduce }: TransitionConfig) =>
     reduce
@@ -75,20 +66,11 @@ const pageVariants = {
       : {
           opacity: 1,
           x: '0%',
-          scaleX: 1,
-          scaleY: 1,
-          skewX: 0,
-          filter: 'blur(0px)',
+          scale: 1,
           transition: {
             x: swipeTravelSpring,
-            scaleX: stretchSpring,
-            scaleY: stretchSpring,
-            skewX: shearSpring,
-            opacity: { duration: 0.18, ease: easeOut },
-            filter: { duration: 0.22, ease: easeOut },
-          },
-          transitionEnd: {
-            filter: 'none',
+            scale: swipeTravelSpring,
+            opacity: { duration: 0.16, ease: easeOut },
           },
         },
   exit: ({ direction, reduce }: TransitionConfig) =>
@@ -99,20 +81,24 @@ const pageVariants = {
         }
       : {
           opacity: 0,
-          x: direction > 0 ? '-24%' : '24%',
-          scaleX: 1.09,
-          scaleY: 0.965,
-          skewX: direction > 0 ? 2.4 : -2.4,
-          filter: 'blur(5px)',
+          x: direction > 0 ? '-6%' : '6%',
+          scale: 0.992,
           transition: {
-            x: { duration: 0.22, ease: easeOut },
-            scaleX: { duration: 0.2, ease: easeOut },
-            scaleY: { duration: 0.2, ease: easeOut },
-            skewX: { duration: 0.2, ease: easeOut },
-            opacity: { duration: 0.16, ease: easeOut },
-            filter: { duration: 0.18, ease: easeOut },
+            x: { duration: 0.18, ease: easeOut },
+            scale: { duration: 0.18, ease: easeOut },
+            opacity: { duration: 0.14, ease: easeOut },
           },
         },
+}
+
+function RouteFallback() {
+  return (
+    <main id="main" className="container-narrow inner-main">
+      <div className="surface liquid-glass glass-wash">
+        <LoadingState>Loading page…</LoadingState>
+      </div>
+    </main>
+  )
 }
 
 function RoutePage({
@@ -179,33 +165,35 @@ export function App() {
           <div className="route-stage">
             <AnimatePresence mode="popLayout" initial={false} custom={custom}>
               <RoutePage key={location.pathname} custom={custom}>
-                <Routes location={location}>
-                  <Route path="/" element={<Leaderboard />} />
-                  <Route path="/tipster/:address" element={<TipsterProfile />} />
-                  <Route path="/call/:id" element={<CallProof />} />
-                  <Route path="/new" element={<NewCall />} />
-                  <Route
-                    path="/my-calls"
-                    element={<MyCalls notifications={notifications} />}
-                  />
-                  <Route path="/simulate" element={<SimulationReplay />} />
-                  <Route
-                    path="*"
-                    element={
-                      <main id="main" className="container-narrow inner-main">
-                        <div
-                          className="surface empty-state liquid-glass glass-wash"
-                          data-glass
-                        >
-                          <h1 className="subheading">Page not found</h1>
-                          <Link to="/" className="button button-primary">
-                            Back to leaderboard
-                          </Link>
-                        </div>
-                      </main>
-                    }
-                  />
-                </Routes>
+                <Suspense fallback={<RouteFallback />}>
+                  <Routes location={location}>
+                    <Route path="/" element={<Leaderboard />} />
+                    <Route path="/tipster/:address" element={<TipsterProfile />} />
+                    <Route path="/call/:id" element={<CallProof />} />
+                    <Route path="/new" element={<NewCall />} />
+                    <Route
+                      path="/my-calls"
+                      element={<MyCalls notifications={notifications} />}
+                    />
+                    <Route path="/simulate" element={<SimulationReplay />} />
+                    <Route
+                      path="*"
+                      element={
+                        <main id="main" className="container-narrow inner-main">
+                          <div
+                            className="surface empty-state liquid-glass glass-wash"
+                            data-glass
+                          >
+                            <h1 className="subheading">Page not found</h1>
+                            <Link to="/" className="button button-primary">
+                              Back to leaderboard
+                            </Link>
+                          </div>
+                        </main>
+                      }
+                    />
+                  </Routes>
+                </Suspense>
               </RoutePage>
             </AnimatePresence>
           </div>

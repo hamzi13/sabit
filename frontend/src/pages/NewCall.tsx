@@ -32,7 +32,7 @@ import {
   MAX_DEADLINE_AHEAD_MS,
   normalizeStock,
 } from '../lib/callRules'
-import { isChainMode } from '../lib/chain'
+import { isChainMode } from '../lib/chainEnv'
 import { errorMessage } from '../lib/format'
 import {
   fromMarketInput,

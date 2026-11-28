@@ -1,6 +1,6 @@
 import { ExternalLink } from 'lucide-react'
 import { EXPLORER_TX_URL } from '../config'
-import { isChainMode, isLocalChain } from '../lib/chain'
+import { isChainMode, isLocalChain } from '../lib/chainEnv'
 import { CopyButton } from './CopyButton'
 import { Tooltip } from './ui'
 

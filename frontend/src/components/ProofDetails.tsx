@@ -1,6 +1,6 @@
 import { Fingerprint } from 'lucide-react'
 import { HashBadge } from './HashBadge'
-import { isChainMode, isLocalChain } from '../lib/chain'
+import { isChainMode, isLocalChain } from '../lib/chainEnv'
 import { Button, Sheet } from './ui'
 
 export function ProofDetails({

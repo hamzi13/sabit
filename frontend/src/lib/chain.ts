@@ -2,13 +2,12 @@ import { createPublicClient, createWalletClient, getAddress, http, isAddress, ze
 import { avalancheFuji, hardhat } from 'viem/chains'
 import { createConfig, createConnector } from 'wagmi'
 import { injected, mock } from 'wagmi/connectors'
+import { isLocalChain } from './chainEnv'
 
-export const isChainMode = import.meta.env.VITE_DATA_MODE === 'chain'
-export const isLocalChain = import.meta.env.VITE_CHAIN !== 'fuji'
+export { chainId, isChainMode, isLocalChain } from './chainEnv'
 const chain = isLocalChain ? hardhat : avalancheFuji
 const rpcUrl = isLocalChain ? 'http://127.0.0.1:8545' : 'https://api.avax-test.network/ext/bc/C/rpc'
 
-export const chainId = chain.id
 export const chainClient = createPublicClient({ chain, transport: http(rpcUrl) })
 
 export function getSabitAddress(): Address {

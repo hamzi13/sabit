@@ -1,20 +1,16 @@
-import { useBalance } from 'wagmi'
-import type { Address } from 'viem'
 import { PSX_TICKERS } from '@ai/tickers'
 import { DEMO_WALLET, makeMockCalls, mockTipsters, type StoredCall } from '../data/mock'
 import type { Call, CallProofDetails, CallTransactions, PublicCall, SealInput, SealReceipt, Tipster, TipsterFilter, WalletCall } from '../types'
-import { chainId, isChainMode } from './chain'
-import * as chain from './chainApi'
-import * as chainProof from './chainProof'
-import { callOutcome, getCallChart, getCallScore } from './marketPrices'
+import { isChainMode } from './chainEnv'
+import { callOutcome, ensureMarketPrices, getCallChart, getCallScore } from './marketPrices'
 import { makeMockBackup, parseMockBackup } from './mockBackup'
 import { mockMarketDeadline, revealDeadline } from './time'
 import { computeTrust } from './trust'
 
 export { getCallScore }
-export { getSimulationOptions, getSupportedSimulationDays, startSimulation, getSimulationCallChart, type SimulationEvent, type SimulationRun } from './historicalReplay'
-export { MAX_TIP_LENGTH, parseTip, type TipParseResponse } from './tipParser'
 export type { CallChart, CallScore } from './marketPrices'
+export type { SimulationEvent, SimulationRun } from './historicalReplay'
+export { MAX_TIP_LENGTH, parseTip, type TipParseResponse } from './tipParser'
 
 // The current registry still lists ENGRO without a delisted flag.
 const callTickers = PSX_TICKERS
@@ -24,12 +20,21 @@ const callTickers = PSX_TICKERS
 
 const STORAGE_KEY = 'sabit:demo-calls:v2'
 const LEGACY_STORAGE_KEY = 'sabit:demo-calls:v1'
-export const { isNameAvailable, registerTipster } = chain
-export { getChainIssue, getContractIssue } from './chainSafety'
 const wait = (ms = 180) => new Promise<void>((resolve) => setTimeout(resolve, ms))
 let sessionCalls: StoredCall[] | undefined
 let canPersist = typeof window !== 'undefined'
 const callChanges = new EventTarget()
+
+const loadChainApi = () => import('./chainApi')
+const loadChainProof = () => import('./chainProof')
+
+export async function isNameAvailable(name: string) {
+  return (await loadChainApi()).isNameAvailable(name)
+}
+
+export async function registerTipster(address: string, name: string, isAI: boolean) {
+  return (await loadChainApi()).registerTipster(address, name, isAI)
+}
 
 export function subscribeToCallChanges(listener: () => void) {
   callChanges.addEventListener('change', listener)
@@ -125,8 +130,8 @@ function randomHex(length: number) {
 }
 
 export async function getLeaderboard(filter: TipsterFilter = 'all'): Promise<Tipster[]> {
-  if (isChainMode) return chain.getLeaderboard(filter)
-  await wait()
+  if (isChainMode) return (await loadChainApi()).getLeaderboard(filter)
+  await Promise.all([wait(), ensureMarketPrices()])
   const calls = readCalls()
   const now = Date.now()
   return mockTipsters
@@ -136,31 +141,39 @@ export async function getLeaderboard(filter: TipsterFilter = 'all'): Promise<Tip
 }
 
 export async function getTipster(address: string): Promise<Tipster | null> {
-  if (isChainMode) return chain.getTipster(address)
-  await wait()
+  if (isChainMode) return (await loadChainApi()).getTipster(address)
+  await Promise.all([wait(), ensureMarketPrices()])
   const profile = mockTipsters.find((tipster) => tipster.address.toLowerCase() === address.toLowerCase())
   return profile ? withStats(profile, readCalls(), Date.now()) : null
 }
 
 export async function getRegistration(address: string) {
-  if (isChainMode) return chain.getRegistration(address)
+  if (isChainMode) return (await loadChainApi()).getRegistration(address)
   return mockTipsters.find((tipster) => tipster.address.toLowerCase() === address.toLowerCase()) ?? null
 }
 
-export function useWalletBalance(address: Address) {
-  return useBalance({ address, chainId, query: { enabled: isChainMode } })
-}
-
 export async function getCallsByTipster(address: string): Promise<PublicCall[]> {
-  if (isChainMode) return chain.getCallsByTipster(address)
-  await wait()
+  if (isChainMode) {
+    const [, result] = await Promise.all([
+      ensureMarketPrices(),
+      loadChainApi().then((chain) => chain.getCallsByTipster(address)),
+    ])
+    return result
+  }
+  await Promise.all([wait(), ensureMarketPrices()])
   const now = Date.now()
   return forTipster(readCalls(), address).map(({ call }) => toPublicCall(call, now))
 }
 
 export async function getCall(id: string): Promise<CallProofDetails | null> {
-  if (isChainMode) return chain.getCall(id)
-  await wait()
+  if (isChainMode) {
+    const [, result] = await Promise.all([
+      ensureMarketPrices(),
+      loadChainApi().then((chain) => chain.getCall(id)),
+    ])
+    return result
+  }
+  await Promise.all([wait(), ensureMarketPrices()])
   const record = readCalls().find(({ call }) => call.id === id)
   if (!record) return null
   const call = toPublicCall(record.call, Date.now())
@@ -169,7 +182,7 @@ export async function getCall(id: string): Promise<CallProofDetails | null> {
 }
 
 export async function getCallTransactions(proof: CallProofDetails): Promise<CallTransactions> {
-  if (isChainMode) return chainProof.getCallTransactions(proof)
+  if (isChainMode) return (await loadChainProof()).getCallTransactions(proof)
   const record = readCalls().find(({ call }) => call.id === proof.call.id)
   if (!record) return {}
   return record.call.status === 'SEALED' || record.call.status === 'EXPIRED'
@@ -183,7 +196,7 @@ export function getCallPriceChart(call: PublicCall) {
 }
 
 export async function verifyCall(call: PublicCall, revealTx?: string) {
-  return isChainMode ? chainProof.verifyCall(call, revealTx) : 'demo'
+  return isChainMode ? (await loadChainProof()).verifyCall(call, revealTx) : 'demo'
 }
 
 export async function getCallFormOptions() {
@@ -192,7 +205,7 @@ export async function getCallFormOptions() {
 }
 
 export async function getRevealDeadline(deadline: string) {
-  return isChainMode ? chain.getRevealDeadline(deadline) : revealDeadline(deadline)
+  return isChainMode ? (await loadChainApi()).getRevealDeadline(deadline) : revealDeadline(deadline)
 }
 
 export async function connectDemoWallet() {
@@ -201,7 +214,7 @@ export async function connectDemoWallet() {
 }
 
 export async function sealCall(input: SealInput): Promise<SealReceipt> {
-  if (isChainMode) return chain.sealCall(input)
+  if (isChainMode) return (await loadChainApi()).sealCall(input)
   await wait(520)
   const now = Date.now()
   if (input.tipsterAddress.toLowerCase() !== DEMO_WALLET) throw new Error('Connect the demo wallet to seal a call.')
@@ -251,13 +264,13 @@ async function revealMockCall(id: string, address: string): Promise<PublicCall> 
 }
 
 export async function revealCall(id: string, address: string): Promise<PublicCall> {
-  const call = await (isChainMode ? chain.revealCall(id, address) : revealMockCall(id, address))
+  const call = await (isChainMode ? (await loadChainApi()).revealCall(id, address) : revealMockCall(id, address))
   callChanges.dispatchEvent(new Event('change'))
   return call
 }
 
 export async function importBackup(address: string, text: string): Promise<boolean> {
-  const stored = await (isChainMode ? chain.importBackup(address, text) : importMockBackup(address, text))
+  const stored = await (isChainMode ? (await loadChainApi()).importBackup(address, text) : importMockBackup(address, text))
   callChanges.dispatchEvent(new Event('change'))
   return stored
 }
@@ -279,8 +292,14 @@ function hasMockSecret({ call, revealSecret }: StoredCall) {
 }
 
 export async function getMyCalls(address: string): Promise<WalletCall[]> {
-  if (isChainMode) return chain.getMyCalls(address)
-  await wait()
+  if (isChainMode) {
+    const [, result] = await Promise.all([
+      ensureMarketPrices(),
+      loadChainApi().then((chain) => chain.getMyCalls(address)),
+    ])
+    return result
+  }
+  await Promise.all([wait(), ensureMarketPrices()])
   const now = Date.now()
   return forTipster(readCalls(), address).map((record) => ({
     call: toPublicCall(record.call, now),

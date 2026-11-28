@@ -1,6 +1,6 @@
 import { Activity, ArrowDownRight, ArrowUpRight, Bot, ChartNoAxesColumnIncreasing, ChevronRight, CircleCheck, Pause, Play, RotateCcw, Trophy } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { getSimulationCallChart, getSimulationOptions, getSupportedSimulationDays, startSimulation, type SimulationEvent, type SimulationRun } from '../lib/api'
+import { getSimulationCallChart, getSimulationOptions, getSupportedSimulationDays, startSimulation, type SimulationEvent, type SimulationRun } from '../lib/historicalReplay'
 import { errorMessage, formatAccuracy } from '../lib/format'
 import { useRequest } from '../lib/useRequest'
 import { CallPriceSummary, formatPriceDay, ScoreVerdict } from './CallScore'

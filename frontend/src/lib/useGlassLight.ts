@@ -9,6 +9,7 @@ export function useGlassLight() {
   useEffect(() => {
     const pointer = matchMedia(finePointer)
     const accessibility = matchMedia(staticMaterial)
+    const clearTimers = new Map<HTMLElement, number>()
     let active: HTMLElement | undefined
     let tilting = false
     let frame = 0
@@ -17,6 +18,14 @@ export function useGlassLight() {
     let lastMouseY = ''
     let lastTiltX = ''
     let lastTiltY = ''
+
+    function cancelLitCleanup(surface: HTMLElement) {
+      const pending = clearTimers.get(surface)
+      if (pending !== undefined) {
+        window.clearTimeout(pending)
+        clearTimers.delete(surface)
+      }
+    }
 
     function releaseTilt(surface: HTMLElement) {
       if (surface.isConnected) {
@@ -31,12 +40,23 @@ export function useGlassLight() {
 
     function release() {
       if (!active) return
-      // Keep the last light position while its opacity fades.
-      if (active.isConnected) active.style.removeProperty('--glow-opacity')
-      if (tilting) releaseTilt(active)
+      const departing = active
+      active = undefined
+      if (tilting) releaseTilt(departing)
       lastMouseX = ''
       lastMouseY = ''
-      active = undefined
+      if (departing.isConnected) {
+        // Keep the last light position while its opacity fades, then retire mask layers.
+        departing.style.removeProperty('--glow-opacity')
+        cancelLitCleanup(departing)
+        const timer = window.setTimeout(() => {
+          clearTimers.delete(departing)
+          if (departing !== active && departing.isConnected) {
+            departing.removeAttribute('data-glass-lit')
+          }
+        }, 440)
+        clearTimers.set(departing, timer)
+      }
     }
 
     function reset() {
@@ -79,7 +99,9 @@ export function useGlassLight() {
 
       if (surface !== active) {
         release()
+        cancelLitCleanup(surface)
         active = surface
+        surface.setAttribute('data-glass-lit', '')
         surface.style.setProperty('--glow-opacity', '1')
       }
       if (mx !== lastMouseX) {
@@ -140,6 +162,8 @@ export function useGlassLight() {
       document.removeEventListener('pointercancel', reset)
       window.removeEventListener('scroll', reset, true)
       window.removeEventListener('blur', reset)
+      for (const timer of clearTimers.values()) window.clearTimeout(timer)
+      clearTimers.clear()
       reset()
     }
   }, [])

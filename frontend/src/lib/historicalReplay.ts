@@ -1,17 +1,24 @@
 import { DEFAULT_SIM_TICKERS, runSimulation, type LeaderboardEntry, type SimulationEvent } from '@ai/simulate'
-import { closeAtDeadline, getCallChart, getCallScore, priceIndex, prices, priceSource } from './marketPrices'
+import { closeAtDeadline, ensureMarketPrices, getCallChart, getCallScore, getMarketData, priceSource } from './marketPrices'
 
 const REPLAY_DAYS = 30
 const REPLAY_DAY_OPTIONS = [10, 20, 30, 60, 90] as const
-const tickers = [...priceIndex.bySymbol.keys()].sort()
+
+function getTickers() {
+  return [...getMarketData().priceIndex.bySymbol.keys()].sort()
+}
 
 export async function getSimulationOptions() {
+  await ensureMarketPrices()
+  const { priceIndex } = getMarketData()
+  const tickers = getTickers()
   const defaults = DEFAULT_SIM_TICKERS.filter((ticker) => priceIndex.bySymbol.has(ticker))
   return { tickers, defaults, days: REPLAY_DAYS, dayOptions: REPLAY_DAY_OPTIONS, source: priceSource }
 }
 
 function replayDates(symbols: string[]) {
   if (!symbols.length) return []
+  const { priceIndex } = getMarketData()
   const rows = symbols.map((symbol) => priceIndex.bySymbol.get(symbol) ?? [])
   // The model needs its 20th close by the first replay day, including that day's close.
   if (rows.some((history) => history.length < 20)) return []
@@ -25,6 +32,8 @@ export function getSupportedSimulationDays(symbols: string[]): number[] {
 }
 
 export async function startSimulation(symbols: string[], duration: number) {
+  await ensureMarketPrices()
+  const tickers = getTickers()
   if (!symbols.length || symbols.some((symbol) => !tickers.includes(symbol))) {
     throw new Error('Select at least one PSX ticker.')
   }
@@ -34,6 +43,7 @@ export async function startSimulation(symbols: string[], duration: number) {
   }
   // Keep up to three later closes available for the chart.
   const start = Math.max(0, dates.length - duration - 3)
+  const { prices } = getMarketData()
   const run = runSimulation({ prices, symbols, startDate: dates[start], days: duration })
   const totals = run.leaderboard.map((entry) => ({ ...entry, calls: 0, correct: 0, wrong: 0, directionRight: 0 }))
 

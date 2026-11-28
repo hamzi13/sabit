@@ -24,6 +24,15 @@ export default defineConfig(({ mode }) => ({
       },
       output: {
         manualChunks(id) {
+          if (id.includes('preload-helper')) return 'react'
+          if (
+            /[\\/]src[\\/]lib[\\/](?:chainEnv|format|time|callRules|trust|marketPrices)\.ts$/.test(id) ||
+            /[\\/]ai[\\/]src[\\/]core[\\/](?!simulate\.ts).+\.ts$/.test(id)
+          )
+            return 'app-shared'
+          if (/[\\/]src[\\/]lib[\\/](?:chain|chainApi|chainProof|chainSafety|chainWrite)\.ts$/.test(id))
+            return 'wallet'
+          if (/[\\/]src[\\/]lib[\\/]commitment\.ts$/.test(id)) return 'chain'
           if (!id.includes('node_modules')) return
           if (/node_modules[\\/](react|react-dom|scheduler)[\\/]/.test(id))
             return 'react'

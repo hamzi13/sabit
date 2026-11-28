@@ -28,18 +28,17 @@ export function MarketIllustration() {
           onPointerMove={(event) => {
             if (event.pointerType !== 'mouse') return
             const box = event.currentTarget.getBoundingClientRect()
-            setPosition(
-              Math.max(
-                0,
-                Math.min(
-                  points.length - 1,
-                  Math.round(
-                    ((event.clientX - box.left) / box.width) *
-                      (points.length - 1),
-                  ),
+            const next = Math.max(
+              0,
+              Math.min(
+                points.length - 1,
+                Math.round(
+                  ((event.clientX - box.left) / box.width) *
+                    (points.length - 1),
                 ),
               ),
             )
+            setPosition((current) => (current === next ? current : next))
           }}
         >
           <svg viewBox="0 0 340 100" preserveAspectRatio="none">

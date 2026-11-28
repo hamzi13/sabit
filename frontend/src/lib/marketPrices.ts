@@ -3,12 +3,32 @@ import { parsePriceCsv, type PriceRow } from '@ai/csv'
 import { buildPriceIndex, scoreCall, type ScoreCallOutput } from '@ai/scoring'
 import type { Prediction, PublicCall } from '../types'
 
-const files = import.meta.glob<string>('../../../ai/data/*.csv', { query: '?raw', import: 'default', eager: true })
-const real = files['../../../ai/data/psx.csv']
-export const priceSource = real === undefined ? 'Synthetic data' : 'Real PSX'
-export const prices = parsePriceCsv(real ?? files['../../../ai/data/sample_synthetic.csv'] ?? '')
-export const priceIndex = buildPriceIndex(prices)
-const marketDates = [...new Set(prices.map(({ date }) => date))]
+const csvLoaders = import.meta.glob<string>('../../../ai/data/*.csv', { query: '?raw', import: 'default' })
+const REAL_PATH = '../../../ai/data/psx.csv'
+const SYNTH_PATH = '../../../ai/data/sample_synthetic.csv'
+export const priceSource: 'Real PSX' | 'Synthetic data' = REAL_PATH in csvLoaders ? 'Real PSX' : 'Synthetic data'
+
+let prices: PriceRow[] = []
+let priceIndex = buildPriceIndex([])
+let marketDates: string[] = []
+let loadPromise: Promise<void> | null = null
+
+export function ensureMarketPrices(): Promise<void> {
+  if (!loadPromise) {
+    loadPromise = (async () => {
+      const loader = csvLoaders[REAL_PATH] ?? csvLoaders[SYNTH_PATH]
+      const raw = loader ? await loader() : ''
+      prices = parsePriceCsv(raw)
+      priceIndex = buildPriceIndex(prices)
+      marketDates = [...new Set(prices.map(({ date }) => date))]
+    })()
+  }
+  return loadPromise
+}
+
+export function getMarketData() {
+  return { prices, priceIndex, marketDates }
+}
 
 export interface CallScore extends Omit<ScoreCallOutput, 'result'> {
   result: ScoreCallOutput['result'] | null

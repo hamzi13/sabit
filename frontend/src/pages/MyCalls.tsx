@@ -22,7 +22,7 @@ import { RevealReminder } from '../components/RevealReminder'
 import { WalletButton } from '../components/WalletButton'
 import { useWallet } from '../context/WalletContext'
 import { getMyCalls, getReadyCalls, getRevealTiming, subscribeToCallChanges } from '../lib/api'
-import { isChainMode } from '../lib/chain'
+import { isChainMode } from '../lib/chainEnv'
 import type { useRevealNotificationPreference } from '../lib/revealNotifications'
 import {
   formatCountdown,

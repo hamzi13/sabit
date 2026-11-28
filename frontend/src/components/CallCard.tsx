@@ -7,7 +7,7 @@ import {
 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { getCallPriceChart, getCallScore } from '../lib/api'
-import { isChainMode } from '../lib/chain'
+import { isChainMode } from '../lib/chainEnv'
 import { formatMarketDate } from '../lib/time'
 import type { PublicCall } from '../types'
 import { CallProofLink } from './CallProofLink'
