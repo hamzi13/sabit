@@ -345,8 +345,17 @@ export function MyCalls() {
                             type="password"
                             placeholder="Secret key"
                             aria-label="Secret key"
+                            aria-describedby={revealError?.id === call.id ? `reveal-error-${call.id}` : undefined}
                             autoComplete="off"
                             required
+                            onInvalid={(event) => {
+                              event.preventDefault()
+                              setRevealError({ id: call.id, message: event.currentTarget.validationMessage })
+                              event.currentTarget.focus()
+                            }}
+                            onChange={() => {
+                              if (revealError?.id === call.id) setRevealError(null)
+                            }}
                           />
                         )}
                         <button
@@ -367,7 +376,7 @@ export function MyCalls() {
                         </button>
                       </div>
                       {revealError?.id === call.id && (
-                        <p className="field-error" role="alert">
+                        <p className="field-error" id={`reveal-error-${call.id}`} role="alert">
                           {revealError.message}
                         </p>
                       )}

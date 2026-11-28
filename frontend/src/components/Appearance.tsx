@@ -36,7 +36,7 @@ export function Appearance() {
     document.documentElement.dataset.theme = dark ? 'dark' : 'light'
     document.querySelector('meta[name="theme-color"]')?.setAttribute(
       'content',
-      dark ? '#000000' : '#e8ebf0',
+      dark ? '#0E1411' : '#EDEDE9',
     )
   }, [dark])
 

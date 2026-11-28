@@ -1,5 +1,5 @@
 import { LockKeyhole } from 'lucide-react'
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
 
 const points = [
   80, 76, 79, 68, 72, 62, 66, 54, 59, 45, 49, 38, 42, 28, 33, 21, 26, 16,
@@ -16,7 +16,7 @@ export function MarketIllustration() {
           <LockKeyhole size={20} aria-hidden="true" /> Prediction sealed
         </div>
         <div className="preview-ticker">
-          <strong className="glass-ink">OGDC</strong>
+          <strong>OGDC</strong>
           <span>+5% target</span>
         </div>
         <figcaption className="preview-note">
@@ -57,7 +57,7 @@ export function MarketIllustration() {
             <polyline
               points={points.map((p, i) => `${i * 20},${p}`).join(' ')}
               fill="none"
-              stroke="currentColor"
+              stroke="var(--chart-line)"
               strokeWidth="2"
               vectorEffect="non-scaling-stroke"
             />
@@ -66,15 +66,15 @@ export function MarketIllustration() {
               x2={position * 20}
               y1="5"
               y2="96"
-              stroke="currentColor"
+              stroke="var(--chart-cutoff)"
               strokeDasharray="3 4"
             />
             <circle
               cx={position * 20}
               cy={points[position]}
               r="4"
-              fill="var(--color-ink)"
-              stroke="var(--color-surface)"
+              fill="var(--color-peach)"
+              stroke="var(--control)"
               strokeWidth="2"
             />
           </svg>
@@ -89,6 +89,7 @@ export function MarketIllustration() {
           </span>
           <input
             type="range"
+            style={{ '--timeline-progress': `${(position / (points.length - 1)) * 100}%` } as CSSProperties}
             min="0"
             max={points.length - 1}
             value={position}

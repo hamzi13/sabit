@@ -1,18 +1,23 @@
 # Sabit design system
 
-Inherits the parent workspace's Apple HIG palette and accessibility requirements.
+Inherits the parent workspace's Apple HIG accessibility requirements and uses
+Sabit's Variant A palette.
 The user requested Emil Kowalski's Apple Design guidance, Liquid Glass, cursor
 tracking and interactive animations. The first static mockup was rejected; the
 updated direction is implemented as an interactive preview, not a pixel copy.
 
 ## Material and color
 
-Cool grey #E8EBF0 canvas with soft blue and white light pools, #F5F5F7 solid
-surfaces, #FBFBFD grouped surfaces, #1D1D1F ink, #5C6069 secondary text,
-#0071E3 actions and #0077ED hover. Dark appearance uses a true-black #000000
-canvas, neutral charcoal surfaces, #FAFAFA ink and light-gray actions. Neutral
-white and gray reflections define the glass edges. Semantic status colors adapt
-to each appearance for contrast.
+Light appearance uses a warm linen `#EDEDE9` canvas, `#F5EBE0` surfaces and
+taupe light pools. Forest green `#0B1F17` is the primary ink and `#34473E` is
+the secondary ink. Primary actions pair cocoa taupe `#7A5C4B` with warm cream
+`#FFFBF7`. Dusty peach `#C78881` highlights the chart, slider and selected
+controls, with `#B36E67` for small icons and focus borders.
+
+Dark appearance pairs a forest-pine `#0E1411` canvas and `#161E1A` surfaces
+with linen `#F2EDE4` ink and sage-stone `#AEB7AE` secondary ink. Taupe
+`#D5BDAF` carries primary actions with forest-green labels, and `#D89A93`+is the peach accent. Success, danger and warning colors adapt to each
+appearance. Glass reflections stay in the linen, taupe and peach palette.
 
 Floating navigation, dropdown menus, and sheets use denser glass. The landing
 panels, simulation panels, call cards, and form panels use quieter frosted glass.

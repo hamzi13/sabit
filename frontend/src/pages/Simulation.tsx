@@ -3,12 +3,14 @@ import {
   ArrowDownRight,
   ArrowUpRight,
   ChartNoAxesColumnIncreasing,
+  ChevronDown,
+  ChevronUp,
   CircleCheck,
   LoaderCircle,
   Play,
   Trophy,
 } from 'lucide-react'
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { GlassSelect } from '../components/GlassSelect'
 import { StatusChip } from '../components/StatusChip'
 import { TipsterAvatar } from '../components/TipsterAvatar'
@@ -31,6 +33,8 @@ export function Simulation() {
   } = useRequest(getSimulationTickers)
   const [pickedTickers, setPickedTickers] = useState<string[] | null>(null)
   const [days, setDays] = useState('30')
+  const [daysError, setDaysError] = useState('')
+  const daysField = useRef<HTMLInputElement>(null)
   const [speed, setSpeed] = useState(speeds[0].value)
   const [run, setRun] = useState<SimulationRun | null>(null)
   const [day, setDay] = useState(0)
@@ -60,6 +64,14 @@ export function Simulation() {
         ? selected.filter((value) => value !== ticker)
         : [...selected, ticker],
     )
+  }
+
+  function stepDays(amount: number) {
+    const field = daysField.current
+    if (!field) return
+    field.stepUp(amount)
+    setDays(field.value)
+    setDaysError('')
   }
 
   async function handleRun(event: FormEvent<HTMLFormElement>) {
@@ -118,19 +130,52 @@ export function Simulation() {
           </div>
         </fieldset>
         <div className="simulation-settings">
-          <label className="sim-setting">
-            <span className="field-label">Trading days</span>
-            <input
-              className="field"
-              type="number"
-              min="1"
-              max="90"
-              value={days}
-              required
-              disabled={running || starting}
-              onChange={(event) => setDays(event.target.value)}
-            />
-          </label>
+          <div className="sim-setting">
+            <label className="field-label" htmlFor="simulation-days">Trading days</label>
+            <div className="number-stepper">
+              <button
+                className="stepper-button"
+                type="button"
+                aria-label="Decrease trading days"
+                disabled={running || starting || (days !== '' && Number(days) <= 1)}
+                onClick={() => stepDays(-1)}
+              >
+                <ChevronDown size={17} aria-hidden="true" />
+              </button>
+              <input
+                ref={daysField}
+                id="simulation-days"
+                className="field"
+                type="number"
+                inputMode="numeric"
+                min="1"
+                max="90"
+                value={days}
+                required
+                disabled={running || starting}
+                aria-invalid={Boolean(daysError) || undefined}
+                aria-describedby={daysError ? 'simulation-days-error' : undefined}
+                onInvalid={(event) => {
+                  event.preventDefault()
+                  setDaysError(event.currentTarget.validationMessage)
+                  event.currentTarget.focus()
+                }}
+                onChange={(event) => {
+                  setDays(event.target.value)
+                  setDaysError('')
+                }}
+              />
+              <button
+                className="stepper-button"
+                type="button"
+                aria-label="Increase trading days"
+                disabled={running || starting || Number(days) >= 90}
+                onClick={() => stepDays(1)}
+              >
+                <ChevronUp size={17} aria-hidden="true" />
+              </button>
+            </div>
+          </div>
           <div className="sim-setting">
             <label className="field-label" htmlFor="simulation-speed">
               Speed
@@ -159,6 +204,9 @@ export function Simulation() {
             {running ? 'Running…' : starting ? 'Starting…' : 'Run simulation'}
           </button>
         </div>
+        {daysError && (
+          <p className="field-error" id="simulation-days-error" role="alert">{daysError}</p>
+        )}
         {(optionsError || error) && (
           <p className="field-error" role="alert">
             {optionsError || error}

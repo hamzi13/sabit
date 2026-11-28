@@ -1,4 +1,5 @@
 import { LoaderCircle, Wallet } from 'lucide-react'
+import { Popover } from 'radix-ui'
 import { useWallet } from '../context/WalletContext'
 import { isChainMode } from '../lib/chain'
 import { Button, Sheet } from './ui'
@@ -30,40 +31,50 @@ export function WalletButton({
     </Button>
   )
   return (
-    <div className="wallet-picker">
-      {hasChoices ? (
-        <Sheet
-          trigger={action}
-          title="Choose an account"
-          description="Use an available wallet account to sign in. Your wallet will ask you to approve any transaction separately."
-          modal
+    <Popover.Root open={!hasChoices && Boolean(connectionError)}>
+      <Popover.Anchor>
+        {hasChoices ? (
+          <Sheet
+            trigger={action}
+            title="Choose an account"
+            description="Use an available wallet account to sign in. Your wallet will ask you to approve any transaction separately."
+            modal
+          >
+            <div className="draft-form">
+              {choices?.map(({ id, name }) => (
+                <Button
+                  key={id}
+                  variant="outline"
+                  disabled={connecting}
+                  onClick={() => void connect(id)}
+                >
+                  {name}
+                </Button>
+              ))}
+              {connectionError && (
+                <p className="field-error" role="alert">
+                  {connectionError}
+                </p>
+              )}
+            </div>
+          </Sheet>
+        ) : (
+          action
+        )}
+      </Popover.Anchor>
+      <Popover.Portal>
+        <Popover.Content
+          className="wallet-choices liquid-glass"
+          aria-label="Wallet connection"
+          align="end"
+          sideOffset={8}
+          collisionPadding={12}
+          onOpenAutoFocus={(event) => event.preventDefault()}
+          onCloseAutoFocus={(event) => event.preventDefault()}
         >
-          <div className="draft-form">
-            {choices?.map(({ id, name }) => (
-              <Button
-                key={id}
-                variant="outline"
-                disabled={connecting}
-                onClick={() => void connect(id)}
-              >
-                {name}
-              </Button>
-            ))}
-            {connectionError && (
-              <p className="field-error" role="alert">
-                {connectionError}
-              </p>
-            )}
-          </div>
-        </Sheet>
-      ) : (
-        action
-      )}
-      {!hasChoices && connectionError && (
-        <p className="surface field-error wallet-choices" role="alert">
-          {connectionError}
-        </p>
-      )}
-    </div>
+          <p className="text-danger" role="alert">{connectionError}</p>
+        </Popover.Content>
+      </Popover.Portal>
+    </Popover.Root>
   )
 }

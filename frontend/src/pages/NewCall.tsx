@@ -14,6 +14,7 @@ import { useCallback, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { CopyButton } from '../components/CopyButton'
 import { GlassSelect } from '../components/GlassSelect'
+import { MarketCutoffPicker } from '../components/MarketCutoffPicker'
 import { ProofDetails } from '../components/ProofDetails'
 import { WalletButton } from '../components/WalletButton'
 import { useWallet } from '../context/WalletContext'
@@ -44,6 +45,7 @@ interface Draft {
 }
 
 const steps = ['Draft tip', 'Review & seal', 'Save secret']
+const cutoffError = 'Choose a future market cutoff in Pakistan Standard Time.'
 const quickDeadlines = [
   {
     label: 'Demo: +2 min',
@@ -86,6 +88,8 @@ export function NewCall() {
   const [sealing, setSealing] = useState(false)
   const [parseError, setParseError] = useState('')
   const [sealError, setSealError] = useState('')
+  const [targetError, setTargetError] = useState('')
+  const [tickerInvalid, setTickerInvalid] = useState(false)
   const [registering, setRegistering] = useState(false)
   const [registrationError, setRegistrationError] = useState('')
   const [registrationTx, setRegistrationTx] = useState<{
@@ -136,6 +140,8 @@ export function NewCall() {
       })
       setOriginalText(text.trim())
       setSealError('')
+      setTargetError('')
+      setTickerInvalid(false)
     } catch (error) {
       setParseError(errorMessage(error))
     } finally {
@@ -173,7 +179,7 @@ export function NewCall() {
       return
     const cutoff = fromMarketInput(draft.cutoff)
     if (!Number.isFinite(cutoff) || cutoff <= Date.now()) {
-      setSealError('Choose a future market cutoff in Pakistan Standard Time.')
+      setSealError(cutoffError)
       return
     }
     setSealing(true)
@@ -202,6 +208,8 @@ export function NewCall() {
     setText('')
     setOriginalText(undefined)
     setMode('paste')
+    setTargetError('')
+    setTickerInvalid(false)
   }
 
   return (
@@ -327,6 +335,13 @@ export function NewCall() {
               className="field"
               name="name"
               autoComplete="nickname"
+              aria-describedby={registrationError ? 'registration-error' : undefined}
+              onInvalid={(event) => {
+                event.preventDefault()
+                setRegistrationError(event.currentTarget.validationMessage)
+                event.currentTarget.focus()
+              }}
+              onChange={() => setRegistrationError('')}
               required
               disabled={registering}
             />
@@ -336,7 +351,7 @@ export function NewCall() {
             AI tipster
           </label>
           {registrationError && (
-            <p className="field-error" role="alert">
+            <p id="registration-error" className="field-error" role="alert">
               {registrationError}
             </p>
           )}
@@ -402,10 +417,11 @@ export function NewCall() {
                   value={text}
                   onChange={(event) => setText(event.target.value)}
                   placeholder="OGDC kal 5% upar jayega"
+                  aria-describedby={parseError ? 'parse-error' : undefined}
                   disabled={parsing || sealing}
                 />
                 {parseError && (
-                  <p className="field-error" role="alert">
+                  <p id="parse-error" className="field-error" role="alert">
                     {parseError}
                   </p>
                 )}
@@ -473,7 +489,14 @@ export function NewCall() {
                 </p>
               </div>
               <fieldset className="input-grid" disabled={sealing || parsing}>
-                <div>
+                <div
+                  className="call-ticker-control"
+                  onInvalid={(event) => {
+                    event.preventDefault()
+                    setTickerInvalid(true)
+                    event.currentTarget.querySelector('button')?.focus()
+                  }}
+                >
                   <label className="field-label" htmlFor="call-ticker">
                     PSX ticker
                   </label>
@@ -484,11 +507,20 @@ export function NewCall() {
                       value: ticker,
                       label: ticker,
                     }))}
-                    onValueChange={(stock) => setDraft({ ...draft, stock })}
+                    onValueChange={(stock) => {
+                      setDraft({ ...draft, stock })
+                      setTickerInvalid(false)
+                    }}
                     placeholder="Choose a ticker"
                     disabled={sealing || parsing}
+                    errorId={tickerInvalid ? 'ticker-error' : undefined}
                     required
                   />
+                  {tickerInvalid && (
+                    <p className="field-error field-error-inline" id="ticker-error" role="alert">
+                      Choose a PSX ticker.
+                    </p>
+                  )}
                 </div>
                 <div>
                   <p id="direction-label" className="field-label">
@@ -515,36 +547,47 @@ export function NewCall() {
                     </button>
                   </div>
                 </div>
-                <label>
-                  <span className="field-label">Target (%)</span>
+                <div>
+                  <label className="field-label" htmlFor="call-target">Target (%)</label>
                   <input
-                    className="field"
+                    id="call-target"
+                    className="field call-target-control"
                     type="number"
+                    inputMode="decimal"
                     step="any"
                     min="0"
                     placeholder="5"
                     value={draft.target}
-                    onChange={(event) =>
+                    aria-invalid={Boolean(targetError) || undefined}
+                    aria-describedby={targetError ? 'target-error' : undefined}
+                    onInvalid={(event) => {
+                      event.preventDefault()
+                      setTargetError(event.currentTarget.validationMessage)
+                      event.currentTarget.focus()
+                    }}
+                    onChange={(event) => {
                       setDraft({ ...draft, target: event.target.value })
-                    }
+                      setTargetError('')
+                    }}
                     required
                   />
-                </label>
-                <label>
-                  <span className="field-label">
-                    Market cutoff <span>(PKT)</span>
-                  </span>
-                  <input
-                    className="field date-field"
-                    type="datetime-local"
-                    step={isChainMode ? 1 : undefined}
-                    value={draft.cutoff}
-                    onChange={(event) =>
-                      setDraft({ ...draft, cutoff: event.target.value })
-                    }
-                    required
-                  />
-                </label>
+                  {targetError && (
+                    <span className="field-error field-error-inline" id="target-error" role="alert">
+                      {targetError}
+                    </span>
+                  )}
+                </div>
+                <MarketCutoffPicker
+                  value={draft.cutoff}
+                  withSeconds={isChainMode}
+                  disabled={sealing || parsing}
+                  invalid={sealError === cutoffError}
+                  errorId="seal-error"
+                  onChange={(cutoff) => {
+                    setDraft({ ...draft, cutoff })
+                    if (sealError === cutoffError) setSealError('')
+                  }}
+                />
               </fieldset>
               {isChainMode && (
                 <div className="form-actions">
@@ -567,7 +610,7 @@ export function NewCall() {
                 </div>
               )}
               {sealError && (
-                <p className="field-error" role="alert">
+                <p className="field-error" id="seal-error" role="alert">
                   {sealError}
                 </p>
               )}

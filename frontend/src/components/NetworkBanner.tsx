@@ -7,7 +7,7 @@ export function NetworkBanner() {
 
   return (
     <div className="container-wide network-banner">
-      <div className="notice notice-amber">
+      <div className="notice notice-amber liquid-glass glass-wash" data-glass>
         <AlertTriangle size={20} aria-hidden="true" />
         <div>
           <p>Switch your wallet to Avalanche Fuji to send transactions.</p>

@@ -1,4 +1,4 @@
-import { ChevronRight, Flame } from 'lucide-react'
+import { ChevronRight } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { formatAccuracy, shortAddress } from '../lib/format'
 import type { Tipster } from '../types'
@@ -38,8 +38,7 @@ export function TipsterRow({ tipster, rank }: { tipster: Tipster; rank: number }
       {!stats && <td className="table-streak">
         <span className="mobile-table-label">Streak</span>
         {streak > 0 ? (
-          <span className={`streak ${tipster.streak > 0 ? 'text-amber' : 'text-muted'}`} aria-label={`${streak} ${tipster.streak > 0 ? 'wins' : 'losses'} in a row`}>
-            {tipster.streak > 0 && <Flame size={15} aria-hidden="true" />}
+          <span aria-label={`${streak} ${tipster.streak > 0 ? 'wins' : 'losses'} in a row`}>
             {streak}{tipster.streak > 0 ? 'W' : 'L'}
           </span>
         ) : <span className="text-muted">–</span>}
