@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sabit, frosted glass</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --canvas:#EDEDE9; --surface:#F5EBE0; --ink:#0B1F17; --ink-2:#34473E; --line:rgba(11,31,23,.12);
+  --act:#7A5C4B; --act-ink:#FFFBF7; --peach:#C78881; --peach-2:#B36E67; --win:#2F6B4C; --loss:#B4544B;
+  --glass:rgba(245,235,224,.55); --glass-rim:rgba(255,255,255,.75); --pool:rgba(199,136,129,.22); --pool-2:rgba(122,92,75,.14);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --canvas:#0E1411; --surface:#161E1A; --ink:#F2EDE4; --ink-2:#AEB7AE; --line:rgba(242,237,228,.12);
+    --act:#D5BDAF; --act-ink:#0B1F17; --peach:#D89A93; --peach-2:#D89A93; --win:#7CC49C; --loss:#E58C82;
+    --glass:rgba(22,30,26,.55); --glass-rim:rgba(242,237,228,.18); --pool:rgba(216,154,147,.12); --pool-2:rgba(213,189,175,.08);
+  }
+}
+:root[data-theme="dark"]{
+  --canvas:#0E1411; --surface:#161E1A; --ink:#F2EDE4; --ink-2:#AEB7AE; --line:rgba(242,237,228,.12);
+  --act:#D5BDAF; --act-ink:#0B1F17; --peach:#D89A93; --peach-2:#D89A93; --win:#7CC49C; --loss:#E58C82;
+  --glass:rgba(22,30,26,.55); --glass-rim:rgba(242,237,228,.18); --pool:rgba(216,154,147,.12); --pool-2:rgba(213,189,175,.08);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--canvas);color:var(--ink);font:400 17px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI Variable","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased;
+  background-image:radial-gradient(40vw 30vw at 78% 8%,var(--pool),transparent 70%),radial-gradient(36vw 28vw at 10% 40%,var(--pool-2),transparent 70%);background-attachment:fixed}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--peach-2);outline-offset:3px;border-radius:12px}
+.wrap{max-width:1160px;margin:0 auto;padding:0 24px}
+.glass{position:relative;background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(1.4);backdrop-filter:blur(24px) saturate(1.4);
+  border-radius:20px;box-shadow:inset 0 0 0 1px var(--glass-rim),0 18px 40px -24px rgba(11,31,23,.35)}
+.glass[data-glass]::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:var(--o,0);transition:opacity .3s;
+  background:radial-gradient(280px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.35),transparent 60%)}
+
+header{position:sticky;top:12px;z-index:5;margin-top:12px}
+header .bar{display:flex;align-items:center;gap:20px;height:60px;padding:0 10px 0 20px;border-radius:999px}
+.mark{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:700;font-size:21px;line-height:1;letter-spacing:-.02em}
+.mark span{font:700 15px/1 "Noto Nastaliq Urdu";color:var(--peach-2);transform:translateY(2px)}
+nav{display:flex;gap:2px;margin:0 auto}
+nav a{text-decoration:none;color:var(--ink-2);font-size:15px;font-weight:500;padding:10px 14px;border-radius:999px}
+nav a[aria-current]{color:var(--ink);background:var(--surface);box-shadow:inset 0 0 0 1px var(--line)}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;border:0;cursor:pointer;
+  font-family:inherit;font-weight:600;font-size:15px;line-height:1;text-decoration:none;background:var(--act);color:var(--act-ink);transition:transform .2s cubic-bezier(.2,.8,.2,1)}
+.btn.soft{background:var(--glass);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.btn:hover{transform:translateY(-1px)} .btn:active{transform:scale(.97)}
+
+.hero{display:grid;grid-template-columns:1.1fr 1fr;gap:48px;align-items:center;padding:88px 0 72px}
+h1{font-size:clamp(46px,6.6vw,86px);line-height:.98;letter-spacing:-.045em;font-weight:700;margin:0 0 24px;text-wrap:balance}
+.lede{font-size:20px;line-height:1.45;color:var(--ink-2);max-width:28em;margin:0 0 32px}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+
+/* the call behind frosted glass */
+.stage{position:relative;padding:28px}
+.tip{display:inline-block;padding:10px 14px;border-radius:18px 18px 18px 6px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);font-size:16px;margin:0 0 12px 8px}
+.tip small{color:var(--ink-2);margin-left:8px;font-size:13px}
+.card{padding:24px;overflow:hidden}
+.card-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;font-size:14px;color:var(--ink-2)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:var(--surface);color:var(--ink);font-weight:600;font-size:13px;box-shadow:inset 0 0 0 1px var(--line)}
+.secret{position:relative;border-radius:14px;padding:20px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line)}
+.secret .big{font-size:44px;font-weight:700;letter-spacing:-.03em;line-height:1}
+.secret .row{display:flex;justify-content:space-between;gap:12px;margin-top:12px;color:var(--ink-2);font-size:15px}
+.secret .res{color:var(--win);font-weight:600}
+.frost{position:absolute;inset:0;border-radius:inherit;display:grid;place-items:center;text-align:center;color:var(--ink);
+  -webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);background:color-mix(in srgb,var(--surface) 35%,transparent);
+  transition:opacity .5s cubic-bezier(.2,.8,.2,1),-webkit-backdrop-filter .5s,backdrop-filter .5s}
+.frost b{display:block;font-size:17px}
+.frost span{font-size:14px;color:var(--ink-2)}
+.card[data-open] .frost{opacity:0;-webkit-backdrop-filter:blur(0);backdrop-filter:blur(0);pointer-events:none}
+.card-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:16px;font-size:13px;color:var(--ink-2)}
+.card-foot code{font:500 13px ui-monospace,SFMono-Regular,Consolas,monospace}
+
+.totals{display:grid;grid-template-columns:repeat(3,1fr);padding:8px}
+.totals div{padding:20px 24px}
+.totals div+div{border-left:1px solid var(--line)}
+.totals b{display:block;font-size:40px;font-weight:700;letter-spacing:-.03em;line-height:1.1;font-variant-numeric:tabular-nums}
+.totals span{color:var(--ink-2);font-size:15px}
+
+section.board{padding:88px 0 24px}
+.head{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin-bottom:20px}
+h2{font-size:36px;letter-spacing:-.035em;margin:0 0 4px;line-height:1.1}
+.sub{color:var(--ink-2);margin:0;font-size:16px}
+.seg{display:flex;padding:4px;border-radius:999px}
+.seg button{min-height:40px;padding:0 18px;border:0;border-radius:999px;background:transparent;color:var(--ink-2);font-family:inherit;font-weight:600;font-size:14px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line),0 2px 6px -2px rgba(11,31,23,.25)}
+.list{padding:8px}
+.r{display:grid;grid-template-columns:44px 1.4fr 1.3fr 90px 24px;align-items:center;gap:16px;padding:14px 16px;border-radius:14px;text-decoration:none}
+.r+.r{border-top:1px solid var(--line)}
+.r:hover{background:color-mix(in srgb,var(--surface) 70%,transparent)}
+.rank{font-size:20px;font-weight:700;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);font-size:13px;font-weight:700;color:var(--ink-2);flex:none}
+.who{display:flex;align-items:center;gap:12px;min-width:0}
+.who b{display:block;font-size:16px}
+.who small{font-size:13px;color:var(--ink-2)}
+.who small.bad{color:var(--loss);font-weight:600}
+.trail{display:flex;gap:6px;align-items:center}
+.trail i{width:14px;height:14px;border-radius:50%;flex:none}
+.trail .W{background:var(--win)} .trail .L{background:var(--loss)}
+.trail .X{box-shadow:inset 0 0 0 2px var(--loss);background:repeating-linear-gradient(45deg,transparent 0 3px,var(--loss) 3px 4px)}
+.trail .P{box-shadow:inset 0 0 0 2px var(--ink-2)}
+.acc{font-size:20px;font-weight:700;letter-spacing:-.02em;text-align:right;font-variant-numeric:tabular-nums}
+.chev{color:var(--ink-2)}
+.legend{display:flex;gap:20px;flex-wrap:wrap;margin:14px 8px 0;font-size:13px;color:var(--ink-2)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend .trail i{width:10px;height:10px}
+
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;list-style:none;padding:0;margin:20px 0 0;counter-reset:s}
+.steps li{padding:20px;counter-increment:s}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--act);color:var(--act-ink);font-weight:700;font-size:15px;margin-bottom:14px}
+.steps b{display:block;font-size:17px;margin-bottom:4px}
+.steps span{color:var(--ink-2);font-size:15px}
+footer{margin-top:88px;padding:24px 0 48px;color:var(--ink-2);font-size:14px;border-top:1px solid var(--line)}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+@media (max-width:860px){
+  nav{display:none} header .bar{justify-content:space-between}
+  .hero{grid-template-columns:1fr;padding:48px 0 48px}
+  .stage{padding:0}
+  .totals{grid-template-columns:1fr}
+  .totals div+div{border-left:0;border-top:1px solid var(--line)}
+  .r{grid-template-columns:28px 1fr 64px;gap:10px;padding:14px 8px}
+  .r .trail{grid-column:2/4;grid-row:2}
+  .chev{display:none}
+  .steps{grid-template-columns:1fr 1fr}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (prefers-reduced-transparency:reduce){.glass,.btn.soft,.frost{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--surface)}}
+</style>
+</head>
+<body>
+<header class="wrap"><div class="bar glass" data-glass>
+  <a class="mark" href="#">Sabit<span lang="ur">ثابت</span></a>
+  <nav aria-label="Main"><a href="#" aria-current="page">Leaderboard</a><a href="#">New call</a><a href="#">My calls</a><a href="#">Simulation</a></nav>
+  <a class="btn" href="#">Make a call</a>
+</div></header>
+
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <h1>A track record. Not just a tip.</h1>
+      <p class="lede">Seal your PSX call before the market moves. It stays behind glass until the cutoff, then it opens and counts on your record.</p>
+      <div class="actions"><a class="btn" href="#">Make a call</a><a class="btn soft" href="#">Try the simulation</a><a class="btn soft" href="#board">Check a tipster</a></div>
+    </div>
+    <div class="stage">
+      <div class="tip">OGDC kal 5% upar jayega<small>09:12</small></div>
+      <article class="card glass" data-glass id="card" aria-label="Illustrative example, not live market data">
+        <div class="card-top"><span class="chip" id="status">Sealed until 15:30</span><span>Bull Run Bhai</span></div>
+        <div class="secret">
+          <div class="big">OGDC up 5%</div>
+          <div class="row"><span>Close on 28 Nov</span><span class="res" style="color:var(--loss)">Up 1.2%, missed</span></div>
+          <div class="frost" id="frost"><div><b>The call is hidden</b><span>Nobody can read or change it before the cutoff.</span></div></div>
+        </div>
+        <div class="card-foot"><code>0x7c1e9a40…b3d2f018</code><button class="btn soft" id="reveal" style="min-height:40px">Open after cutoff</button></div>
+      </article>
+    </div>
+  </section>
+
+  <div class="totals glass" data-glass aria-label="Totals">
+    <div><b>22</b><span>calls sealed</span></div>
+    <div><b>6</b><span>tipsters</span></div>
+    <div><b>52.8%</b><span>average accuracy</span></div>
+  </div>
+
+  <section class="board" id="board">
+    <div class="head">
+      <div><h2>The track record</h2><p class="sub">Ranked by accuracy on scored calls. Each dot is one call, oldest first.</p></div>
+      <div class="seg glass" role="group" aria-label="Filter"><button aria-pressed="true">All</button><button aria-pressed="false">Humans</button><button aria-pressed="false">AI</button></div>
+    </div>
+    <div class="list glass" id="rows"></div>
+    <div class="legend">
+      <span><span class="trail"><i class="W"></i></span>Hit</span>
+      <span><span class="trail"><i class="L"></i></span>Missed</span>
+      <span><span class="trail"><i class="X"></i></span>Never opened, counts as a loss</span>
+      <span><span class="trail"><i class="P"></i></span>Still sealed</span>
+    </div>
+  </section>
+
+  <section>
+    <h2 style="margin-top:72px">How a call works</h2>
+    <ol class="steps">
+      <li class="glass"><b>Write the call</b><span>Pick a stock, a direction and a target.</span></li>
+      <li class="glass"><b>Seal it</b><span>The call goes on Avalanche as a hash. Nobody can read it yet.</span></li>
+      <li class="glass"><b>Open it</b><span>After the cutoff, reveal it with your secret.</span></li>
+      <li class="glass"><b>Get scored</b><span>The close decides it. A skipped reveal is a loss.</span></li>
+    </ol>
+  </section>
+</main>
+<footer><div class="wrap"><span>Sabit, prediction accountability for PSX</span><span>Demo data</span></div></footer>
+
+<script>
+const rows=[
+ ["Sabit AI","AI",true,"LWWP",66.7,"Never skipped a reveal"],
+ ["Bull Run Bhai","BR",false,"WLW",66.7,"Never skipped a reveal"],
+ ["Karachi Trader","KT",false,"WLW",66.7,"Never skipped a reveal"],
+ ["PSX Guru 786","PG",false,"WLXWPP",50,"Hides losses",true],
+ ["Sasta Warren Buffett","SW",false,"LLW",33.3,"Never skipped a reveal"],
+ ["Lahore Charts","LC",false,"WLL",33.3,"Never skipped a reveal"]];
+const word={W:'hit',L:'missed',X:'never opened',P:'still sealed'};
+document.getElementById('rows').innerHTML=rows.map((r,i)=>`<a class="r" href="#">
+ <span class="rank">${i+1}</span>
+ <span class="who"><span class="av">${r[1]}</span><span><b>${r[0]}${r[2]?' <small>(AI)</small>':''}</b><small class="${r[6]?'bad':''}">${r[5]}</small></span></span>
+ <span class="trail" aria-label="${[...r[3]].map(c=>word[c]).join(', ')}">${[...r[3]].map(c=>`<i class="${c}"></i>`).join('')}</span>
+ <span class="acc">${r[4]}%</span><span class="chev" aria-hidden="true">›</span></a>`).join('');
+
+const card=document.getElementById('card'),btn=document.getElementById('reveal'),status=document.getElementById('status');
+btn.onclick=()=>{const open=card.toggleAttribute('data-open');btn.textContent=open?'Seal again':'Open after cutoff';status.textContent=open?'Opened at 15:30':'Sealed until 15:30'};
+document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b)));
+
+// pointer-tracked rim, fine pointers only, no React state per frame in the real build
+if(matchMedia('(pointer:fine)').matches&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
+  let raf=0,ev;
+  addEventListener('pointermove',e=>{ev=e;if(!raf)raf=requestAnimationFrame(()=>{raf=0;
+    document.querySelectorAll('[data-glass]').forEach(el=>{const b=el.getBoundingClientRect(),x=ev.clientX-b.left,y=ev.clientY-b.top,near=x>-80&&y>-80&&x<b.width+80&&y<b.height+80;
+      el.style.setProperty('--mx',x+'px');el.style.setProperty('--my',y+'px');el.style.setProperty('--o',near?1:0)})})});
+}
+</script>
+</body>
+</html>

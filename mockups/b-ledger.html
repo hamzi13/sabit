@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sabit, ledger</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Schibsted+Grotesk:wght@400;500;700;900&family=Noto+Nastaliq+Urdu:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cloth:#8C1C1F; --cloth-2:#6E1417; --gold:#E2B54A; --gold-ink:#3A1A08;
+  --page:#F4EEDC; --page-edge:#E3D8BA; --rule:#A9BEDC; --margin:#D9535E;
+  --ink:#1E2433; --ink-2:#5A5F6E; --pen:#1F3F96; --red-pen:#C2272F; --win:#1F6B3A;
+  --focus:#E2B54A;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --cloth:#3D0C0E; --cloth-2:#2A0709; --gold:#E8C068;
+    --page:#22201B; --page-edge:#2E2B24; --rule:#334563; --margin:#7A2C33;
+    --ink:#ECE6D4; --ink-2:#ABA593; --pen:#8FB0FF; --red-pen:#FF7A80; --win:#7FD39C;
+  }
+}
+:root[data-theme="dark"]{
+  --cloth:#3D0C0E; --cloth-2:#2A0709; --gold:#E8C068;
+  --page:#22201B; --page-edge:#2E2B24; --rule:#334563; --margin:#7A2C33;
+  --ink:#ECE6D4; --ink-2:#ABA593; --pen:#8FB0FF; --red-pen:#FF7A80; --win:#7FD39C;
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:400 16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;-webkit-font-smoothing:antialiased;
+  background:var(--cloth);
+  background-image:repeating-linear-gradient(0deg,rgba(0,0,0,.07) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 1px,transparent 1px 3px)}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+.hand{font-family:Kalam,cursive}
+
+header .wrap{display:flex;align-items:center;gap:28px;height:76px;color:var(--gold)}
+.mark{display:flex;align-items:center;gap:12px;text-decoration:none}
+.mark b{font:900 26px/1 "Schibsted Grotesk";letter-spacing:-.01em}
+.mark span{font:700 18px/1 "Noto Nastaliq Urdu";padding:4px 10px 10px;border:1.5px solid var(--gold);border-radius:4px}
+nav{display:flex;gap:4px;margin-left:auto}
+nav a{text-decoration:none;color:#F2DDB0;padding:12px 14px;border-radius:6px;font-weight:500;font-size:15px}
+nav a[aria-current]{color:var(--gold);background:rgba(0,0,0,.18)}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;border:0;
+  font:700 15px "Schibsted Grotesk";text-decoration:none;cursor:pointer;background:var(--gold);color:var(--gold-ink)}
+.btn.line{background:transparent;color:var(--gold);box-shadow:inset 0 0 0 1.5px var(--gold)}
+.btn:active{transform:scale(.97)}
+
+.hero{padding:56px 0 64px;color:#F7E7C3}
+.hero h1{font:900 clamp(48px,8vw,104px)/.92 "Schibsted Grotesk";letter-spacing:-.035em;margin:0;color:var(--gold);text-wrap:balance}
+.hero .en{font-size:20px;max-width:34em;margin:20px 0 28px;color:#F2DDB0}
+.actions{display:flex;gap:12px;flex-wrap:wrap}
+
+/* open ledger spread */
+.book{display:grid;grid-template-columns:1fr 1fr;margin:48px 0 0;border-radius:6px;overflow:hidden;
+  box-shadow:0 30px 60px -30px rgba(0,0,0,.6),0 0 0 6px var(--cloth-2)}
+.pg{position:relative;background:var(--page);padding:28px 32px 32px 64px;min-height:340px;
+  background-image:repeating-linear-gradient(180deg,transparent 0 31px,var(--rule) 31px 32px);background-color:var(--page);background-position:0 12px}
+.pg::before{content:"";position:absolute;top:0;bottom:0;left:48px;width:2px;border-left:1px solid var(--margin);border-right:1px solid var(--margin);opacity:.8}
+.pg.left{box-shadow:inset -24px 0 30px -24px rgba(0,0,0,.35)}
+.pg.right{box-shadow:inset 24px 0 30px -24px rgba(0,0,0,.35)}
+.pg h3{font:700 13px "Schibsted Grotesk";color:var(--ink-2);margin:0 0 12px;line-height:20px}
+.tip{display:inline-block;background:#DCF8C6;color:#1B2A1B;border-radius:10px 10px 10px 2px;padding:8px 12px 6px;font:400 17px/1.35 system-ui,sans-serif;box-shadow:0 1px 1px rgba(0,0,0,.15);max-width:20em}
+.tip small{display:block;text-align:right;font-size:11px;color:#56705a}
+.entry{font:400 22px/32px Kalam;color:var(--pen);margin:20px 0 0}
+.entry .red{color:var(--red-pen)}
+.entry s{text-decoration-color:var(--red-pen);text-decoration-thickness:2px}
+.lines{font:400 21px/32px Kalam;color:var(--pen);margin:0}
+.lines dt{float:left;width:6.5em;color:var(--ink-2);font:500 14px/32px "Schibsted Grotesk"}
+.lines dd{margin:0}
+.seal{position:absolute;right:28px;bottom:26px;width:86px;height:86px;border-radius:50%;display:grid;place-items:center;text-align:center;
+  background:radial-gradient(circle at 35% 30%,#C2343A,#7E1418 70%);color:#F6D8B0;font:700 11px/1.15 "Schibsted Grotesk";
+  box-shadow:0 3px 0 rgba(0,0,0,.25),inset 0 0 0 5px rgba(0,0,0,.12);transform:rotate(-8deg)}
+.seal span{font:700 15px "Noto Nastaliq Urdu";line-height:1.6}
+
+/* the account book */
+.khata{background:var(--page);border-radius:6px;margin:72px 0 0;padding:32px 32px 24px;box-shadow:0 0 0 6px var(--cloth-2)}
+.khata-head{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;padding-bottom:16px;border-bottom:2px solid var(--ink)}
+.khata h2{font:900 40px/1 "Schibsted Grotesk";letter-spacing:-.02em;margin:0 0 6px}
+.khata .sub{margin:0;color:var(--ink-2)}
+.seg{display:flex;gap:4px;padding:4px;border-radius:999px;background:var(--page-edge)}
+.seg button{min-height:40px;padding:0 16px;border:0;border-radius:999px;background:transparent;color:var(--ink-2);font:700 14px "Schibsted Grotesk";cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--cloth);color:var(--gold)}
+.totals{display:flex;gap:40px;flex-wrap:wrap;padding:16px 0;border-bottom:1px solid var(--rule)}
+.totals b{font:900 32px/1 "Schibsted Grotesk";margin-right:8px}
+.totals span{color:var(--ink-2)}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font:500 13px "Schibsted Grotesk";color:var(--ink-2);padding:12px 10px;border-bottom:1px solid var(--rule)}
+td{padding:0 10px;height:64px;border-bottom:1px solid var(--rule);vertical-align:middle}
+td.n{font:900 22px "Schibsted Grotesk";color:var(--ink-2);width:48px;border-right:2px solid var(--margin)}
+.who b{font-weight:700;font-size:17px}
+.ai{font:700 11px "Schibsted Grotesk";background:var(--ink);color:var(--page);border-radius:4px;padding:2px 6px;margin-left:8px;vertical-align:2px}
+.tally{font:700 24px/1 Kalam;letter-spacing:2px;white-space:nowrap}
+.tally.w{color:var(--win)} .tally.l{color:var(--red-pen)}
+.pct{font:700 22px Kalam;color:var(--pen);position:relative;display:inline-block;padding:0 6px}
+.pct.top::after{content:"";position:absolute;inset:-6px -4px -2px;border:2px solid var(--red-pen);border-radius:50%;transform:rotate(-4deg)}
+.margin-note{font:400 17px/1.2 Kalam;color:var(--red-pen);display:block}
+.margin-note.ok{color:var(--ink-2);font:400 13px "Schibsted Grotesk"}
+tbody tr{transition:background .15s}
+tbody tr:hover{background:color-mix(in srgb,var(--gold) 16%,transparent)}
+
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:72px 0 0;padding:0;list-style:none;counter-reset:s;color:#F2DDB0}
+.steps li{counter-increment:s;border-top:1.5px solid var(--gold);padding-top:16px}
+.steps li::before{content:counter(s);font:700 30px/1 Kalam;color:var(--gold);display:block;margin-bottom:10px}
+.steps b{display:block;color:#FBEBC6;font-size:18px}
+h2.on-cloth{font:900 40px/1 "Schibsted Grotesk";letter-spacing:-.02em;color:var(--gold);margin:88px 0 0}
+footer{margin-top:80px;padding:24px 0 48px;color:#E9CF9C;font-size:14px;border-top:1px solid rgba(226,181,74,.35)}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+@media (max-width:860px){
+  nav{display:none}
+  .book{grid-template-columns:1fr}
+  .pg{padding:24px 20px 28px 48px}
+  .pg::before{left:32px}
+  .pg.left,.pg.right{box-shadow:none}
+  .khata{padding:20px 16px}
+  .hide-sm{display:none}
+  td{padding:0 4px} th{padding:10px 4px}
+  .who{min-width:8.5em} .who b{font-size:15px} td.n{font-size:16px;width:28px} .tally{font-size:19px;letter-spacing:0} .pct{font-size:18px;padding:0}
+  .steps{grid-template-columns:1fr 1fr}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="mark" href="#"><b>Sabit</b><span lang="ur">ثابت</span></a>
+  <nav aria-label="Main"><a href="#" aria-current="page">Leaderboard</a><a href="#">New call</a><a href="#">My calls</a><a href="#">Simulation</a></nav>
+  <a class="btn" href="#">Make a call</a>
+</div></header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>Har tip ka hisaab.</h1>
+    <p class="en">Every PSX tip gets a line in a ledger nobody can edit. The call is sealed before the market opens, opened after the cutoff, and scored against the close.</p>
+    <div class="actions"><a class="btn" href="#">Make a call</a><a class="btn line" href="#khata">Check a tipster</a></div>
+
+    <div class="book" aria-label="Illustrative example, not live data">
+      <div class="pg left">
+        <h3>The tip, as it arrived</h3>
+        <div class="tip">OGDC kal 5% upar jayega 🚀<small>Bull Run Bhai, 09:12</small></div>
+        <p class="entry">Sealed at 09:30. Nobody can read it until 15:30.</p>
+        <p class="entry">Commitment <span style="font-size:17px">0x7c1e…f018</span></p>
+      </div>
+      <div class="pg right">
+        <h3>Opened after the cutoff</h3>
+        <dl class="lines">
+          <dt>Stock</dt><dd>OGDC</dd>
+          <dt>Call</dt><dd>Up 5% by close</dd>
+          <dt>Close</dt><dd>Up 1.2%</dd>
+          <dt>Result</dt><dd class="red">Missed. Loss recorded.</dd>
+        </dl>
+        <div class="seal"><div><span lang="ur">ثابت</span><br>sealed<br>28.11.26</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="khata" id="khata">
+    <div class="khata-head">
+      <div><h2>The khata</h2><p class="sub">Ranked by accuracy on scored calls. A skipped reveal counts as a loss.</p></div>
+      <div class="seg" role="group" aria-label="Filter"><button aria-pressed="true">All</button><button aria-pressed="false">Humans</button><button aria-pressed="false">AI</button></div>
+    </div>
+    <div class="totals"><div><b>22</b><span>calls sealed</span></div><div><b>6</b><span>tipsters</span></div><div><b>52.8%</b><span>average accuracy</span></div></div>
+    <table>
+      <thead><tr><th>#</th><th>Tipster</th><th>Won</th><th>Lost</th><th>Accuracy</th><th class="hide-sm">Streak</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </section>
+
+  <h2 class="on-cloth">How a call works</h2>
+  <ol class="steps">
+    <li><b>Write the call</b>Pick a stock, a direction and a target.</li>
+    <li><b>Seal it</b>The call is hashed onto Avalanche. Nobody can read it yet.</li>
+    <li><b>Open it</b>After the cutoff, reveal it with your secret.</li>
+    <li><b>Get scored</b>The close decides it. Skipping the reveal is a loss.</li>
+  </ol>
+</main>
+<footer><div class="wrap"><span>Sabit keeps the hisaab for the Pakistan Stock Exchange</span><span>Demo data</span></div></footer>
+
+<script>
+const rows=[
+ ["Sabit AI",true,4,2,1,66.7,"2W",""],
+ ["Bull Run Bhai",false,3,2,1,66.7,"1W",""],
+ ["Karachi Trader",false,3,2,1,66.7,"1W",""],
+ ["PSX Guru 786",false,6,2,2,50,"1W","Hides losses. 2 calls never opened."],
+ ["Sasta Warren Buffett",false,3,1,2,33.3,"1W",""],
+ ["Lahore Charts",false,3,1,2,33.3,"1L",""]];
+const tally=n=>n>=5?'𝍸'+'|'.repeat(n-5):'|'.repeat(n);
+document.getElementById('rows').innerHTML=rows.map((r,i)=>`<tr>
+ <td class="n">${i+1}</td>
+ <td class="who"><b>${r[0]}</b>${r[1]?'<span class="ai">AI</span>':''}${r[7]?`<span class="margin-note">${r[7]}</span>`:'<span class="margin-note ok">Never skipped a reveal</span>'}</td>
+ <td><span class="tally w" aria-label="${r[3]} won">${tally(r[3])}</span></td>
+ <td><span class="tally l" aria-label="${r[4]} lost">${tally(r[4])}</span></td>
+ <td><span class="pct ${i===0?'top':''}">${r[5]}%</span></td>
+ <td class="hide-sm hand" style="font-size:20px">${r[6]}</td></tr>`).join('');
+document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b)));
+</script>
+</body>
+</html>

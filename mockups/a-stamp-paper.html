@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sabit, stamp paper</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,500;7..72,700&family=Archivo:wdth,wght@62..125,400;62..125,600;62..125,800&family=Noto+Nastaliq+Urdu:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#E4EDE2; --paper-2:#D4E2D3; --sheet:#EEF4EC; --guil:#8FB09A; --guil-2:#D7A9B8;
+  --ink:#16244F; --ink-2:#4B5878; --rule:#B9CBBB;
+  --stamp:#6A3E9E; --win:#1D6B45; --loss:#AE2A22; --btn:#16244F; --btn-ink:#EEF4EC;
+  --focus:#6A3E9E;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0F1713; --paper-2:#16211B; --sheet:#1A2620; --guil:#2F4A3B; --guil-2:#4A2F3B;
+    --ink:#E2EBE0; --ink-2:#A3B2A6; --rule:#2C3D33;
+    --stamp:#B79BE0; --win:#6CC79A; --loss:#F08A80; --btn:#E2EBE0; --btn-ink:#0F1713; --focus:#B79BE0;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0F1713; --paper-2:#16211B; --sheet:#1A2620; --guil:#2F4A3B; --guil-2:#4A2F3B;
+  --ink:#E2EBE0; --ink-2:#A3B2A6; --rule:#2C3D33;
+  --stamp:#B79BE0; --win:#6CC79A; --loss:#F08A80; --btn:#E2EBE0; --btn-ink:#0F1713; --focus:#B79BE0;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.6 Literata,Georgia,serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+.sans{font-family:Archivo,system-ui,sans-serif}
+
+header{border-bottom:1px solid var(--rule)}
+header .wrap{display:flex;align-items:center;gap:32px;height:72px}
+.mark{display:flex;align-items:baseline;gap:10px;text-decoration:none}
+.mark b{font:800 24px/1 Archivo;font-stretch:80%;letter-spacing:.01em}
+.mark span{font:600 20px/1 "Noto Nastaliq Urdu";color:var(--stamp);transform:translateY(4px)}
+nav{display:flex;gap:24px;font:500 15px Archivo;margin-left:auto}
+nav a{text-decoration:none;color:var(--ink-2);padding:12px 0}
+nav a[aria-current]{color:var(--ink);box-shadow:inset 0 -2px var(--ink)}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border-radius:6px;border:1.5px solid var(--btn);
+  font:600 15px Archivo;text-decoration:none;cursor:pointer;background:var(--btn);color:var(--btn-ink)}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn:active{transform:translateY(1px)}
+
+.hero{display:grid;grid-template-columns:1fr 1.05fr;gap:56px;align-items:center;padding:72px 0 88px}
+h1{font:800 clamp(44px,6.4vw,84px)/.95 Archivo;font-stretch:72%;letter-spacing:-.01em;margin:0 0 24px;text-wrap:balance}
+.lede{font-size:19px;color:var(--ink-2);max-width:30em;margin:0 0 32px}
+.actions{display:flex;gap:12px;flex-wrap:wrap}
+
+/* the sealed-call certificate */
+.doc{position:relative;background:var(--sheet);border:1px solid var(--rule);padding:28px 32px 24px;transform:rotate(-1.2deg);
+  box-shadow:0 1px 0 var(--rule),0 24px 48px -28px rgba(22,36,79,.35)}
+.doc svg.guil{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.doc > :not(svg):not(.stamp){position:relative}
+.doc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;border-bottom:1px solid var(--rule);padding-bottom:12px;margin-bottom:16px}
+.doc-top h2{font:700 20px/1.2 Literata;margin:0}
+.serial{font:600 13px Archivo;font-stretch:90%;color:var(--loss);letter-spacing:.04em;font-variant-numeric:tabular-nums}
+dl{display:grid;grid-template-columns:9em 1fr;gap:10px 16px;margin:0}
+dt{color:var(--ink-2);font-size:15px}
+dd{margin:0;font-weight:500}
+.redact{display:inline-block;height:1.05em;vertical-align:-2px;background:var(--ink);border-radius:2px;transition:width .5s cubic-bezier(.2,.8,.2,1),opacity .3s}
+.val{transition:opacity .3s .15s}
+.doc[data-state="sealed"] .val{opacity:0;position:absolute}
+.doc[data-state="open"] .redact{width:0!important;opacity:0}
+.hash{margin-top:20px;padding-top:12px;border-top:1px dashed var(--rule);font:400 13px Archivo;color:var(--ink-2);overflow-wrap:anywhere}
+.stamp{position:absolute;right:28px;top:128px;padding:8px 14px;border:3px solid var(--stamp);border-radius:8px;color:var(--stamp);
+  font:800 22px/1.05 Archivo;font-stretch:75%;text-align:center;transform:rotate(-9deg);opacity:.85;mix-blend-mode:multiply}
+.stamp small{display:block;font:600 11px Archivo;letter-spacing:.06em}
+@media (prefers-color-scheme: dark){.stamp{mix-blend-mode:normal}}
+.stamp.land{animation:land .42s cubic-bezier(.3,1.4,.5,1) both}
+@keyframes land{0%{transform:rotate(-9deg) scale(1.6);opacity:0}100%{transform:rotate(-9deg) scale(1);opacity:.85}}
+.toggle{display:flex;gap:4px;margin-top:20px;padding:4px;background:var(--paper-2);border-radius:8px;width:max-content;max-width:100%}
+.toggle button{min-height:40px;padding:0 16px;border:0;border-radius:6px;background:transparent;color:var(--ink-2);font:600 14px Archivo;cursor:pointer}
+.toggle button[aria-pressed="true"]{background:var(--sheet);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.hit{color:var(--win)}
+
+.totals{display:grid;grid-template-columns:repeat(3,1fr);border-top:2px solid var(--ink);border-bottom:1px solid var(--rule)}
+.totals div{padding:20px 0}
+.totals div+div{padding-left:24px;border-left:1px solid var(--rule)}
+.totals b{display:block;font:800 44px/1 Archivo;font-stretch:72%;font-variant-numeric:tabular-nums}
+.totals span{color:var(--ink-2);font-size:15px}
+
+section.reg{padding:80px 0 40px}
+.reg-head{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap;margin-bottom:20px}
+h2.sec{font:800 40px/1 Archivo;font-stretch:72%;margin:0 0 6px}
+.sub{color:var(--ink-2);margin:0;font-size:16px}
+.seg{display:flex;border:1.5px solid var(--ink);border-radius:6px;overflow:hidden}
+.seg button{min-height:44px;padding:0 18px;border:0;background:transparent;color:var(--ink);font:600 14px Archivo;cursor:pointer}
+.seg button+button{border-left:1.5px solid var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{text-align:left;font:600 13px Archivo;color:var(--ink-2);padding:10px 12px;border-bottom:1px solid var(--ink)}
+td{padding:16px 12px;border-bottom:1px solid var(--rule);vertical-align:middle}
+td.rank{font:800 26px Archivo;font-stretch:72%;color:var(--ink-2);width:56px}
+.who b{font-weight:700}
+.who em{font-style:normal;font:600 12px Archivo;color:var(--stamp);border:1.5px solid currentColor;border-radius:4px;padding:1px 6px;margin-left:8px;vertical-align:2px}
+.note{display:block;font-size:14px;color:var(--ink-2)}
+.note.bad{color:var(--loss);font-weight:500}
+.acc{display:flex;align-items:center;gap:10px;min-width:150px}
+.acc i{flex:1;height:6px;background:var(--paper-2);border-radius:3px;overflow:hidden}
+.acc i::after{content:"";display:block;height:100%;width:var(--w);background:var(--ink)}
+.w{color:var(--win)} .l{color:var(--loss)}
+tr:hover td{background:color-mix(in srgb,var(--sheet) 70%,transparent)}
+
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:0;counter-reset:s;margin-top:24px;border-top:2px solid var(--ink)}
+.steps li{list-style:none;padding:20px 20px 8px 0;counter-increment:s}
+.steps li::before{content:counter(s);display:block;font:800 40px/1 Archivo;font-stretch:72%;color:var(--stamp);margin-bottom:8px}
+.steps b{display:block;font:700 18px Literata}
+.steps span{color:var(--ink-2);font-size:15px}
+.steps ol{padding:0}
+footer{margin-top:80px;border-top:1px solid var(--rule);padding:24px 0 48px;color:var(--ink-2);font:400 14px Archivo}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+@media (max-width:860px){
+  nav{display:none}
+  .hero{grid-template-columns:1fr;padding:40px 0 56px;gap:40px}
+  .doc{transform:none;padding:20px}
+  dl{grid-template-columns:7.5em 1fr}
+  .stamp{right:12px;top:112px;font-size:18px}
+  .totals{grid-template-columns:1fr}
+  .totals div+div{padding-left:0;border-left:0;border-top:1px solid var(--rule)}
+  .hide-sm{display:none}
+  td,th{padding:12px 6px}
+  .who{min-width:9em} td.rank{font-size:20px;width:28px} .acc{min-width:0} .acc i{display:none}
+  .steps{grid-template-columns:1fr 1fr}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="mark" href="#"><b>Sabit</b><span lang="ur">ثابت</span></a>
+  <nav aria-label="Main"><a href="#" aria-current="page">Leaderboard</a><a href="#">New call</a><a href="#">My calls</a><a href="#">Simulation</a></nav>
+  <a class="btn" href="#">Make a call</a>
+</div></header>
+
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <h1>Every PSX tip, on the record.</h1>
+      <p class="lede">A tipster seals the call before the market opens. Nobody can read it or change it until the cutoff. Then it opens, and the result goes on their record for good.</p>
+      <div class="actions"><a class="btn" href="#">Make a call</a><a class="btn ghost" href="#register">Check a tipster</a></div>
+    </div>
+
+    <div>
+      <article class="doc" id="doc" data-state="sealed" aria-live="polite">
+        <svg class="guil" aria-hidden="true"></svg>
+        <div class="doc-top">
+          <div><h2>Sealed call</h2><span class="sans" style="font-size:13px;color:var(--ink-2)">Illustrative example, not live data</span></div>
+          <span class="serial">No. 000014</span>
+        </div>
+        <dl>
+          <dt>Tipster</dt><dd>PSX Guru 786</dd>
+          <dt>Sealed</dt><dd>28 Nov 2026, 09:30 PKT</dd>
+          <dt>Opens</dt><dd>28 Nov 2026, 15:30 PKT</dd>
+          <dt>Stock</dt><dd><span class="redact" style="width:4.5em"></span><span class="val">ENGROH</span></dd>
+          <dt>Call</dt><dd><span class="redact" style="width:7em"></span><span class="val">Up at least 1.00%</span></dd>
+          <dt>Close</dt><dd><span class="redact" style="width:9em"></span><span class="val hit">Up 1.38%, call met</span></dd>
+        </dl>
+        <div class="hash">Commitment 0x7c1e9a40…b3d2f018. Anyone can check that the opened call matches this.</div>
+        <div class="stamp" id="stamp">SEALED<small>28 NOV 2026</small></div>
+      </article>
+      <div class="toggle" role="group" aria-label="Show the call">
+        <button aria-pressed="true" data-s="sealed">Before the cutoff</button>
+        <button aria-pressed="false" data-s="open">After the cutoff</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="totals" aria-label="Totals">
+    <div><b>22</b><span>calls sealed</span></div>
+    <div><b>6</b><span>tipsters on record</span></div>
+    <div><b>52.8%</b><span>average accuracy</span></div>
+  </div>
+
+  <section class="reg" id="register">
+    <div class="reg-head">
+      <div><h2 class="sec">The register</h2><p class="sub">Ranked by accuracy on scored calls. A skipped reveal counts as a loss.</p></div>
+      <div class="seg" role="group" aria-label="Filter"><button aria-pressed="true">All</button><button aria-pressed="false">Humans</button><button aria-pressed="false">AI</button></div>
+    </div>
+    <table>
+      <thead><tr><th>Rank</th><th>Tipster</th><th class="hide-sm">Calls</th><th>Won</th><th>Lost</th><th>Accuracy</th><th class="hide-sm">Streak</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2 class="sec">How a call works</h2>
+    <ol class="steps">
+      <li><b>Write the call</b><span>Pick a stock, a direction and a target.</span></li>
+      <li><b>Seal it</b><span>The call is hashed and stored on Avalanche. Nobody can read it yet.</span></li>
+      <li><b>Open it</b><span>After the cutoff, reveal it with your secret.</span></li>
+      <li><b>Get scored</b><span>The close decides it. Skipping the reveal counts as a loss.</span></li>
+    </ol>
+  </section>
+</main>
+<footer><div class="wrap"><span>Sabit, prediction accountability for the Pakistan Stock Exchange</span><span>Demo data</span></div></footer>
+
+<script>
+const rows=[
+ ["Sabit AI",true,4,2,1,66.7,"2W","Never skipped a reveal"],
+ ["Bull Run Bhai",false,3,2,1,66.7,"1W","Never skipped a reveal"],
+ ["Karachi Trader",false,3,2,1,66.7,"1W","Never skipped a reveal"],
+ ["PSX Guru 786",false,6,2,2,50,"1W","Hides losses",true],
+ ["Sasta Warren Buffett",false,3,1,2,33.3,"1W","Never skipped a reveal"],
+ ["Lahore Charts",false,3,1,2,33.3,"1L","Never skipped a reveal"]];
+document.getElementById('rows').innerHTML=rows.map((r,i)=>`<tr>
+ <td class="rank">${i+1}</td>
+ <td class="who"><b>${r[0]}</b>${r[1]?'<em>AI</em>':''}<span class="note ${r[8]?'bad':''}">${r[7]}</span></td>
+ <td class="hide-sm">${r[2]}</td><td class="w">${r[3]}</td><td class="l">${r[4]}</td>
+ <td><div class="acc"><span>${r[5]}%</span><i style="--w:${r[5]}%"></i></div></td>
+ <td class="hide-sm">${r[6]}</td></tr>`).join('');
+
+// guilloche rosette, the security pattern on stamp paper
+(function(){
+  const svg=document.querySelector('svg.guil'),W=600,H=420;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('preserveAspectRatio','xMidYMid slice');
+  const curve=(R,r,d,cx,cy,col,op)=>{let p='';for(let t=0;t<=Math.PI*2*r/ gcd(R,r)+.01;t+=.02){const x=cx+(R-r)*Math.cos(t)+d*Math.cos((R-r)/r*t),y=cy+(R-r)*Math.sin(t)-d*Math.sin((R-r)/r*t);p+=(p?'L':'M')+x.toFixed(1)+','+y.toFixed(1)}
+    return `<path d="${p}" fill="none" stroke="${col}" stroke-width=".6" opacity="${op}"/>`};
+  function gcd(a,b){return b?gcd(b,a%b):a}
+  svg.innerHTML=curve(150,35,70,470,300,'var(--guil)',.55)+curve(120,45,60,470,300,'var(--guil-2)',.5)+curve(90,25,48,470,300,'var(--guil)',.45);
+})();
+
+const doc=document.getElementById('doc'),stamp=document.getElementById('stamp');
+document.querySelectorAll('.toggle button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.toggle button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  doc.dataset.state=b.dataset.s;
+  stamp.innerHTML=b.dataset.s==='open'?'OPENED<small>15:30 PKT</small>':'SEALED<small>28 NOV 2026</small>';
+  stamp.classList.remove('land');void stamp.offsetWidth;stamp.classList.add('land');
+});
+document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b)));
+</script>
+</body>
+</html>
