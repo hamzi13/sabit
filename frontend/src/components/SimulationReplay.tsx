@@ -143,7 +143,7 @@ export function SimulationReplay() {
             )}
           </div>
           {feed?.events.length ? (
-            <ol className="simulation-feed" key={feed.date} tabIndex={0} aria-label="Simulation events">
+            <ol className="simulation-feed" tabIndex={0} aria-label="Simulation events">
               {feed.events.map((event) => (
                 <li className="feed-event" key={event.id}>
                   <button className="replay-event" type="button" onClick={(click) => inspect(event, click.currentTarget)}>

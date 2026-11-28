@@ -113,7 +113,7 @@ export function useGlassLight() {
         surface.style.setProperty('--mouse-y', my)
       }
 
-      if (tilts && !event.buttons && !event.target.closest('.chart-inspect')) {
+      if (tilts && !event.buttons && !event.target.closest('.chart-inspect, .chart')) {
         const tx = (x * 2 - 1).toFixed(3)
         const ty = (y * 2 - 1).toFixed(3)
         if (tx !== lastTiltX) {

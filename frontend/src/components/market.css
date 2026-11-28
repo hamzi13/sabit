@@ -35,6 +35,8 @@
   font-weight: 600;
   color: var(--color-accent);
   cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
   transition: color 140ms var(--motion-ease-out);
 }
 
@@ -56,8 +58,10 @@
   transform: rotate(45deg) translateY(-1px);
 }
 
-.scoring-details summary:hover {
-  color: var(--peach-link);
+@media (hover: hover) and (pointer: fine) {
+  .scoring-details summary:hover {
+    color: var(--peach-link);
+  }
 }
 
 .scoring-details[open] > summary {
@@ -131,13 +135,14 @@
   border-radius: 12px;
   transition:
     background-color 150ms var(--motion-ease-out),
-    box-shadow 150ms var(--motion-ease-out),
     transform 110ms var(--motion-ease-out);
 }
 
-.replay-event:hover {
-  background: var(--glass-hover);
-  box-shadow: var(--glass-highlight);
+@media (hover: hover) and (pointer: fine) {
+  .replay-event:hover {
+    background: var(--glass-hover);
+    box-shadow: var(--glass-highlight);
+  }
 }
 
 .replay-event:active {

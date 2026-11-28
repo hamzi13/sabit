@@ -1,7 +1,6 @@
 import { Moon, Sun } from 'lucide-react'
 import { Toggle } from 'radix-ui'
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { flushSync } from 'react-dom'
+import { useEffect, useLayoutEffect, useState } from 'react'
 import { Tooltip } from './ui'
 
 const storageKey = 'sabit:appearance'
@@ -20,7 +19,6 @@ function savedAppearance() {
 export function Appearance() {
   const [theme, setTheme] = useState(savedAppearance)
   const [systemDark, setSystemDark] = useState(() => matchMedia(darkScheme).matches)
-  const activeTransition = useRef<ViewTransition | null>(null)
   const dark = theme === 'dark' || (theme === 'system' && systemDark)
 
   useEffect(() => {
@@ -47,31 +45,7 @@ export function Appearance() {
     } catch {
       // The toggle still works for the current session.
     }
-
-    const current = activeTransition.current
-    if (current) {
-      activeTransition.current = null
-      current.skipTransition()
-    }
-    if (
-      current ||
-      !document.startViewTransition ||
-      matchMedia('(prefers-reduced-motion: reduce)').matches
-    ) {
-      setTheme(next)
-      return
-    }
-
-    const transition = document.startViewTransition(() => {
-      // Commit the palette and icon before the browser captures the new view.
-      if (activeTransition.current === transition) flushSync(() => setTheme(next))
-    })
-    activeTransition.current = transition
-
-    const clearTransition = () => {
-      if (activeTransition.current === transition) activeTransition.current = null
-    }
-    void transition.finished.then(clearTransition, clearTransition)
+    setTheme(next)
   }
 
   return (

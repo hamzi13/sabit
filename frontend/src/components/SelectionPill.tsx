@@ -23,6 +23,7 @@ export function SelectionPill({
     }
 
     let revealFrame = 0
+    let resizeFrame = 0
     const position = () => {
       let x: number
       let y: number
@@ -62,13 +63,22 @@ export function SelectionPill({
     }
     position()
 
-    const observer = new ResizeObserver(position)
+    const schedulePosition = () => {
+      if (resizeFrame) return
+      resizeFrame = requestAnimationFrame(() => {
+        resizeFrame = 0
+        position()
+      })
+    }
+
+    const observer = new ResizeObserver(schedulePosition)
     observer.observe(group)
     for (const child of group.children) {
       if (child !== pill) observer.observe(child)
     }
     return () => {
       cancelAnimationFrame(revealFrame)
+      cancelAnimationFrame(resizeFrame)
       observer.disconnect()
     }
   }, [value, activeSelector])

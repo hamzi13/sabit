@@ -94,6 +94,7 @@ export function Sheet({
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
+                transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
               />
             </DialogPrimitive.Overlay>
             <DialogPrimitive.Content forceMount asChild>
@@ -102,16 +103,16 @@ export function Sheet({
                 data-glass
                 initial={{
                   opacity: 0,
-                  x: reduce || modal ? 0 : 32,
-                  scale: modal && !reduce ? 0.98 : 1,
+                  x: reduce || modal ? 0 : 28,
+                  y: modal && !reduce ? 8 : 0,
                 }}
-                animate={{ opacity: 1, x: 0, scale: 1 }}
+                animate={{ opacity: 1, x: 0, y: 0 }}
                 exit={{
                   opacity: 0,
-                  x: reduce || modal ? 0 : 32,
-                  scale: modal && !reduce ? 0.98 : 1,
+                  x: reduce || modal ? 0 : 28,
+                  y: modal && !reduce ? 6 : 0,
                 }}
-                transition={spring}
+                transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
               >
                 <div className="sheet-heading">
                   <DialogPrimitive.Title>{title}</DialogPrimitive.Title>

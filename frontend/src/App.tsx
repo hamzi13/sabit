@@ -1,4 +1,4 @@
-import { lazy, Suspense, useLayoutEffect, useState, type ReactNode } from 'react'
+import { Suspense, useState, type ReactNode } from 'react'
 import { Link, Route, Routes, useLocation } from 'react-router-dom'
 import {
   AnimatePresence,
@@ -11,27 +11,18 @@ import { BatchRevealProvider } from './AppProviders'
 import { LoadingState } from './components/LoadingState'
 import { Navbar } from './components/Navbar'
 import { isChainMode, isLocalChain } from './lib/chainEnv'
+import {
+  CallProof,
+  MyCalls,
+  NewCall,
+  SimulationReplay,
+  TipsterProfile,
+} from './lib/routes'
 import { useGlassLight } from './lib/useGlassLight'
 import { useRevealNotificationPreference } from './lib/revealNotifications'
 import { Leaderboard } from './pages/Leaderboard'
 
-const CallProof = lazy(() => import('./pages/CallProof').then((m) => ({ default: m.CallProof })))
-const MyCalls = lazy(() => import('./pages/MyCalls').then((m) => ({ default: m.MyCalls })))
-const NewCall = lazy(() => import('./pages/NewCall').then((m) => ({ default: m.NewCall })))
-const SimulationReplay = lazy(() =>
-  import('./components/SimulationReplay').then((m) => ({ default: m.SimulationReplay })),
-)
-const TipsterProfile = lazy(() =>
-  import('./pages/TipsterProfile').then((m) => ({ default: m.TipsterProfile })),
-)
-
 const easeOut = [0.23, 1, 0.32, 1] as const
-const swipeTravelSpring = {
-  type: 'spring' as const,
-  stiffness: 420,
-  damping: 38,
-  mass: 0.85,
-}
 
 interface TransitionConfig {
   direction: number
@@ -54,40 +45,31 @@ const pageVariants = {
       ? { opacity: 0 }
       : {
           opacity: 0,
-          x: direction > 0 ? '8%' : '-8%',
-          scale: 0.992,
+          transform: `translate3d(${direction > 0 ? '18px' : '-18px'}, 0, 0)`,
         },
   center: ({ reduce }: TransitionConfig) =>
     reduce
       ? {
           opacity: 1,
-          transition: { duration: 0.14, ease: easeOut },
+          transition: { duration: 0.12, ease: easeOut },
         }
       : {
           opacity: 1,
-          x: '0%',
-          scale: 1,
+          transform: 'translate3d(0px, 0, 0)',
           transition: {
-            x: swipeTravelSpring,
-            scale: swipeTravelSpring,
+            transform: { duration: 0.2, ease: easeOut },
             opacity: { duration: 0.16, ease: easeOut },
           },
         },
-  exit: ({ direction, reduce }: TransitionConfig) =>
+  exit: ({ reduce }: TransitionConfig) =>
     reduce
       ? {
           opacity: 0,
-          transition: { duration: 0.1, ease: easeOut },
+          transition: { duration: 0.08, ease: easeOut },
         }
       : {
           opacity: 0,
-          x: direction > 0 ? '-6%' : '6%',
-          scale: 0.992,
-          transition: {
-            x: { duration: 0.18, ease: easeOut },
-            scale: { duration: 0.18, ease: easeOut },
-            opacity: { duration: 0.14, ease: easeOut },
-          },
+          transition: { duration: 0.09, ease: easeOut },
         },
 }
 
@@ -143,12 +125,6 @@ export function App() {
 
   useGlassLight()
 
-  useLayoutEffect(() => {
-    if (window.scrollY > 0) {
-      window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
-    }
-  }, [location.pathname])
-
   const custom: TransitionConfig = {
     direction: routeHistory.direction,
     reduce,
@@ -163,7 +139,16 @@ export function App() {
         <Navbar />
         <BatchRevealProvider notificationsEnabled={notifications.enabled}>
           <div className="route-stage">
-            <AnimatePresence mode="popLayout" initial={false} custom={custom}>
+            <AnimatePresence
+              mode="wait"
+              initial={false}
+              custom={custom}
+              onExitComplete={() => {
+                if (window.scrollY > 0) {
+                  window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+                }
+              }}
+            >
               <RoutePage key={location.pathname} custom={custom}>
                 <Suspense fallback={<RouteFallback />}>
                   <Routes location={location}>

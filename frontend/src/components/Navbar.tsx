@@ -1,11 +1,12 @@
 import { FlaskConical, LayoutList, Plus, Wallet } from 'lucide-react'
 import { NavLink, useLocation } from 'react-router-dom'
 import { useWallet } from '../context/WalletContext'
+import { prefetchRoute } from '../lib/routes'
 import { AccountMenu } from './AccountMenu'
-import { Brand } from './Brand'
-import { WalletButton } from './WalletButton'
 import { Appearance } from './Appearance'
+import { Brand } from './Brand'
 import { SelectionPill } from './SelectionPill'
+import { WalletButton } from './WalletButton'
 
 const navItems = [
   { to: '/', label: 'Leaderboard', icon: LayoutList },
@@ -30,6 +31,8 @@ export function Navbar() {
               end={to === '/'}
               className="nav-link glass-rimmed"
               data-glass
+              onPointerEnter={() => prefetchRoute(to)}
+              onFocus={() => prefetchRoute(to)}
             >
               <span className="nav-label">
                 <Icon size={16} aria-hidden="true" />

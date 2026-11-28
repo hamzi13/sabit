@@ -62,10 +62,10 @@ export function AccountMenu({ address }: { address: string }) {
             className="account-panel liquid-glass glass-wash"
             data-glass
             style={{ transformOrigin: 'top right' }}
-            initial={reduce ? { opacity: 0 } : { opacity: 0, y: -4, scale: 0.96 }}
-            animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
-            exit={reduce ? { opacity: 0 } : { opacity: 0, y: -4, scale: 0.96 }}
-            transition={{ duration: open ? 0.18 : 0.12, ease: easeOut }}
+            initial={reduce ? { opacity: 0 } : { opacity: 0, y: -6 }}
+            animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0 }}
+            exit={reduce ? { opacity: 0 } : { opacity: 0, y: -4 }}
+            transition={{ duration: open ? 0.16 : 0.11, ease: easeOut }}
           >
             <div className="account-summary">
               <div className="account-identity">
