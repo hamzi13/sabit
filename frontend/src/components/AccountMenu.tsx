@@ -54,12 +54,12 @@ export function AccountMenu({ address }: { address: string }) {
 
   return (
     <div ref={container} className="account-menu">
-      <button ref={button} type="button" className="button button-outline connected-wallet" aria-label={`Wallet account ${shortAddress(address)}`}
+      <button ref={button} type="button" className="button button-outline connected-wallet liquid-glass glass-wash" data-glass aria-label={`Wallet account ${shortAddress(address)}`}
         aria-controls={open ? panelId : undefined} aria-expanded={open} onClick={() => setOpen(!open)}>
         {avatar}<code>{shortAddress(address)}</code><ChevronDown size={15} aria-hidden="true" />
       </button>
       {open && (
-        <motion.div id={panelId} className="account-panel"
+        <motion.div id={panelId} className="account-panel liquid-glass glass-wash" data-glass
           initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} transition={spring}>
           <div className="account-summary">
             <div className="account-identity">

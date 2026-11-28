@@ -2,7 +2,6 @@ import {
   ArrowDownRight,
   ArrowUpRight,
   Check,
-  ChevronDown,
   LoaderCircle,
   LockKeyhole,
 } from 'lucide-react'
@@ -10,6 +9,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { useChainGuard } from '../components/ChainGuard'
 import { SealConfirmation } from '../components/SealConfirmation'
 import { SealReceiptPanel } from '../components/SealReceiptPanel'
+import { GlassSelect } from '../components/GlassSelect'
 import { ProofDetails } from '../components/ProofDetails'
 import { WalletButton } from '../components/WalletButton'
 import { TipParserFeedback, WhatsAppTip, type AppliedTip } from '../components/WhatsAppTip'
@@ -267,7 +267,8 @@ export function NewCall() {
       ) : needsRegistration ? (
         <form
           key={address}
-          className="surface form-panel draft-form"
+          className="surface form-panel draft-form liquid-glass glass-wash"
+          data-glass
           onSubmit={handleRegister}
         >
           <h2 className="subheading">Pick your tipster name</h2>
@@ -318,7 +319,7 @@ export function NewCall() {
       ) : (
         <div className="form-flow">
           {justRegistered && registrationTx && (
-            <div className="surface panel-message" role="status">
+            <div className="surface panel-message liquid-glass glass-wash" role="status" data-glass>
               <p>Registration confirmed</p>
               <ProofDetails
                 hash={registrationTx.hash}
@@ -344,7 +345,11 @@ export function NewCall() {
               </button>
             </p>
           )}
-          <section className="surface form-panel" aria-label="Draft your tip">
+          <section
+            className="surface form-panel liquid-glass glass-wash"
+            aria-label="Draft your tip"
+            data-glass
+          >
             {mode === 'paste' && (
               <WhatsAppTip disabled={!options || previewing} parsing={parsing}
                 onParsing={setParsing} onParsed={applyTip} onManual={toggleManual} />
@@ -371,7 +376,8 @@ export function NewCall() {
 
           {showDraft && draft && options && (
             <form
-              className="surface form-panel draft-review"
+              className="surface form-panel draft-review liquid-glass glass-wash"
+              data-glass
               onSubmit={reviewSeal}
               aria-labelledby="draft-title"
             >
@@ -385,32 +391,26 @@ export function NewCall() {
               </div>
               {appliedTip && <TipParserFeedback tip={appliedTip} />}
               <fieldset className="input-grid" disabled={previewing || parsing}>
-                <label>
-                  <span className="field-label">PSX ticker</span>
-                  <span className="select-wrap">
-                    <select
-                      className="field"
-                      value={stock}
-                      onChange={(event) =>
-                        setDraft({ ...draft, stock: event.target.value })
-                      }
-                      required
-                      aria-invalid={Boolean(stockError)}
-                      aria-describedby={stockError ? 'stock-error' : undefined}
-                    >
-                      <option value="" disabled>
-                        Choose a ticker
-                      </option>
-                      {options.tickers.map((ticker) => (
-                        <option value={ticker} key={ticker}>
-                          {ticker}
-                        </option>
-                      ))}
-                    </select>
-                    <ChevronDown size={16} aria-hidden="true" />
-                  </span>
+                <div>
+                  <label className="field-label" htmlFor="call-ticker">
+                    PSX ticker
+                  </label>
+                  <GlassSelect
+                    id="call-ticker"
+                    value={stockError ? '' : stock}
+                    options={options.tickers.map((ticker) => ({
+                      value: ticker,
+                      label: ticker,
+                    }))}
+                    onValueChange={(stock) => setDraft({ ...draft, stock })}
+                    placeholder="Choose a ticker"
+                    disabled={previewing || parsing}
+                    required
+                    invalid={Boolean(stockError)}
+                    describedBy={stockError ? 'stock-error' : undefined}
+                  />
                   {stockError && <span id="stock-error" className="field-error" role="alert">{stockError}</span>}
-                </label>
+                </div>
                 <div>
                   <p id="direction-label" className="field-label">
                     Direction

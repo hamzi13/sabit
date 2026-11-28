@@ -1,0 +1,119 @@
+import { useEffect } from 'react'
+
+const glassTarget = '[data-glass], [data-glass-hit]'
+const finePointer = '(hover: hover) and (pointer: fine)'
+const staticMaterial =
+  '(prefers-reduced-motion: reduce), (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active)'
+
+export function useGlassLight() {
+  useEffect(() => {
+    const pointer = matchMedia(finePointer)
+    const accessibility = matchMedia(staticMaterial)
+    let active: HTMLElement | undefined
+    let tilting = false
+    let frame = 0
+    let latest: PointerEvent | undefined
+
+    function releaseTilt(surface: HTMLElement) {
+      surface.style.removeProperty('--tilt-x')
+      surface.style.removeProperty('--tilt-y')
+      surface.removeAttribute('data-tilting')
+      tilting = false
+    }
+
+    function release() {
+      if (!active) return
+      // Keep the last light position while its opacity fades.
+      active.style.removeProperty('--glow-opacity')
+      if (tilting) releaseTilt(active)
+      active = undefined
+    }
+
+    function reset() {
+      cancelAnimationFrame(frame)
+      frame = 0
+      latest = undefined
+      release()
+    }
+
+    function paint() {
+      frame = 0
+      const event = latest
+      if (
+        !event ||
+        !(event.target instanceof Element) ||
+        !event.target.isConnected
+      ) {
+        reset()
+        return
+      }
+
+      const hit = event.target.closest<HTMLElement>(glassTarget)
+      const tilts = hit?.hasAttribute('data-glass-hit')
+      const surface = tilts ? hit?.firstElementChild : hit
+      if (!hit || !(surface instanceof HTMLElement)) {
+        release()
+        return
+      }
+
+      const bounds = hit.getBoundingClientRect()
+      if (!bounds.width || !bounds.height) {
+        release()
+        return
+      }
+      const x = Math.max(0, Math.min(1, (event.clientX - bounds.left) / bounds.width))
+      const y = Math.max(0, Math.min(1, (event.clientY - bounds.top) / bounds.height))
+
+      if (surface !== active) {
+        release()
+        active = surface
+        surface.style.setProperty('--glow-opacity', '1')
+      }
+      surface.style.setProperty('--mouse-x', `${(x * 100).toFixed(1)}%`)
+      surface.style.setProperty('--mouse-y', `${(y * 100).toFixed(1)}%`)
+
+      if (tilts && !event.buttons && !event.target.closest('.chart-inspect')) {
+        surface.style.setProperty('--tilt-x', (x * 2 - 1).toFixed(3))
+        surface.style.setProperty('--tilt-y', (y * 2 - 1).toFixed(3))
+        if (!tilting) surface.setAttribute('data-tilting', '')
+        tilting = true
+      } else if (tilting) {
+        releaseTilt(surface)
+      }
+    }
+
+    function track(event: PointerEvent) {
+      if (event.pointerType !== 'mouse') return
+      if (!active && !frame && (!(event.target instanceof Element) || !event.target.closest(glassTarget))) return
+      latest = event
+      if (!frame) frame = requestAnimationFrame(paint)
+    }
+
+    function sync() {
+      if (pointer.matches && !accessibility.matches) {
+        document.addEventListener('pointermove', track, { passive: true })
+      } else {
+        document.removeEventListener('pointermove', track)
+        reset()
+      }
+    }
+
+    sync()
+    pointer.addEventListener('change', sync)
+    accessibility.addEventListener('change', sync)
+    document.documentElement.addEventListener('pointerleave', reset)
+    document.addEventListener('pointercancel', reset)
+    window.addEventListener('scroll', reset, { passive: true, capture: true })
+    window.addEventListener('blur', reset)
+    return () => {
+      pointer.removeEventListener('change', sync)
+      accessibility.removeEventListener('change', sync)
+      document.removeEventListener('pointermove', track)
+      document.documentElement.removeEventListener('pointerleave', reset)
+      document.removeEventListener('pointercancel', reset)
+      window.removeEventListener('scroll', reset, true)
+      window.removeEventListener('blur', reset)
+      reset()
+    }
+  }, [])
+}

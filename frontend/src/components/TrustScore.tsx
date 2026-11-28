@@ -52,7 +52,7 @@ export function TrustSummary({ trust }: { trust: Trust }) {
   ]
 
   return (
-    <section className="surface form-panel trust-summary" aria-labelledby="trust-title">
+    <section className="surface form-panel trust-summary liquid-glass glass-wash" data-glass aria-labelledby="trust-title">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <h2 className="subheading" id="trust-title">Trust score <strong className="trust-value">{Math.round(trust.score)}/100</strong></h2>
         <TrustGuide />

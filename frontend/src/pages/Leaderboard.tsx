@@ -14,7 +14,6 @@ import { spring } from '../components/ui'
 import { Tabs } from 'radix-ui'
 import { useCallback, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { GlassReflection, useGlassLight } from '../components/GlassReflection'
 import { LoadingState } from '../components/LoadingState'
 import { MarketIllustration } from '../components/MarketIllustration'
 import { StatCard } from '../components/StatCard'
@@ -54,7 +53,6 @@ const steps = [
 
 export function Leaderboard() {
   const reduce = useReducedMotion()
-  const selectionLight = useGlassLight()
   const [filter, setFilter] = useState<TipsterFilter>('all')
   const [search, setSearch] = useState('')
   const searchInput = useRef<HTMLInputElement>(null)
@@ -80,7 +78,7 @@ export function Leaderboard() {
     <main id="main" className="container-wide home-main">
       <section className="hero" aria-labelledby="hero-title">
         <div className="hero-copy">
-          <h1 id="hero-title">
+          <h1 id="hero-title" className="glass-ink">
             A track record.<span>Not just a tip.</span>
           </h1>
           <p className="hero-description">
@@ -88,10 +86,18 @@ export function Leaderboard() {
             speak.
           </p>
           <div className="hero-actions">
-            <Link to="/new" className="button button-primary">
+            <Link
+              to="/new"
+              className="button button-primary glass-rimmed"
+              data-glass
+            >
               <Plus size={18} aria-hidden="true" /> Make a call
             </Link>
-            <Link to="/simulate" className="button button-outline">
+            <Link
+              to="/simulate"
+              className="button button-outline liquid-glass"
+              data-glass
+            >
               <FlaskConical size={17} aria-hidden="true" /> Try simulation
             </Link>
             <button type="button" className="button button-outline" onClick={focusSearch}>
@@ -102,24 +108,26 @@ export function Leaderboard() {
         <MarketIllustration />
       </section>
 
-      <section className="stat-grid" aria-label="Leaderboard totals">
-        <StatCard
-          label="Calls sealed"
-          value={totals?.reduce((sum, row) => sum + row.totalCalls, 0) ?? '–'}
-          icon={LockKeyhole}
-        />
-        <StatCard
-          label="Tipsters"
-          value={totals?.length ?? '–'}
-          icon={Users}
-          tone="blue"
-        />
-        <StatCard
-          label="Average accuracy"
-          value={isChainMode ? '—' : totals ? formatAccuracy(accuracy) : '–'}
-          icon={Target}
-          tone="green"
-        />
+      <section aria-label="Leaderboard totals" data-glass-hit>
+        <div className="stat-grid liquid-glass glass-wash glass-tilt">
+          <StatCard
+            label="Calls sealed"
+            value={totals?.reduce((sum, row) => sum + row.totalCalls, 0) ?? '–'}
+            icon={LockKeyhole}
+          />
+          <StatCard
+            label="Tipsters"
+            value={totals?.length ?? '–'}
+            icon={Users}
+            tone="blue"
+          />
+          <StatCard
+            label="Average accuracy"
+            value={isChainMode ? '—' : totals ? formatAccuracy(accuracy) : '–'}
+            icon={Target}
+            tone="green"
+          />
+        </div>
       </section>
 
       <Tabs.Root
@@ -130,19 +138,24 @@ export function Leaderboard() {
         <section className="leaderboard-section" aria-labelledby="board-title">
           <div className="section-heading board-heading">
             <div>
-              <h2 id="board-title">The track record</h2>
+              <h2 id="board-title" className="glass-ink">The track record</h2>
               <p>
                 {isChainMode
                   ? 'Ranked by total calls. Accuracy will appear after scoring.'
                   : 'Ranked by accuracy on scored calls.'}
               </p>
             </div>
-            <Tabs.List className="segmented" aria-label="Filter tipsters">
+            <Tabs.List
+              className="segmented liquid-glass"
+              aria-label="Filter tipsters"
+              data-glass
+            >
               {filters.map(({ id, label }) => (
                 <Tabs.Trigger
                   key={id}
                   value={id}
-                  {...selectionLight.pointerHandlers}
+                  className="glass-rimmed"
+                  data-glass
                 >
                   {filter === id && (
                     <motion.span
@@ -150,9 +163,7 @@ export function Leaderboard() {
                       layoutId={reduce ? undefined : 'leaderboard-filter'}
                       transition={spring}
                       aria-hidden="true"
-                    >
-                      <GlassReflection light={selectionLight} />
-                    </motion.span>
+                    />
                   )}
                   {label}
                 </Tabs.Trigger>
@@ -170,8 +181,9 @@ export function Leaderboard() {
           </div>
           <Tabs.Content
             value={filter}
-            className="surface leaderboard-panel"
+            className="surface leaderboard-panel liquid-glass glass-wash"
             aria-busy={loading}
+            data-glass
           >
             {loading && <LoadingState>Loading leaderboard…</LoadingState>}
             {error && (
@@ -218,26 +230,28 @@ export function Leaderboard() {
       </Tabs.Root>
 
       <section className="how-section" aria-labelledby="how-title">
-        <h2 id="how-title">How it works</h2>
-        <ol className="surface how-steps">
+        <h2 id="how-title" className="glass-ink">How it works</h2>
+        <ol className="surface how-steps liquid-glass glass-wash" data-glass>
           {steps.map(({ title, description, icon: Icon }, index) => (
-            <li key={title}>
-              <span className="how-icon">
-                <Icon size={18} aria-hidden="true" />
-              </span>
-              <div>
-                <h3>
-                  <span>{index + 1}.</span> {title}
-                </h3>
-                <p>{description}</p>
+            <li key={title} data-glass-hit>
+              <div className="how-step glass-rimmed glass-wash glass-tilt">
+                <span className="how-icon">
+                  <Icon size={18} aria-hidden="true" />
+                </span>
+                <div>
+                  <h3>
+                    <span>{index + 1}.</span> {title}
+                  </h3>
+                  <p>{description}</p>
+                </div>
+                {index < steps.length - 1 && (
+                  <ChevronRight
+                    className="how-next"
+                    size={16}
+                    aria-hidden="true"
+                  />
+                )}
               </div>
-              {index < steps.length - 1 && (
-                <ChevronRight
-                  className="how-next"
-                  size={16}
-                  aria-hidden="true"
-                />
-              )}
             </li>
           ))}
         </ol>

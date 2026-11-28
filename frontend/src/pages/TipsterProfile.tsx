@@ -26,24 +26,24 @@ export function TipsterProfile() {
         Back to leaderboard
       </Link>
       {loading && (
-        <div className="surface">
+        <div className="surface liquid-glass glass-wash" data-glass>
           <LoadingState>Loading tipster…</LoadingState>
         </div>
       )}
       {error && (
-        <p className="surface panel-message text-danger" role="alert">
+        <p className="surface panel-message text-danger liquid-glass glass-wash" data-glass role="alert">
           {error}
         </p>
       )}
       {data && !tipster && (
-        <div className="surface panel-message">
+        <div className="surface panel-message liquid-glass glass-wash" data-glass>
           <h1 className="subheading">Tipster not found</h1>
         </div>
       )}
       {tipster && calls && (
         <>
           <section
-            className="surface profile-summary"
+            className="surface profile-summary liquid-glass glass-wash" data-glass
             aria-label="Tipster summary"
           >
             <div className="profile-identity">
@@ -111,7 +111,7 @@ export function TipsterProfile() {
                 ))}
               </div>
             ) : (
-              <p className="surface panel-message">
+              <p className="surface panel-message liquid-glass glass-wash" data-glass>
                 This tipster hasn’t sealed a call yet.
               </p>
             )}

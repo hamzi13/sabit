@@ -31,7 +31,7 @@ export function RevealBanner() {
 
   return (
     <aside className="container-wide network-banner" aria-label="Calls ready to reveal">
-      <div className="notice notice-amber">
+      <div className="notice notice-amber liquid-glass glass-wash" data-glass>
         <Clock3 size={20} aria-hidden="true" />
         <div className="min-w-0 grow basis-36">
           {revealBy && <p role="status"><strong>{count} {count === 1 ? 'call' : 'calls'} ready to reveal.</strong> Reveal before{' '}

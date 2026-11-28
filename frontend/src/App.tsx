@@ -11,12 +11,12 @@ import { MyCalls } from './pages/MyCalls'
 import { NewCall } from './pages/NewCall'
 import { SimulationReplay } from './components/SimulationReplay'
 import { TipsterProfile } from './pages/TipsterProfile'
-import { Appearance } from './components/Appearance'
-import { MotionConfig, motion } from 'framer-motion'
-import { spring } from './components/ui'
+import { MotionConfig } from 'framer-motion'
+import { useGlassLight } from './components/useGlassLight'
 
 export function App() {
   const { pathname } = useLocation()
+  useGlassLight()
 
   useEffect(() => {
     window.scrollTo(0, 0)
@@ -31,36 +31,30 @@ export function App() {
         <Navbar />
         <ChainGuard>
           <RevealProvider>
-          <RevealBanner />
-          <motion.div
-            className="route-stage"
-            key={pathname}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={spring}
-          >
-            <Routes>
-              <Route path="/" element={<Leaderboard />} />
-              <Route path="/tipster/:address" element={<TipsterProfile />} />
-              <Route path="/call/:id" element={<CallProof />} />
-              <Route path="/new" element={<NewCall />} />
-              <Route path="/my-calls" element={<MyCalls />} />
-              <Route path="/simulate" element={<SimulationReplay />} />
-              <Route
-                path="*"
-                element={
-                  <main id="main" className="container-narrow inner-main">
-                    <div className="surface empty-state">
-                      <h1 className="subheading">Page not found</h1>
-                      <Link to="/" className="button button-primary">
-                        Back to leaderboard
-                      </Link>
-                    </div>
-                  </main>
-                }
-              />
-            </Routes>
-          </motion.div>
+            <RevealBanner />
+            <div className="route-stage" key={pathname}>
+              <Routes>
+                <Route path="/" element={<Leaderboard />} />
+                <Route path="/tipster/:address" element={<TipsterProfile />} />
+                <Route path="/call/:id" element={<CallProof />} />
+                <Route path="/new" element={<NewCall />} />
+                <Route path="/my-calls" element={<MyCalls />} />
+                <Route path="/simulate" element={<SimulationReplay />} />
+                <Route
+                  path="*"
+                  element={
+                    <main id="main" className="container-narrow inner-main">
+                      <div className="surface empty-state liquid-glass glass-wash" data-glass>
+                        <h1 className="subheading">Page not found</h1>
+                        <Link to="/" className="button button-primary">
+                          Back to leaderboard
+                        </Link>
+                      </div>
+                    </main>
+                  }
+                />
+              </Routes>
+            </div>
           </RevealProvider>
         </ChainGuard>
         <footer className="site-footer">
@@ -68,16 +62,13 @@ export function App() {
             <span>
               <strong>Sabit</strong> · Prediction accountability
             </span>
-            <div className="footer-tools">
-              <span>
-                {!isChainMode
-                  ? 'Demo data'
-                  : isLocalChain
-                    ? 'Local test network'
-                    : 'Fuji test network'}
-              </span>
-              <Appearance />
-            </div>
+            <span>
+              {!isChainMode
+                ? 'Demo data'
+                : isLocalChain
+                  ? 'Local test network'
+                  : 'Fuji test network'}
+            </span>
           </div>
         </footer>
       </div>

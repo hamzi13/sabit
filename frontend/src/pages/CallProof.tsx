@@ -73,7 +73,7 @@ function ProofDetails({ proof }: { proof: CallProofDetails }) {
   const chart = getCallPriceChart(call)
 
   return (
-    <article className="surface form-panel proof-page">
+    <article className="surface form-panel proof-page liquid-glass glass-wash" data-glass>
       <header className="proof-page-heading">
         <span className="large-icon tone-blue"><Fingerprint size={26} aria-hidden="true" /></span>
         <div>
@@ -129,9 +129,9 @@ export function CallProof() {
   return (
     <main id="main" className="container-narrow inner-main">
       <Link to="/" className="back-link">Back to leaderboard</Link>
-      {loading && <div className="surface"><LoadingState>Loading call proof…</LoadingState></div>}
-      {error && <p className="surface panel-message text-danger" role="alert">{error}</p>}
-      {data === null && <div className="surface panel-message"><h1 className="subheading">Call not found</h1></div>}
+      {loading && <div className="surface liquid-glass glass-wash" data-glass><LoadingState>Loading call proof…</LoadingState></div>}
+      {error && <p className="surface panel-message text-danger liquid-glass glass-wash" data-glass role="alert">{error}</p>}
+      {data === null && <div className="surface panel-message liquid-glass glass-wash" data-glass><h1 className="subheading">Call not found</h1></div>}
       {data && <ProofDetails key={id} proof={data} />}
     </main>
   )

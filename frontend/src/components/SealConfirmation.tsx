@@ -23,7 +23,7 @@ export function SealConfirmation({ input, revealBy, sealing, error, blockedReaso
   }, [])
 
   return (
-    <section className="surface form-panel draft-form" aria-labelledby="confirm-seal-title">
+    <section className="surface form-panel draft-form liquid-glass glass-wash" data-glass aria-labelledby="confirm-seal-title">
       <h2 ref={heading} tabIndex={-1} id="confirm-seal-title" className="subheading">Confirm your seal</h2>
       <dl className="proof-meta">
         <div><dt className="field-label">Stock</dt><dd>{input.stock}</dd></div>

@@ -3,7 +3,20 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#ffffff" />
+    <meta name="theme-color" content="#e8ebf0" />
+    <script>
+      try {
+        const appearance = localStorage.getItem('sabit:appearance')
+        if (appearance === 'dark' || (
+          appearance === 'system' && matchMedia('(prefers-color-scheme: dark)').matches
+        )) {
+          document.documentElement.dataset.theme = 'dark'
+          document.querySelector('meta[name="theme-color"]').content = '#000000'
+        }
+      } catch {
+        // The default appearance works when storage is unavailable.
+      }
+    </script>
     <meta name="description" content="Sabit is a public track record for Pakistan Stock Exchange tips. Prove it or lose it." />
     <title>Sabit | Prediction accountability</title>
   </head>

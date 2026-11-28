@@ -1,18 +1,21 @@
 import {
   ArrowDownRight,
   ArrowUpRight,
+  ChartNoAxesColumnIncreasing,
   LockKeyhole,
   TimerOff,
 } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { getCallScore } from '../lib/api'
+import { getCallPriceChart, getCallScore } from '../lib/api'
 import { isChainMode } from '../lib/chain'
 import { formatMarketDate } from '../lib/time'
 import type { PublicCall } from '../types'
 import { CallProofLink } from './CallProofLink'
 import { CallPriceSummary, ScoreVerdict } from './CallScore'
+import { PriceChart } from './PriceChart'
 import { ProofDetails } from './ProofDetails'
 import { StatusChip } from './StatusChip'
+import { Button, Sheet } from './ui'
 
 export function CallCard({
   call,
@@ -24,9 +27,10 @@ export function CallCard({
   justRevealed?: boolean
 }) {
   const score = getCallScore(call)
+  const surface = 'surface call-card liquid-glass glass-wash'
   if (call.status === 'SEALED') {
     return (
-      <article className="surface call-card">
+      <article className={surface} data-glass>
         <span className="call-icon tone-amber">
           <LockKeyhole size={21} aria-label="Sealed call" />
         </span>
@@ -51,7 +55,7 @@ export function CallCard({
 
   if (call.status === 'EXPIRED') {
     return (
-      <article className="surface call-card">
+      <article className={surface} data-glass>
         <span className="call-icon tone-red">
           <TimerOff size={21} aria-hidden="true" />
         </span>
@@ -79,7 +83,8 @@ export function CallCard({
   const Icon = up ? ArrowUpRight : ArrowDownRight
   return (
     <article
-      className={`surface call-card${justRevealed ? ' call-card-revealed' : ''}`}
+      className={`${surface}${justRevealed ? ' call-card-revealed' : ''}`}
+      data-glass
     >
       <span className="call-icon">
         <Icon size={22} aria-label={up ? 'Up' : 'Down'} />
@@ -101,6 +106,15 @@ export function CallCard({
         <ScoreVerdict result={score.result} stock={call.stock} />
         <div className="call-proof-actions">
           <ProofDetails hash={call.commitHash} txHash={call.txHash} />
+          {score.startClose !== null && (
+            <Sheet
+              trigger={<Button variant="outline" className="button-compact"><ChartNoAxesColumnIncreasing size={16} aria-hidden="true" /> Price chart</Button>}
+              title={call.stock + ' closing prices'}
+              description="Daily PSX closes around the seal and deadline."
+            >
+              <PriceChart chart={getCallPriceChart(call)} />
+            </Sheet>
+          )}
           <CallProofLink id={call.id} />
         </div>
       </div>

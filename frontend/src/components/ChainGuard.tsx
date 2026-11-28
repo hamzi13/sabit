@@ -31,7 +31,7 @@ export function ChainGuard({ children }: { children: ReactNode }) {
     <ChainGuardContext.Provider value={blockedReason}>
       {issue && (
         <div className="container-wide network-banner">
-          <div className="notice notice-amber">
+          <div className="notice notice-amber liquid-glass glass-wash" data-glass>
             <AlertTriangle size={20} aria-hidden="true" />
             <div role="status">
               <p id="chain-guard-message">{issue.message}</p>

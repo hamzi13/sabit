@@ -64,7 +64,7 @@ export function SealReceiptPanel({ receipt, onReady, onReset }: {
   }
 
   return (
-    <section className="surface form-panel receipt" aria-labelledby="receipt-title">
+    <section className="surface form-panel receipt liquid-glass glass-wash" data-glass aria-labelledby="receipt-title">
       <div className="receipt-heading">
         <span className="large-icon tone-green"><CircleCheck size={26} aria-hidden="true" /></span>
         <div>
@@ -73,7 +73,7 @@ export function SealReceiptPanel({ receipt, onReady, onReset }: {
           <p>Reveal opens at {formatMarketDate(receipt.deadline, isChainMode)}.</p>
         </div>
       </div>
-      <div className="notice notice-amber">
+      <div className="notice notice-amber liquid-glass glass-wash" data-glass>
         <AlertTriangle size={20} aria-hidden="true" />
         <div>
           <p>{receipt.savedOnDevice

@@ -1,29 +1,22 @@
 import { LockKeyhole } from 'lucide-react'
-import { motion, useTransform } from 'framer-motion'
 import { useState } from 'react'
-import { GlassReflection, useGlassLight } from './GlassReflection'
 
 const points = [
   80, 76, 79, 68, 72, 62, 66, 54, 59, 45, 49, 38, 42, 28, 33, 21, 26, 16,
 ]
 export function MarketIllustration() {
-  const light = useGlassLight()
-  const rotateX = useTransform(light.y, [-1, 1], [0.75, -0.75])
-  const rotateY = useTransform(light.x, [-1, 1], [-0.75, 0.75])
   const [position, setPosition] = useState(4)
   return (
-    <div className="preview-hit" {...light.pointerHandlers}>
-      <motion.figure
-        className="prediction-preview"
-        style={{ rotateX, rotateY }}
+    <div className="preview-hit" data-glass-hit>
+      <figure
+        className="prediction-preview liquid-glass glass-wash glass-tilt"
         aria-label="Illustrative prediction timeline, not live market data"
       >
-        <GlassReflection light={light} horizontal={46} vertical={14} />
         <div className="preview-title">
           <LockKeyhole size={20} aria-hidden="true" /> Prediction sealed
         </div>
         <div className="preview-ticker">
-          <strong>OGDC</strong>
+          <strong className="glass-ink">OGDC</strong>
           <span>+5% target</span>
         </div>
         <figcaption className="preview-note">
@@ -104,7 +97,7 @@ export function MarketIllustration() {
             aria-valuetext={`Example point ${position + 1}, ${position < 5 ? 'before' : 'after'} the move`}
           />
         </label>
-      </motion.figure>
+      </figure>
     </div>
   )
 }
