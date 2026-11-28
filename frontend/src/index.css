@@ -52,7 +52,8 @@
   --glass-fill: rgb(245 235 224 / 56%);
   --glass-toolbar: rgb(245 235 224 / 72%);
   --glass-panel: rgb(251 246 240 / 86%);
-  --glass-preview: var(--glass-panel);
+  --glass-preview: rgb(251 246 240 / 62%);
+  --glass-selection-fill: rgb(225 202 188 / 66%);
   --glass-rim: rgb(255 252 248 / 80%);
   --glass-top: rgb(255 252 248 / 94%);
   --glass-base: rgb(227 213 202 / 56%);
@@ -73,7 +74,6 @@
   --action-hover: #654B3C;
   --action-label: var(--color-ink);
   --glass-hover: color-mix(in srgb, var(--hover) 68%, transparent);
-  --glass-accent: color-mix(in srgb, var(--ambient-hero) 56%, var(--color-peach) 18%);
   --glass-green: color-mix(in srgb, var(--status-green) 78%, transparent);
   --glass-red: color-mix(in srgb, var(--status-red) 80%, transparent);
   --glass-amber: color-mix(in srgb, var(--status-amber) 78%, transparent);
@@ -114,7 +114,8 @@
   --glass-fill: rgb(245 235 224 / 6%);
   --glass-toolbar: rgb(20 27 23 / 84%);
   --glass-panel: rgb(26 35 30 / 92%);
-  --glass-preview: color-mix(in srgb, var(--glass-fill) 84%, transparent);
+  --glass-preview: rgb(22 30 26 / 58%);
+  --glass-selection-fill: rgb(112 92 81 / 44%);
   --glass-rim: rgb(245 235 224 / 22%);
   --glass-top: rgb(245 235 224 / 32%);
   --glass-base: rgb(213 189 175 / 14%);
@@ -133,7 +134,6 @@
   --glass-action-rim: rgb(245 235 224 / 55%);
   --glass-action-edge: rgb(11 31 23 / 22%);
   --action-hover: var(--glass-action-hover);
-  --glass-accent: color-mix(in srgb, var(--color-accent) 23%, transparent);
   --control: #1E2823;
   --hover: #28342E;
   --status-green: #172B20;
@@ -155,6 +155,7 @@ html {
   -webkit-tap-highlight-color: transparent;
   -webkit-text-size-adjust: 100%;
   overscroll-behavior: none;
+  scrollbar-gutter: stable;
 }
 body {
   min-width: min(320px, 100%);
@@ -271,12 +272,10 @@ ol {
 }
 .route-page {
   width: 100%;
-  transform-origin: 50% 180px;
   contain: layout style;
 }
 .route-page-exiting {
   pointer-events: none;
-  will-change: transform, opacity;
 }
 .container-wide,
 .container-narrow,
@@ -585,11 +584,29 @@ ol {
   inset: 0 auto auto 0;
   contain: layout style;
   border-radius: 99px;
-  background: var(--glass-accent);
-  box-shadow: inset 0 0 0 1px var(--glass-rim);
   pointer-events: none;
   z-index: 0;
-  transition: transform 200ms var(--motion-ease-out), width 200ms var(--motion-ease-out);
+  transform-origin: left center;
+}
+.selection-pill[data-shape='square'] {
+  border-radius: 5px;
+}
+.selection-pill-surface {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--accent-tint);
+  box-shadow: inset 0 0 0 1px var(--glass-rim);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .selection-pill {
+    transition: transform 230ms cubic-bezier(0.22, 0.75, 0.25, 1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .selection-pill-surface {
+    transform: none !important;
+  }
 }
 .nav-label,
 .segment-label {
@@ -600,6 +617,7 @@ ol {
   gap: 8px;
 }
 .button {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -615,7 +633,8 @@ ol {
     background-color 150ms var(--motion-ease-out),
     border-color 150ms var(--motion-ease-out),
     color 150ms var(--motion-ease-out),
-    transform 130ms var(--motion-ease-out);
+    transform var(--button-motion-duration, 130ms) var(--button-motion-easing, var(--motion-ease-out)),
+    translate 180ms var(--motion-ease-out);
 }
 .button:active:not(:disabled) {
   transform: scale(0.975);
@@ -904,11 +923,70 @@ ol {
 .hero-actions .button-outline:hover {
   --material: var(--glass-toolbar);
 }
-.hero-actions .button-primary {
-  --rim-strength: 0.78;
-  --rim-width: 100px;
+.hero-primary-action,
+.hero-secondary-action {
+  display: inline-flex;
+}
+.hero-primary-action {
+  border-radius: 99px;
+}
+.hero-primary-face {
+  pointer-events: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .hero-primary-action:hover > .hero-primary-face {
+    background-color: var(--glass-action-hover);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-primary-action:active > .hero-primary-face {
+    transform: scale(0.975);
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  :root {
+    --button-lift-easing: cubic-bezier(0.25, 1.12, 0.45, 1);
+  }
+  @supports (transition-timing-function: linear(0, 1)) {
+    :root {
+      --button-lift-easing: linear(0, 0.48 20%, 0.91 43%, 1.08 63%, 1.025 83%, 1);
+    }
+  }
+  :is(.button[data-action-lift]:not(:disabled, [aria-disabled='true']),
+    .hero-primary-action[data-action-lift] > .hero-primary-face) {
+    --button-motion-duration: 240ms;
+    --button-motion-easing: var(--button-lift-easing);
+    transform: translateY(-4px) scale(1.02);
+  }
+  .button[data-action-lift]:not(:disabled, [aria-disabled='true'])::after {
+    /* Keep the original bottom edge interactive as the button lifts. */
+    content: '';
+    position: absolute;
+    inset: 0 0 -5px;
+    z-index: 1;
+    border-radius: inherit;
+    background: none;
+    opacity: 1;
+    pointer-events: auto;
+    transition: none;
+  }
+  :is(.button[data-action-lift]:active:not(:disabled, [aria-disabled='true']),
+    .hero-primary-action[data-action-lift]:active > .hero-primary-face) {
+    --button-motion-duration: 95ms;
+    --button-motion-easing: var(--motion-ease-out);
+    transform: translateY(-1px) scale(0.99);
+  }
+  .hero-primary-action,
+  .hero-secondary-action,
+  .text-button {
+    transition: translate 180ms var(--motion-ease-out);
+  }
+  [data-action-nudged] {
+    translate: var(--button-nudge-x) var(--button-nudge-y);
+  }
 }
 .preview-hit {
+  position: relative;
   min-width: 0;
 }
 .prediction-preview {
@@ -917,6 +995,58 @@ ol {
   --material: var(--glass-preview);
   padding: 32px;
   border-radius: 24px;
+}
+.glass-lens {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+  display: none;
+}
+.glass-lens-defs {
+  position: absolute;
+}
+.prediction-preview > .glass-lens {
+  z-index: -1;
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .selection-pill-surface {
+    background: var(--glass-selection-fill);
+    box-shadow: 0 2px 6px -3px var(--glass-shadow);
+  }
+  .glass-lens {
+    display: block;
+  }
+  .glass-lens::before,
+  .glass-lens::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+  .glass-lens::before {
+    /* Refract a local reflection so moving glass can reuse its painted layer. */
+    background:
+      radial-gradient(ellipse at 0 0, var(--glass-wall), transparent 58%),
+      radial-gradient(ellipse at 100% 100%, var(--glass-wall), transparent 64%);
+    filter: var(--glass-refraction, none);
+  }
+  .glass-lens::after {
+    padding: 1.5px;
+    background: linear-gradient(152deg, var(--glass-top), var(--glass-wall) 38%,
+      var(--glass-edge-shade) 66%, var(--glass-rim));
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .prediction-preview.glass-tilt {
+    transition: transform 260ms var(--motion-ease-out);
+  }
+  .prediction-preview.glass-tilt[data-tilting] {
+    transition-duration: 110ms;
+  }
 }
 .preview-title {
   display: flex;
@@ -1778,6 +1908,8 @@ input::-webkit-outer-spin-button {
   gap: 4px;
 }
 .calendar-body {
+  position: relative;
+  isolation: isolate;
   min-height: 0;
   overflow: hidden auto;
   overscroll-behavior: contain;
@@ -1801,6 +1933,8 @@ input::-webkit-outer-spin-button {
   color: var(--color-peach-deep);
 }
 .calendar-grid {
+  position: relative;
+  z-index: 1;
   width: 100%;
   margin-block: 8px;
   table-layout: fixed;
@@ -1819,7 +1953,6 @@ input::-webkit-outer-spin-button {
 }
 .calendar-day {
   position: relative;
-  isolation: isolate;
   width: 100%;
   min-height: 44px;
   border: 1px solid transparent;
@@ -1838,26 +1971,13 @@ input::-webkit-outer-spin-button {
   border-color: var(--color-peach-deep);
 }
 .calendar-grid td[aria-selected='true'] .calendar-day {
-  color: var(--glass-action-ink);
+  color: var(--color-ink);
   font-weight: 650;
-}
-.calendar-day::before {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  pointer-events: none;
-}
-.calendar-grid td[aria-selected='true'] .calendar-day::before {
-  content: '';
-  background: var(--glass-action);
+  background: transparent;
 }
 @media (hover: hover) and (pointer: fine) {
-  .calendar-day:hover:not(:disabled) {
+  .calendar-grid td:not([aria-selected='true']) .calendar-day:hover:not(:disabled) {
     background: var(--glass-hover);
-  }
-  .calendar-grid td[aria-selected='true'] .calendar-day:hover::before {
-    background: var(--glass-action-hover);
   }
 }
 .calendar-day > span {
@@ -1884,9 +2004,6 @@ input::-webkit-outer-spin-button {
   }
   .calendar-grid tbody[data-travel='next'] {
     --month-offset: 8px;
-  }
-  .calendar-grid td[aria-selected='true'] .calendar-day::before {
-    animation: calendar-selection-in 150ms var(--motion-ease-out);
   }
   :is(.nav-label, .segment-label, .cutoff-trigger svg, .calendar-nav-button svg, .calendar-day > span) {
     transition: scale 130ms var(--motion-ease-out);
@@ -1917,9 +2034,6 @@ input::-webkit-outer-spin-button {
 }
 @keyframes calendar-month-in {
   from { opacity: 0.8; transform: translateX(var(--month-offset)); }
-}
-@keyframes calendar-selection-in {
-  from { transform: scale(0.9); }
 }
 .calendar-clock,
 .calendar-actions {
@@ -2742,7 +2856,9 @@ progress::-moz-progress-bar {
   .sim-setting {
     width: calc(50% - 8px);
   }
-  .hero-actions .button {
+  .hero-actions .button,
+  .hero-primary-action,
+  .hero-secondary-action {
     width: 100%;
   }
 }
@@ -2777,9 +2893,6 @@ progress::-moz-progress-bar {
   .replay-event:active {
     transform: none !important;
   }
-  .route-page-exiting {
-    will-change: auto;
-  }
   .appearance-toggle .appearance-lens,
   .appearance-toggle .appearance-lens::before,
   .appearance-toggle .appearance-lens svg {
@@ -2799,7 +2912,6 @@ progress::-moz-progress-bar {
     --glass-toolbar: var(--control);
     --glass-panel: var(--control);
     --glass-hover: var(--hover);
-    --glass-accent: var(--accent-tint);
     --glass-green: var(--status-green);
     --glass-red: var(--status-red);
     --glass-amber: var(--status-amber);
@@ -2825,6 +2937,13 @@ progress::-moz-progress-bar {
   }
   .appearance-lens::before {
     display: none;
+  }
+  .glass-lens {
+    display: none;
+  }
+  .selection-pill-surface {
+    background: var(--accent-tint);
+    box-shadow: inset 0 0 0 1px var(--color-line);
   }
   .skip-link {
     --glass-solid: var(--control);

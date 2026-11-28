@@ -1,5 +1,6 @@
 import { LockKeyhole } from 'lucide-react'
 import { useState, type CSSProperties } from 'react'
+import { GlassLens } from './GlassLens'
 
 const points = [
   80, 76, 79, 68, 72, 62, 66, 54, 59, 45, 49, 38, 42, 28, 33, 21, 26, 16,
@@ -7,11 +8,12 @@ const points = [
 export function MarketIllustration() {
   const [position, setPosition] = useState(4)
   return (
-    <div className="preview-hit" data-glass-hit>
+    <div className="preview-hit" data-glass-hit="prediction">
       <figure
         className="prediction-preview liquid-glass glass-wash glass-tilt"
         aria-label="Illustrative prediction timeline, not live market data"
       >
+        <GlassLens variant="preview" />
         <div className="preview-title">
           <LockKeyhole size={20} aria-hidden="true" /> Prediction sealed
         </div>
@@ -27,18 +29,24 @@ export function MarketIllustration() {
           aria-hidden="true"
           onPointerMove={(event) => {
             if (event.pointerType !== 'mouse') return
-            const box = event.currentTarget.getBoundingClientRect()
+            const chart = event.currentTarget
+            const panel = chart.parentElement
+            const hit = panel?.parentElement
+            const chartWidth = chart.offsetWidth
+            if (!panel || !hit || !chartWidth) return
+            // Use the flat layout so tilting the chart cannot move the sampled point.
+            const chartLeft = hit.getBoundingClientRect().left + panel.clientLeft + chart.offsetLeft
             const next = Math.max(
               0,
               Math.min(
                 points.length - 1,
                 Math.round(
-                  ((event.clientX - box.left) / box.width) *
+                  ((event.clientX - chartLeft) / chartWidth) *
                     (points.length - 1),
                 ),
               ),
             )
-            setPosition((current) => (current === next ? current : next))
+            if (next !== position) setPosition(next)
           }}
         >
           <svg viewBox="0 0 340 100" preserveAspectRatio="none">

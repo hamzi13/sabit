@@ -30,16 +30,21 @@ high-contrast keyboard focus.
 ## Motion thesis
 
 The landing prediction example is the focal interaction. Pointer position moves
-a masked rim and soft inner reflection and gently tilts its surface. The stats
-strip and how-to steps use smaller tilt, and the ranking rows use a local highlight.
-Tilt uses stationary hit regions and pauses tracking during timeline interaction.
+a masked rim and soft inner reflection and gently tilts the whole panel. The
+stats strip and how-to steps use smaller tilt, and the ranking rows use a local
+highlight. Tilt uses stationary hit regions and holds its angle while the
+timeline slider is dragged.
 Fine pointers only. A chart inspection control works with pointer, touch and
 keyboard. No global cursor replacement, moving page background or perpetual animation.
 
-Selection controls carry a shared spring highlight. Buttons respond immediately
-on press. Proof sheets enter and exit on the same axis with interruptible springs.
-Tab and route changes swipe horizontally in navigation order with crisp spring-settled `transform` and `opacity` compositing.
-Use stiffness 380/damping 39 (near critical damping); no routine bounce. Reduced
+Selection indicators share a glass surface and can change direction mid-flight.
+Each tilts as it travels and settles flat. Calendar dates use a square indicator.
+Pill-shaped actions rise and settle on hover as nearby actions in the same row
+shift slightly away.
+Buttons respond immediately on press. Proof sheets enter and exit
+on the same axis with interruptible springs. Routes slide a short distance
+horizontally in navigation order using `transform` and `opacity`.
+For spring-driven controls, use stiffness 380 and damping 39. Reduced
 motion removes tilt, spatial transitions and animated selection travel while
 retaining visible state feedback. Motion values avoid React state per pointer frame.
 

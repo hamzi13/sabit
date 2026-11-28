@@ -14,6 +14,7 @@ import {
   toMarketInput,
 } from '../lib/time'
 import { GlassSelect } from './GlassSelect'
+import { SelectionPill } from './SelectionPill'
 
 const monthName = new Intl.DateTimeFormat('en-GB', {
   month: 'long',
@@ -310,6 +311,11 @@ export function MarketCutoffPicker({
                   ))}
                 </tbody>
               </table>
+              <SelectionPill
+                value={`${year}-${month}-${selected}`}
+                activeSelector="td[aria-selected='true'] .calendar-day"
+                shape="square"
+              />
             </div>
             <fieldset className="calendar-clock">
               <legend>Time (PKT)</legend>

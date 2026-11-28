@@ -86,26 +86,31 @@ export function Leaderboard() {
           <div className="hero-actions">
             <Link
               to="/new"
-              className="button button-primary glass-rimmed"
-              data-glass
+              className="hero-primary-action"
             >
-              <Plus size={18} aria-hidden="true" /> Make a call
+              <span className="button button-primary hero-primary-face">
+                <Plus size={18} aria-hidden="true" /> Make a call
+              </span>
             </Link>
-            <Link
-              to="/simulate"
-              className="button button-outline liquid-glass"
-              data-glass
-            >
-              <FlaskConical size={17} aria-hidden="true" /> Try simulation
-            </Link>
-            <button
-              type="button"
-              className="button button-outline liquid-glass"
-              data-glass
-              onClick={focusSearch}
-            >
-              <Search size={17} aria-hidden="true" /> Check a tipster
-            </button>
+            <span className="hero-secondary-action">
+              <Link
+                to="/simulate"
+                className="button button-outline liquid-glass"
+                data-glass
+              >
+                <FlaskConical size={17} aria-hidden="true" /> Try simulation
+              </Link>
+            </span>
+            <span className="hero-secondary-action">
+              <button
+                type="button"
+                className="button button-outline liquid-glass"
+                data-glass
+                onClick={focusSearch}
+              >
+                <Search size={17} aria-hidden="true" /> Check a tipster
+              </button>
+            </span>
           </div>
         </div>
         <MarketIllustration />
